@@ -10,7 +10,7 @@ import { newId } from '../../db/ids';
 import { routeHash, type Go } from '../../navigation';
 import { clubMark, ModeButton, OrgShell, PageHead, PublicShell } from '../../rallyq/shell/Shell';
 import { Legacy } from './InboxLegacy';
-import { ChampionHero, ResultsPosters, type ChampionInfo } from './ResultsPosters';
+import { ChampionHero, type ChampionInfo } from './ResultsPosters';
 import type { ClubBackend, PublicTournament, TournamentBundle } from '../backend';
 import { crossoverPairs, entryRating, formatFor, matchResult, nextStage, stageForSize, playerRating, poolLetter, RUNNERS_UP_TEXT, slotTime, standings, tieBreakText, type StandingRow } from '../domain/engine';
 import { backend, publicSourcesFor, rememberReturn } from '../index';
@@ -965,7 +965,6 @@ export function Results({ slug, go = hashGo }: { slug: string; go?: Go }) {
               </span>
             </div>
           )}
-          {champion && d.status === 'done' && <ResultsPosters c={champion} event={d.name} club={d.club} date={friendlyDate(d.startDate)} link={link} />}
           <MyMatches d={d} go={go} />
           <Tabs<View> label="Results view" value={view} options={[{ value: 'pools', label: 'Pools' }, { value: 'knockouts', label: 'Knockouts' }, { value: 'schedule', label: 'Matches' }]} onChange={setView} />
           {view === 'schedule' ? <GroupedMatches d={d} divisionId={division.id} /> : <DivisionBody d={body} divisionId={division.id} view={view} label={(e) => (e ? e.playerIds.map(displayPlayerName).join(' / ') : 'To be decided')} />}
