@@ -10,11 +10,8 @@ it('keeps real clubs out of sample screens and prototype data', () => {
   expect(samples.length).toBeGreaterThan(30);
   const violations = samples.flatMap(([file, content]) => {
     let source = content;
-    // Only the announced calendar is real. Shell's real host tiles are owned by MR !25.
+    // Shell's real host tiles are owned by MR !25.
     if (file.endsWith('/home/values.ts')) {
-      const calendar = /export const UPCOMING_EVENTS = \[[\s\S]*?\n\s*\];/;
-      expect(source).toMatch(calendar);
-      source = source.replace(calendar, '');
       // The pilot's real totals (no player names) are real data too.
       source = source.replace(/export const PILOT=\{[^}]*\};/, '');
     }

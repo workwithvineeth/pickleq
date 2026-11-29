@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {INITIAL_MAIN,nextEventLine,PILOT,SECTIONS,activeSection,comingUp,mainValues,pilotSlug,UPCOMING_EVENTS} from './values';
+import {INITIAL_MAIN,nextEventLine,PILOT,SECTIONS,activeSection,comingUp,mainValues,pilotSlug} from './values';
 import source from './Main.html?raw';
 describe('Home has no made-up numbers',()=>{
  it('shows only the real pilot totals, with no player names',()=>{
@@ -34,7 +34,7 @@ describe('Coming up',()=>{
   expect(c.map(x=>x.name)).toEqual(['Sunday Cup','Later']);
   expect(c[0].detail).toContain('Entry ₹800 per team');expect(c[0].href).toBe('#/event/a');
  });
- it('falls back to the announced calendar when nothing is published',()=>{expect(comingUp([]).map(x=>x.name)).toEqual(UPCOMING_EVENTS.map(x=>x.name));});
+ it('shows nothing (no hardcoded calendar) when no event is published',()=>{expect(comingUp([])).toEqual([]);expect(mainValues(INITIAL_MAIN,()=>{}).noEvents).toBe(true);});
  it('links the pilot to its page only when it is published',()=>{expect(pilotSlug([{slug:'dd',name:'TPC Diwali Dhamaka'}])).toBe('dd');expect(pilotSlug([])).toBeUndefined();});
 });
 
@@ -51,9 +51,7 @@ describe('hero button when nothing is live',()=>{
     const events=[{name:'Old',startDate:'2026-11-01',startTime:'15:00'},{name:'Later',startDate:'2026-11-21',startTime:'15:00'},{name:'Sooner',startDate:'2026-11-15',startTime:'16:00'}];
     expect(nextEventLine(events,now)).toContain('Sooner');
   });
-  it('falls back to the announced calendar, never a cancelled event',()=>{
-    const line=nextEventLine([],now);
-    expect(line).toContain(UPCOMING_EVENTS[0].name);
-    expect(UPCOMING_EVENTS.map(e=>e.name)).not.toContain('TPC DUPR Night');
+  it('points to the events page when nothing is coming up, never an old or deleted event',()=>{
+    expect(nextEventLine([],now)).toBe('See events');
   });
 });
