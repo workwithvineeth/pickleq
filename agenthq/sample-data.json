@@ -3,7 +3,7 @@
     {
       "code": "RQ-01",
       "name": "Chief of Staff",
-      "dept": "Strategy",
+      "dept": "Leadership",
       "mission": "Coordinate RallyQ’s chief of staff work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -19,7 +19,7 @@
     {
       "code": "RQ-02",
       "name": "Product & UX",
-      "dept": "Strategy",
+      "dept": "Product",
       "mission": "Coordinate RallyQ’s product & ux work and record the next decision.",
       "lead": "ChatGPT",
       "challenger": "Claude",
@@ -35,7 +35,7 @@
     {
       "code": "RQ-03",
       "name": "Research",
-      "dept": "Strategy",
+      "dept": "Insights",
       "mission": "Coordinate RallyQ’s research work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -51,7 +51,7 @@
     {
       "code": "RQ-04",
       "name": "Tournament Operations",
-      "dept": "Competition",
+      "dept": "Events",
       "mission": "Coordinate RallyQ’s tournament operations work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -67,7 +67,7 @@
     {
       "code": "RQ-05",
       "name": "Formats & Rules",
-      "dept": "Competition",
+      "dept": "Delivery",
       "mission": "Coordinate RallyQ’s formats & rules work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -83,7 +83,7 @@
     {
       "code": "RQ-06",
       "name": "Officiating",
-      "dept": "Competition",
+      "dept": "Events",
       "mission": "Coordinate RallyQ’s officiating work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -99,7 +99,7 @@
     {
       "code": "RQ-07",
       "name": "Player Experience",
-      "dept": "Community",
+      "dept": "Service",
       "mission": "Coordinate RallyQ’s player experience work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -115,7 +115,7 @@
     {
       "code": "RQ-08",
       "name": "Community",
-      "dept": "Community",
+      "dept": "Channels",
       "mission": "Coordinate RallyQ’s community work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -131,7 +131,7 @@
     {
       "code": "RQ-09",
       "name": "Club Relations",
-      "dept": "Community",
+      "dept": "Channels",
       "mission": "Coordinate RallyQ’s club relations work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -147,7 +147,7 @@
     {
       "code": "RQ-10",
       "name": "Venue Operations",
-      "dept": "Event Operations",
+      "dept": "Events",
       "mission": "Coordinate RallyQ’s venue operations work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -163,7 +163,7 @@
     {
       "code": "RQ-11",
       "name": "Event Production",
-      "dept": "Event Operations",
+      "dept": "Events",
       "mission": "Coordinate RallyQ’s event production work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -179,7 +179,7 @@
     {
       "code": "RQ-12",
       "name": "Registration",
-      "dept": "Event Operations",
+      "dept": "Delivery",
       "mission": "Coordinate RallyQ’s registration work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -243,7 +243,7 @@
     {
       "code": "RQ-16",
       "name": "Brand & Design",
-      "dept": "Studio",
+      "dept": "Creative Studio",
       "mission": "Coordinate RallyQ’s brand & design work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -259,7 +259,7 @@
     {
       "code": "RQ-17",
       "name": "Content",
-      "dept": "Studio",
+      "dept": "Content",
       "mission": "Coordinate RallyQ’s content work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -275,7 +275,7 @@
     {
       "code": "RQ-18",
       "name": "Broadcast",
-      "dept": "Studio",
+      "dept": "Creative Studio",
       "mission": "Coordinate RallyQ’s broadcast work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -291,7 +291,7 @@
     {
       "code": "RQ-19",
       "name": "Engineering",
-      "dept": "Technology",
+      "dept": "Engineering",
       "mission": "Coordinate RallyQ’s engineering work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -307,7 +307,7 @@
     {
       "code": "RQ-20",
       "name": "Quality Assurance",
-      "dept": "Technology",
+      "dept": "Engineering",
       "mission": "Coordinate RallyQ’s quality assurance work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -323,7 +323,7 @@
     {
       "code": "RQ-21",
       "name": "Data & Analytics",
-      "dept": "Technology",
+      "dept": "Insights",
       "mission": "Coordinate RallyQ’s data & analytics work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -339,7 +339,7 @@
     {
       "code": "RQ-22",
       "name": "Finance",
-      "dept": "Business",
+      "dept": "Leadership",
       "mission": "Coordinate RallyQ’s finance work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -355,7 +355,7 @@
     {
       "code": "RQ-23",
       "name": "Legal & Compliance",
-      "dept": "Business",
+      "dept": "Leadership",
       "mission": "Coordinate RallyQ’s legal & compliance work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -371,7 +371,7 @@
     {
       "code": "RQ-24",
       "name": "Knowledge Management",
-      "dept": "Agent Operations",
+      "dept": "Content",
       "mission": "Coordinate RallyQ’s knowledge management work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -387,7 +387,7 @@
     {
       "code": "RQ-25",
       "name": "AgentHQ Build",
-      "dept": "Agent Operations",
+      "dept": "Engineering",
       "mission": "Coordinate RallyQ’s agenthq build work and record the next decision.",
       "lead": "ChatGPT",
       "challenger": "Claude",
@@ -407,7 +407,7 @@
       "code": "RQ-04",
       "title": "Verify event-day handoff",
       "status": "In progress",
-      "owner": "ChatGPT",
+      "owner": "RQ-25",
       "event": "event-1",
       "acceptance": [
         {
@@ -678,19 +678,71 @@
       "id": "F-01",
       "code": "RQ-04",
       "text": "Reviewed the BigShots draw checklist.",
-      "at": "2026-11-30T22:03:00+00:00"
+      "at": "2026-11-30T22:03:00+00:00",
+      "kind": "done"
     },
     {
       "id": "F-02",
       "code": "RQ-10",
       "text": "Flagged the outstanding court allocation.",
-      "at": "2026-11-30T21:44:00+00:00"
+      "at": "2026-11-30T21:44:00+00:00",
+      "kind": "blocked"
     },
     {
       "id": "F-03",
       "code": "RQ-06",
       "text": "Recorded referee acknowledgement for Founders Cup.",
-      "at": "2026-11-30T21:25:00+00:00"
+      "at": "2026-11-30T21:25:00+00:00",
+      "kind": "approved"
+    },
+    {
+      "id": "F-04",
+      "code": "RQ-04",
+      "text": "Uploaded the first draft of the draw handoff.",
+      "kind": "update",
+      "at": "2026-11-30T20:52:00Z"
+    },
+    {
+      "id": "F-05",
+      "code": "RQ-04",
+      "text": "Delivered the draw checklist to event operations.",
+      "kind": "done",
+      "at": "2026-11-30T21:18:00Z"
+    },
+    {
+      "id": "F-06",
+      "code": "RQ-04",
+      "text": "Vineeth approved the handoff version for review.",
+      "kind": "approved",
+      "at": "2026-11-30T21:44:00Z"
+    },
+    {
+      "id": "F-07",
+      "code": "RQ-25",
+      "text": "Delivered the review notes for Mission Control.",
+      "kind": "done",
+      "at": "2026-11-30T22:04:00Z"
+    },
+    {
+      "id": "F-08",
+      "code": "RQ-02",
+      "text": "Delivered the player check-in layout drafts.",
+      "kind": "done",
+      "at": "2026-11-30T21:55:00Z"
+    },
+    {
+      "id": "F-09",
+      "code": "RQ-04",
+      "text": "Waiting on the final signed court count.",
+      "kind": "blocked",
+      "at": "2026-11-30T22:05:00Z"
+    },
+    {
+      "id": "F-10",
+      "code": "RQ-18",
+      "text": "Delivered the replay cue sheet.",
+      "kind": "done",
+      "at": "2026-11-30T21:40:00Z"
     }
   ],
   "decisions": [
@@ -781,7 +833,7 @@
     "state": {
       "briefing": "BigShots is next on the calendar. The draw checklist is reviewed, and the final court allocation is the remaining blocker. Community Night needs a backup for the volunteer desk.",
       "lastSync": "2026-11-30T22:07:00+00:00",
-      "liveVersion": "v1.0.4",
+      "liveVersion": "v2.0.0",
       "freeze": false,
       "codexRuns": 2,
       "planUsage": "6 / 12"
@@ -806,5 +858,55 @@
         "updatedAt": "2026-11-30T21:42:00+00:00"
       }
     }
-  }
+  },
+  "drafts": [
+    {
+      "id": "D-04",
+      "code": "RQ-04",
+      "title": "BigShots draw handoff",
+      "claude": "Lock the draw as soon as the final court count is signed off. Hand over a single printable checklist to the floor team.",
+      "chatgpt": "Keep a second draw ready for an allocation change. Put the alternate court layout beside the primary proof.",
+      "agree": [
+        "Sign off the final court count before go."
+      ],
+      "disagree": [
+        "Whether to prepare a backup draw now."
+      ],
+      "decision": "Choose whether to build the alternate draw in advance.",
+      "links": [
+        "https://example.com/drafts/bigshots-handoff"
+      ],
+      "updatedAt": "2026-11-30T22:04:00Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": "M-01",
+      "code": "RQ-04",
+      "from": "vineeth",
+      "text": "Please bring both court layouts to the stand-up.",
+      "at": "2026-11-30T20:53:00Z"
+    },
+    {
+      "id": "M-02",
+      "code": "RQ-04",
+      "from": "claude",
+      "text": "The draw checklist is ready for review. Court allocation is the open check.",
+      "at": "2026-11-30T21:12:00Z"
+    },
+    {
+      "id": "M-03",
+      "code": "RQ-04",
+      "from": "chatgpt",
+      "text": "The backup layout is ready for cross-checking.",
+      "at": "2026-11-30T21:22:00Z"
+    },
+    {
+      "id": "M-04",
+      "code": "RQ-04",
+      "from": "vineeth",
+      "text": "Flag the decision deadline in the revised handoff.",
+      "at": "2026-11-30T21:48:00Z"
+    }
+  ]
 }

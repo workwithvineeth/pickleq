@@ -5,15 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>RALLYQAGENTHQ</title>
+<link rel="icon" href="data:,">
+<script>
+if (navigator.onLine) {
+  const fonts = document.createElement("link");
+  fonts.rel = "stylesheet";
+  fonts.href = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62.5..100,700..900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap";
+  document.head.append(fonts);
+}
+</script>
 <style>
 :root{--night:#06140d;--court:#2b6e4b;--lime:#d9f24a;--chalk:#f1f4ea;--gold:#e8c35a;--coral:#ff655c;--muted:#a5baac;--line:#335343;--panel:#0c2117;--mono:"JetBrains Mono",ui-monospace,monospace;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--night);color:var(--chalk);font:16px/1.5 "DM Sans",system-ui,sans-serif}
 h1,h2,h3,p{margin:0}
-h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.15}
-h1{font-size:clamp(1.15rem,3vw,1.55rem);letter-spacing:-.06em}
-h2{font-size:clamp(1.55rem,4vw,2.25rem);letter-spacing:-.045em}
-h3{font-size:1rem}
 p,dd,li,a,button,strong,span{overflow-wrap:anywhere}
 button,input,textarea,select{font:inherit;color:inherit}
 button,a,input,textarea,select,[tabindex]{outline-offset:3px}
@@ -31,7 +36,6 @@ textarea{resize:vertical}
 .wrap{width:min(100% - 48px,1320px);margin-inline:auto}
 .site-head{padding:20px 0 11px;border-bottom:1px solid var(--line)}
 .brand,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.mark{width:26px;height:26px;display:inline-grid;place-items:center;border:1px solid var(--lime);border-radius:50%;color:var(--lime);font:700 15px var(--mono);margin-right:9px}
 .brand-name{display:flex;align-items:center}
 .clock,.eyebrow,.chip,.stamp{font: .75rem/1.5 var(--mono);color:var(--muted)}
 .eyebrow{text-transform:uppercase;letter-spacing:.1em}
@@ -49,7 +53,6 @@ textarea{resize:vertical}
 html{scroll-padding-top:91px}
 main{padding:22px 0 56px;display:grid;gap:22px}
 .panel{border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:18px;min-width:0}
-.briefing{background:radial-gradient(ellipse at right top,#183a23,transparent 62%),var(--panel)}
 .briefing>p{margin:8px 0 15px;max-width:75ch;color:var(--muted)}
 .metrics,.deck,.columns{display:grid;gap:10px}
 .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -58,12 +61,11 @@ main{padding:22px 0 56px;display:grid;gap:22px}
 .deck{grid-template-columns:repeat(3,minmax(0,1fr))}
 .deck article{padding:12px;border:1px solid var(--line);border-radius:6px}
 .deck p{margin-top:5px}
-#attention{display:flex;gap:8px;overflow-x:auto;padding:6px 4px 10px;scrollbar-color:var(--court) var(--night)}
+#attention{display:flex;align-items:flex-start;gap:8px;overflow-x:auto;padding:6px 4px 10px;scrollbar-color:var(--court) var(--night)}
 #attention button{flex:0 0 auto;max-width:245px;text-align:left}
+#attention>button{max-width:205px}
 #attention small{display:block}
-#map{position:relative;aspect-ratio: 1200 / 410;background:repeating-linear-gradient(0deg,transparent 0 27px,#20392b 28px,transparent 29px),repeating-linear-gradient(90deg,transparent 0 27px,#20392b 28px,transparent 29px),radial-gradient(ellipse at center,#123021,var(--night));border:1px solid var(--line);border-radius:6px;min-height:340px;overflow:hidden}
 #map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.cluster{position:absolute;transform:translate(-50%,-50%);font-size:clamp(.63rem,1vw,.78rem);white-space:nowrap;color:var(--chalk);padding:0 5px;background:var(--night)}
 .node{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;background:transparent;border-color:transparent;display:grid;place-items:center}
 .node span{display:grid;place-items:center;width:35px;height:35px;border:2px solid var(--ring);border-radius:50%;background:var(--night);font:700 .7rem var(--mono);color:var(--chalk);box-shadow:0 0 12px color-mix(in srgb,var(--ring) 25%,transparent)}
 [data-status="working"]{--color:var(--lime)}
@@ -103,15 +105,97 @@ ul{margin:4px 0 8px;padding-left:20px}
 #confirmDecision{width:min(450px,calc(100% - 24px));color:var(--chalk)}
 #confirmDecision p{margin:10px 0}
 #consoleBody{padding-top:14px}
-#notice{position:fixed;z-index:5;bottom:12px;right:12px;max-width:calc(100% - 24px);background:#173b27;border:1px solid var(--court);border-radius:5px;padding:8px 13px}
-#notice:empty{display:none}
+.notice{position:fixed;pointer-events:none;z-index:5;bottom:12px;right:12px;max-width:calc(100% - 24px);background:#173b27;border:1px solid var(--court);border-radius:5px;padding:8px 13px}
+.notice:empty{display:none}
 #plan{max-height:40vh;overflow:auto;margin-top:6px}
 .plan-row{display:grid;grid-template-columns:minmax(92px,1fr) minmax(0,3fr);gap:8px;margin-bottom:7px}
 .skip{position:absolute;left:8px;top:-60px;z-index:6;background:var(--night);padding:8px}
 .skip:focus{top:3px}
 @media(max-width:800px){.columns{grid-template-columns:1fr}.wrap{width:calc(100% - 24px)}}
-@media(max-width:650px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.deck{grid-template-columns:1fr}.panel{padding:12px}#map{min-height:900px}.event{flex-basis:178px}.cluster{font-size:.72rem}}
+@media(max-width:650px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.deck{grid-template-columns:1fr}.panel{padding:12px}.event{flex-basis:178px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+:root{--line:#466354;--display:Archivo,"Arial Narrow",system-ui,sans-serif;--panel:#0b2015}
+h1,h2,h3{font-family:var(--display);font-weight:900;font-stretch:65%;line-height:1}
+h2{font-size:clamp(2rem,5vw,3.2rem);text-transform:uppercase;letter-spacing:-.035em}
+h3{font-size:1.25rem;letter-spacing:-.015em}
+h1{font-size:clamp(1.55rem,4vw,2.55rem);letter-spacing:-.06em;white-space:nowrap}
+h1 span{color:var(--lime)}
+body{accent-color:var(--lime)}
+a{color:var(--chalk)}
+.mark{display:inline-grid;place-items:center;width:38px;height:38px;margin-right:12px;border:0}
+.mark svg{width:100%;height:100%;overflow:visible}
+.q-track{stroke:#829887}.q-fill,.q-tail{stroke:var(--lime)}
+.panel,.record,.group,.deck article,.metric,.event,button,input,select,textarea,.chip{border-radius:0}
+.briefing{background:var(--panel)}
+#commandDock{top:var(--score-height,48px)}
+html{scroll-padding-top:calc(var(--score-height,48px) + 90px)}
+#scoreDock{position:sticky;top:0;z-index:3;background:var(--night);border-block:1px solid var(--line)}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr)}
+.score button{background:transparent;color:var(--chalk);border:0;border-inline-end:1px solid var(--line);text-align:left;padding:5px 12px;line-height:1.1}
+.score button:first-child{border-inline-start:1px solid var(--line)}
+.score b{display:block;font:900 1.35rem/1 var(--display);font-stretch:65%}
+.score small{font:.65rem var(--mono);text-transform:uppercase}
+.score button[aria-pressed=true]{box-shadow:inset 0 -3px var(--lime)}
+.score #scoreBlocked b:not(:empty){color:var(--coral)}
+.score #scoreWorking b:not(:empty){color:var(--lime)}
+#map{position:relative;overflow:hidden;min-height:0;border-radius:0;background:radial-gradient(ellipse at 50% 0%,#397f57,var(--court) 75%);isolation:isolate}
+#map svg{overflow:visible}
+.cluster{position:absolute;transform:translate(-50%,-50%);font:500 .65rem/1.12 var(--mono);text-transform:uppercase;letter-spacing:.05em;white-space:normal;text-align:center;background:#0c261a;padding:4px 5px;width:max-content;max-width:92px;z-index:1}
+.node span{width:32px;height:32px;box-shadow:none;border-color:var(--ring,var(--color))}
+.node[data-status=working] span{background:var(--lime);color:var(--night);border-color:var(--lime)}
+.node[data-status=blocked] span{animation:blocked-pulse 4s ease-in-out infinite}
+.node[data-status=idle] span{border-color:#f1f4ea66}
+.node[data-status=done] span{border-color:var(--chalk);background:var(--court)}
+.node[data-dim=true]:not(:focus-visible,:hover,[data-drop=true]) span{
+  background:color-mix(in srgb,var(--night) 42%,var(--court));color:var(--chalk);
+  border-color:color-mix(in srgb,var(--color) 20%,transparent);animation:none
+}
+.node[data-drop=true]{outline:2px solid var(--lime)}
+@keyframes blocked-pulse{50%{box-shadow:0 0 13px #ff655caa}}
+.dna{display:flex;align-items:center;gap:3px;min-height:29px;flex-wrap:wrap}
+.dna i{width:5px;height:4px;background:#9baca1;flex:none}
+.dna i[data-kind=done]{height:14px;transform:translateY(-5px);background:var(--lime)}
+.dna i[data-kind=blocked]{height:14px;transform:translateY(5px);background:var(--coral)}
+.dna i[data-kind=approved]{height:8px;transform:translateY(-3px);background:var(--gold)}
+#teamDNA{margin-top:12px}
+#teamDNA i{background:var(--team-color);height:15px;transform:none}
+.dna-empty{font:.7rem var(--mono);color:var(--muted)}
+#workload{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin-top:12px}
+.work-bar{display:flex;height:5px;background:#73877a;margin:6px 0}
+.work-bar i{background:var(--color)}
+.work-bar [data-status=waiting]{background:var(--chalk)}
+#warRoom{margin-bottom:10px}
+.war-stat{font:900 3rem/1 var(--display);font-stretch:65%}
+#warChecks{margin-top:12px}
+.check{list-style:none}
+.check li{margin-block:5px}
+#quickSheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,720px);max-width:none;max-height:84dvh;color:var(--chalk);border:1px solid var(--line)}
+#quickSheet::backdrop{background:#000b}
+#keys{background:var(--panel);color:var(--chalk);border:1px solid var(--line);max-width:calc(100% - 24px)}
+#keys ul{list-style:none;padding:0;margin:0}
+#keys kbd{display:inline-block;min-width:2.5rem;color:var(--chalk);font-weight:bold}
+#console{width:min(620px,100%);height:100dvh}
+#console.dock{visibility:hidden;pointer-events:none}
+.console-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin:12px 0}
+.console-tabs button{flex:1;padding-inline:6px;background:transparent}
+.console-tabs button[aria-selected=true]{border-bottom:3px solid var(--lime)}
+.draft-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.draft-columns p,.message-text{white-space:pre-wrap}
+#chatText{display:block}
+.drag-grip{touch-action:none;user-select:none;cursor:grab}
+#dragGhost{position:fixed;z-index:6;pointer-events:none;transform:translate(12px,12px);max-width:min(200px,50vw);background:var(--night);border:1px solid var(--lime);padding:5px 8px}
+#attention .attention-ticket{flex:0 0 min(255px,90%);display:grid;gap:4px}
+#today .row{justify-content:flex-start}
+main>.panel[aria-labelledby=control-heading]{padding:clamp(10px,2vw,24px)}
+@media(max-width:650px){
+  .site-head{padding-top:10px}.site-head .health{gap:4px}.site-head .chip{padding:2px 4px}
+  .score button{padding:4px 5px}.score small{font-size:.56rem}.score b{font-size:1.12rem}
+  .cluster{font-size:.56rem;letter-spacing:0;max-width:76px}
+  #console{padding:12px}
+}
+
+.move-field{flex:1;min-width:108px}
+.court-empty{position:absolute;inset:45% 0 auto;text-align:center;color:var(--chalk);background:var(--night);padding:8px}
 </style>
 </head>
 <body>
@@ -119,12 +203,18 @@ ul{margin:4px 0 8px;padding-left:20px}
 <header class="site-head">
   <div class="wrap">
     <div class="brand">
-      <div class="brand-name"><span class="mark" aria-hidden="true">Q</span><h1>RALLYQAGENTHQ</h1></div>
-      <div class="health" style="margin:0"><time class="clock" id="clock"></time><span class="chip" id="mode" role="status">Connecting</span></div>
+      <div class="brand-name"><span class="mark" id="livingQ" role="img" aria-label="Tasks completed today"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="q-track" cx="19" cy="19" r="15" fill="none" stroke-width="4"/><g id="qSegments"></g><path class="q-tail" fill="none" stroke-width="4" d="M26 26l12 12"/></svg></span><h1>RALLYQAGENT<span>HQ</span></h1></div>
+      <div class="health" style="margin:0"><time class="clock" id="clock"></time><span class="chip" id="mode" role="status">Connecting</span><button id="keysButton" type="button" popovertarget="keys">Keys</button></div>
     </div>
     <div id="health" class="health"></div>
   </div>
 </header>
+<div id="scoreDock"><nav class="wrap score" aria-label="Scoreboard">
+  <button id="scoreDecisions"><small>Decisions</small><b>—</b></button>
+  <button id="scoreBlocked"><small>Blocked</small><b>—</b></button>
+  <button id="scoreWorking"><small>Working</small><b>—</b></button>
+  <button id="scoreNext"><small>Next</small><b>—</b></button>
+</nav></div>
 <div id="commandDock">
   <div class="wrap">
     <form id="commandForm" autocomplete="off">
@@ -136,11 +226,6 @@ ul{margin:4px 0 8px;padding-left:20px}
   </div>
 </div>
 <main class="wrap" id="main">
-  <section class="panel briefing" aria-labelledby="brief-heading">
-    <div class="row"><h2 id="brief-heading">Daily Briefing</h2><button id="play" hidden>Play briefing</button></div>
-    <p id="brief-text">Not connected</p>
-    <div class="metrics" id="metrics"></div>
-  </section>
   <section class="panel" aria-labelledby="control-heading">
     <div class="row section-head">
       <h2 id="control-heading">Mission Control</h2>
@@ -148,16 +233,29 @@ ul{margin:4px 0 8px;padding-left:20px}
     </div>
     <h3>Needs your attention</h3>
     <div id="attention"></div>
-    <div class="stamp" id="warRoom" hidden></div>
-    <div id="map" aria-label="Division constellation"></div>
+    <div class="record" id="warRoom" hidden></div>
+    <div id="map" aria-label="Mission Control court"></div>
     <div id="divisionList" aria-label="Division list" hidden></div>
-    <div class="legend stamp" aria-label="Constellation legend">
+    <div class="legend stamp" aria-label="Court legend">
       <span data-status="working">Working</span><span data-status="waiting">Waiting</span><span data-status="blocked">Blocked</span><span data-status="idle">Idle</span><span data-status="done">Done</span><span data-status="missing">Not connected</span><span class="handoff">Handoff</span>
     </div>
+    <div id="teamDNA"></div>
+    <div id="warChecks" class="stack" hidden></div>
   </section>
   <section class="panel" aria-labelledby="timeline-heading">
     <h2 id="timeline-heading" class="section-head">Mission Timeline</h2>
     <div id="timeline" class="timeline" role="region" aria-label="Upcoming events" tabindex="0"></div>
+  </section>
+  <section class="panel briefing" aria-labelledby="brief-heading">
+    <div class="row"><h2 id="brief-heading">Daily Briefing</h2><button id="play" hidden>Brief me</button></div>
+    <p id="brief-text">Not connected</p>
+    <div class="metrics" id="metrics"></div>
+  </section>
+  <section id="today" class="panel stack" aria-labelledby="today-heading">
+    <h2 id="today-heading">Today</h2><h3>Shipped</h3><div id="shipped" class="stack"></div>
+  </section>
+  <section class="panel" aria-labelledby="load-heading">
+    <h2 id="load-heading">Department workload</h2><div id="workload"></div>
   </section>
   <section class="panel" aria-labelledby="ais-heading">
     <h2 id="ais-heading" class="section-head">AI Command Deck</h2><div class="deck" id="deck"></div>
@@ -171,7 +269,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     </section>
     <section class="panel stack" aria-labelledby="brain-heading">
       <h2 id="brain-heading">The Brain</h2>
-      <div><label class="eyebrow" for="search">Search decisions and feed</label><input id="search" type="search" placeholder="Search by text or ID"></div>
+      <div><label class="eyebrow" for="search">Search decisions, feed, divisions, tickets and drafts</label><input id="search" type="search" placeholder="Search by text or ID"></div>
       <div class="stack" id="brain"></div>
       <div id="askHQ"></div>
     </section>
@@ -180,7 +278,18 @@ ul{margin:4px 0 8px;padding-left:20px}
 <dialog id="console" aria-labelledby="console-title">
   <div class="row"><h2 id="console-title">Division console</h2><button id="closeConsole" autofocus>Close</button></div>
   <div id="consoleBody"></div>
+  <div class="notice" role="status"></div>
 </dialog>
+<dialog id="quickSheet" class="panel" aria-labelledby="quick-title">
+  <div class="row section-head"><h2 id="quick-title">Pending decisions</h2><button id="closeQuick" autofocus>Close</button></div>
+  <div id="quickInbox" class="stack"></div>
+  <div class="notice" role="status"></div>
+</dialog>
+<div id="keys" popover class="panel" role="region" aria-label="Keyboard shortcuts">
+  <h3>Keyboard shortcuts</h3>
+  <ul><li><kbd>/</kbd> Focus command bar</li><li><kbd>D</kbd> Open decisions</li><li><kbd>W</kbd> Open next War Room</li><li><kbd>Esc</kbd> Close active view</li></ul>
+</div>
+<div id="dragGhost" hidden aria-hidden="true"></div>
 <dialog id="confirmDecision" class="panel" aria-labelledby="confirm-title" aria-describedby="confirm-text">
   <form method="dialog">
     <h2 id="confirm-title">Confirm decision</h2>
@@ -188,14 +297,14 @@ ul{margin:4px 0 8px;padding-left:20px}
     <div class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" value="confirm">Confirm</button></div>
   </form>
 </dialog>
-<div id="notice" role="status"></div>
+<div id="notice" class="notice" role="status"></div>
 <script id="fixture" type="application/json">
 {
   "divisions": [
     {
       "code": "RQ-01",
       "name": "Chief of Staff",
-      "dept": "Strategy",
+      "dept": "Leadership",
       "mission": "Coordinate RallyQ’s chief of staff work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -211,7 +320,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-02",
       "name": "Product & UX",
-      "dept": "Strategy",
+      "dept": "Product",
       "mission": "Coordinate RallyQ’s product & ux work and record the next decision.",
       "lead": "ChatGPT",
       "challenger": "Claude",
@@ -227,7 +336,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-03",
       "name": "Research",
-      "dept": "Strategy",
+      "dept": "Insights",
       "mission": "Coordinate RallyQ’s research work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -243,7 +352,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-04",
       "name": "Tournament Operations",
-      "dept": "Competition",
+      "dept": "Events",
       "mission": "Coordinate RallyQ’s tournament operations work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -259,7 +368,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-05",
       "name": "Formats & Rules",
-      "dept": "Competition",
+      "dept": "Delivery",
       "mission": "Coordinate RallyQ’s formats & rules work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -275,7 +384,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-06",
       "name": "Officiating",
-      "dept": "Competition",
+      "dept": "Events",
       "mission": "Coordinate RallyQ’s officiating work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -291,7 +400,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-07",
       "name": "Player Experience",
-      "dept": "Community",
+      "dept": "Service",
       "mission": "Coordinate RallyQ’s player experience work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -307,7 +416,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-08",
       "name": "Community",
-      "dept": "Community",
+      "dept": "Channels",
       "mission": "Coordinate RallyQ’s community work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -323,7 +432,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-09",
       "name": "Club Relations",
-      "dept": "Community",
+      "dept": "Channels",
       "mission": "Coordinate RallyQ’s club relations work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -339,7 +448,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-10",
       "name": "Venue Operations",
-      "dept": "Event Operations",
+      "dept": "Events",
       "mission": "Coordinate RallyQ’s venue operations work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -355,7 +464,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-11",
       "name": "Event Production",
-      "dept": "Event Operations",
+      "dept": "Events",
       "mission": "Coordinate RallyQ’s event production work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -371,7 +480,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-12",
       "name": "Registration",
-      "dept": "Event Operations",
+      "dept": "Delivery",
       "mission": "Coordinate RallyQ’s registration work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -435,7 +544,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-16",
       "name": "Brand & Design",
-      "dept": "Studio",
+      "dept": "Creative Studio",
       "mission": "Coordinate RallyQ’s brand & design work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -451,7 +560,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-17",
       "name": "Content",
-      "dept": "Studio",
+      "dept": "Content",
       "mission": "Coordinate RallyQ’s content work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -467,7 +576,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-18",
       "name": "Broadcast",
-      "dept": "Studio",
+      "dept": "Creative Studio",
       "mission": "Coordinate RallyQ’s broadcast work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -483,7 +592,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-19",
       "name": "Engineering",
-      "dept": "Technology",
+      "dept": "Engineering",
       "mission": "Coordinate RallyQ’s engineering work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -499,7 +608,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-20",
       "name": "Quality Assurance",
-      "dept": "Technology",
+      "dept": "Engineering",
       "mission": "Coordinate RallyQ’s quality assurance work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -515,7 +624,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-21",
       "name": "Data & Analytics",
-      "dept": "Technology",
+      "dept": "Insights",
       "mission": "Coordinate RallyQ’s data & analytics work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -531,7 +640,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-22",
       "name": "Finance",
-      "dept": "Business",
+      "dept": "Leadership",
       "mission": "Coordinate RallyQ’s finance work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -547,7 +656,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-23",
       "name": "Legal & Compliance",
-      "dept": "Business",
+      "dept": "Leadership",
       "mission": "Coordinate RallyQ’s legal & compliance work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -563,7 +672,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-24",
       "name": "Knowledge Management",
-      "dept": "Agent Operations",
+      "dept": "Content",
       "mission": "Coordinate RallyQ’s knowledge management work and record the next decision.",
       "lead": "Claude",
       "challenger": "ChatGPT",
@@ -579,7 +688,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     {
       "code": "RQ-25",
       "name": "AgentHQ Build",
-      "dept": "Agent Operations",
+      "dept": "Engineering",
       "mission": "Coordinate RallyQ’s agenthq build work and record the next decision.",
       "lead": "ChatGPT",
       "challenger": "Claude",
@@ -599,7 +708,7 @@ ul{margin:4px 0 8px;padding-left:20px}
       "code": "RQ-04",
       "title": "Verify event-day handoff",
       "status": "In progress",
-      "owner": "ChatGPT",
+      "owner": "RQ-25",
       "event": "event-1",
       "acceptance": [
         {
@@ -870,19 +979,71 @@ ul{margin:4px 0 8px;padding-left:20px}
       "id": "F-01",
       "code": "RQ-04",
       "text": "Reviewed the BigShots draw checklist.",
-      "at": "2026-11-30T22:03:00+00:00"
+      "at": "2026-11-30T22:03:00+00:00",
+      "kind": "done"
     },
     {
       "id": "F-02",
       "code": "RQ-10",
       "text": "Flagged the outstanding court allocation.",
-      "at": "2026-11-30T21:44:00+00:00"
+      "at": "2026-11-30T21:44:00+00:00",
+      "kind": "blocked"
     },
     {
       "id": "F-03",
       "code": "RQ-06",
       "text": "Recorded referee acknowledgement for Founders Cup.",
-      "at": "2026-11-30T21:25:00+00:00"
+      "at": "2026-11-30T21:25:00+00:00",
+      "kind": "approved"
+    },
+    {
+      "id": "F-04",
+      "code": "RQ-04",
+      "text": "Uploaded the first draft of the draw handoff.",
+      "kind": "update",
+      "at": "2026-11-30T20:52:00Z"
+    },
+    {
+      "id": "F-05",
+      "code": "RQ-04",
+      "text": "Delivered the draw checklist to event operations.",
+      "kind": "done",
+      "at": "2026-11-30T21:18:00Z"
+    },
+    {
+      "id": "F-06",
+      "code": "RQ-04",
+      "text": "Vineeth approved the handoff version for review.",
+      "kind": "approved",
+      "at": "2026-11-30T21:44:00Z"
+    },
+    {
+      "id": "F-07",
+      "code": "RQ-25",
+      "text": "Delivered the review notes for Mission Control.",
+      "kind": "done",
+      "at": "2026-11-30T22:04:00Z"
+    },
+    {
+      "id": "F-08",
+      "code": "RQ-02",
+      "text": "Delivered the player check-in layout drafts.",
+      "kind": "done",
+      "at": "2026-11-30T21:55:00Z"
+    },
+    {
+      "id": "F-09",
+      "code": "RQ-04",
+      "text": "Waiting on the final signed court count.",
+      "kind": "blocked",
+      "at": "2026-11-30T22:05:00Z"
+    },
+    {
+      "id": "F-10",
+      "code": "RQ-18",
+      "text": "Delivered the replay cue sheet.",
+      "kind": "done",
+      "at": "2026-11-30T21:40:00Z"
     }
   ],
   "decisions": [
@@ -973,7 +1134,7 @@ ul{margin:4px 0 8px;padding-left:20px}
     "state": {
       "briefing": "BigShots is next on the calendar. The draw checklist is reviewed, and the final court allocation is the remaining blocker. Community Night needs a backup for the volunteer desk.",
       "lastSync": "2026-11-30T22:07:00+00:00",
-      "liveVersion": "v1.0.4",
+      "liveVersion": "v2.0.0",
       "freeze": false,
       "codexRuns": 2,
       "planUsage": "6 / 12"
@@ -998,7 +1159,57 @@ ul{margin:4px 0 8px;padding-left:20px}
         "updatedAt": "2026-11-30T21:42:00+00:00"
       }
     }
-  }
+  },
+  "drafts": [
+    {
+      "id": "D-04",
+      "code": "RQ-04",
+      "title": "BigShots draw handoff",
+      "claude": "Lock the draw as soon as the final court count is signed off. Hand over a single printable checklist to the floor team.",
+      "chatgpt": "Keep a second draw ready for an allocation change. Put the alternate court layout beside the primary proof.",
+      "agree": [
+        "Sign off the final court count before go."
+      ],
+      "disagree": [
+        "Whether to prepare a backup draw now."
+      ],
+      "decision": "Choose whether to build the alternate draw in advance.",
+      "links": [
+        "https://example.com/drafts/bigshots-handoff"
+      ],
+      "updatedAt": "2026-11-30T22:04:00Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": "M-01",
+      "code": "RQ-04",
+      "from": "vineeth",
+      "text": "Please bring both court layouts to the stand-up.",
+      "at": "2026-11-30T20:53:00Z"
+    },
+    {
+      "id": "M-02",
+      "code": "RQ-04",
+      "from": "claude",
+      "text": "The draw checklist is ready for review. Court allocation is the open check.",
+      "at": "2026-11-30T21:12:00Z"
+    },
+    {
+      "id": "M-03",
+      "code": "RQ-04",
+      "from": "chatgpt",
+      "text": "The backup layout is ready for cross-checking.",
+      "at": "2026-11-30T21:22:00Z"
+    },
+    {
+      "id": "M-04",
+      "code": "RQ-04",
+      "from": "vineeth",
+      "text": "Flag the decision deadline in the revised handoff.",
+      "at": "2026-11-30T21:48:00Z"
+    }
+  ]
 }
 </script>
 <script>
@@ -1006,7 +1217,7 @@ ul{margin:4px 0 8px;padding-left:20px}
 const $ = id => document.getElementById(id);
 const missing = "Not connected";
 const sampleData = JSON.parse($("fixture").textContent);
-const collections = ["divisions", "tickets", "approvals", "commands", "feed", "decisions", "events"];
+const collections = ["divisions", "tickets", "approvals", "commands", "feed", "decisions", "events", "drafts", "messages"];
 const ais = ["claude", "chatgpt", "codex"];
 const liveData = Object.fromEntries(collections.map(key => [key, []]));
 liveData.meta = {state: {}, ais: {}};
@@ -1015,9 +1226,9 @@ let mode = "Connecting";
 let db, sample, dictation, tts;
 let eventId, divisionCode, plan, planCommand;
 let showDecided = false;
-let useList = matchMedia("(max-width: 650px)").matches;
+let useList = false;
 let aiAvailableAt = 0;
-let lastNotice;
+let lastNotice, noticeTarget;
 const narrow = matchMedia("(max-width: 650px)");
 const writes = new Set();
 const notes = new Map();
@@ -1067,9 +1278,11 @@ function link(label, url) {
   return node;
 }
 function notify(text) {
-  $("notice").textContent = text;
+  if (noticeTarget) noticeTarget.textContent = "";
+  noticeTarget = document.querySelector("dialog[open] .notice") || $("notice");
+  noticeTarget.textContent = text;
   clearTimeout(lastNotice);
-  lastNotice = setTimeout(() => { $("notice").textContent = ""; }, 6500);
+  lastNotice = setTimeout(() => { noticeTarget.textContent = ""; }, 6500);
 }
 function stamp(time) {
   const node = el("span", age(time), "stamp");
@@ -1079,6 +1292,13 @@ function stamp(time) {
 function tick() {
   $("clock").textContent = clockIST.format(Date.now()) + " IST";
   document.querySelectorAll("[data-updated]").forEach(node => { node.textContent = age(node.dataset.updated); });
+  const event = selectedEvent();
+  if (event && $("warTimer")) $("warTimer").textContent = eventCountdown(event);
+  const day = dateIST.format(Date.now());
+  if (day !== tick.day) {
+    tick.day = day;
+    schedule("calendar");
+  }
   renderMode();
 }
 function renderMode() {
@@ -1099,11 +1319,11 @@ function renderHealth() {
   $("health").firstChild.append(stamp(state.lastSync));
   for (const [label, item] of [
     ["App", state.liveVersion], ["Freeze", typeof state.freeze === "boolean" ? (state.freeze ? "On" : "Off") : null],
-    ["Codex runs", state.codexRuns], ["Plan usage", state.planUsage]
+    ["Codex runs", state.codexRuns], ["Plan usage", state.planUsage],
+    ["Messages waiting", mode === "Connected" || mode === "Sample" ? waitingMessages() : null]
   ]) $("health").append(el("span", label + " · " + value(item), "chip"));
   $("brief-text").textContent = value(state.briefing);
-  $("play").hidden = !tts || !state.briefing;
-  $("mic").hidden = !dictation;
+
   $("send").disabled = mode !== "Connected" || writes.has("command");
   $("commandStatus").textContent = mode === "Sample" ? "Sample mode · commands are read-only" :
     mode === "Disconnected" ? "Database disconnected · commands are paused" : "";
@@ -1112,7 +1332,16 @@ function renderHealth() {
 const pending = () => data.approvals.filter(row => row.status === "pending");
 const blocked = () => data.divisions.filter(row => row.status === "blocked");
 const upcoming = () => data.events.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
-const divisions = () => sampleData.divisions.map(({code}) => data.divisions.find(row => row.code === code) || {code});
+const divisions = () => data.divisions.slice().sort((a,b) => String(a.code).localeCompare(String(b.code)));
+function waitingMessages() {
+  const answered = new Set();
+  let count = 0;
+  for (const row of chronological(data.messages).reverse()) {
+    if (row.from === "vineeth" && !answered.has(row.code)) count++;
+    if (row.from === "claude") answered.add(row.code);
+  }
+  return count;
+}
 function renderBriefing() {
   const next = upcoming().find(row => days(row.date) >= 0);
   const updated = data.divisions.filter(row => present(row.updatedAt) && dateIST.format(new Date(row.updatedAt)) === dateIST.format(Date.now())).length;
@@ -1120,7 +1349,7 @@ function renderBriefing() {
   for (const [count, label, tone] of [
     [pending().length, "Awaiting your decision", "now"],
     [blocked().length, "Blocked divisions", blocked().length ? "urgent" : ""],
-    [updated + "/25", "Divisions updated today", ""],
+    [updated + "/" + divisions().length, "Divisions updated today", ""],
     [next ? next.name : missing, next ? countdown(next.date) : "Next event", ""]
   ]) {
     const metric = el("div", undefined, "metric");
@@ -1142,9 +1371,7 @@ function renderAttention() {
   const items = [
     ...blocked().map(r => ["Blocked · " + r.code, value(r.task || r.name), () => openDivision(r.code), "urgent"]),
     ...pending().map(r => ["Decision · " + r.code, value(r.title), () => {
-      showDecided = false;
-      renderInbox();
-      document.getElementById("approval-" + r.id)?.focus();
+      openQuick(r.id);
     }, "now"]),
     ...upcoming().filter(r => days(r.date) >= 0 && days(r.date) <= 7)
       .map(r => [countdown(r.date), value(r.name), () => selectEvent(r.id), "now"])
@@ -1154,113 +1381,312 @@ function renderAttention() {
     control.append(el("small", type, "stamp " + tone), el("strong", title));
     return control;
   }));
-  if (!items.length) $("attention").append(el("p", mode === "Connected" ? "Nothing due for review." : missing, "muted"));
+  const urgentCodes = new Set([...blocked(),...pending()].map(row => row.code));
+  const urgentEvents = new Set(upcoming().filter(row => days(row.date) >= 0 && days(row.date) <= 7).map(row => row.id));
+  const tickets = data.tickets.filter(ticket => ticket.status !== "Live" && (urgentCodes.has(ticket.code) || urgentEvents.has(ticket.event)));
+  for (const ticket of tickets) $("attention").append(ticketCard(ticket,true));
+  if (!items.length && !tickets.length) $("attention").append(el("p", mode === "Connected" ? "Nothing due for review." : missing, "muted"));
 }
 function selectedEvent() {
   return data.events.find(row => row.id === eventId);
 }
-function selectEvent(id, fromTimeline = false) {
+function selectEvent(id) {
   eventId = eventId === id ? null : id;
+  if (eventId) { useList = false; statusFilter = null; }
+  renderScore();
   renderControl();
   for (const node of $("timeline").querySelectorAll("button")) node.setAttribute("aria-pressed", String(node.dataset.event === eventId));
-  if (!fromTimeline) $("control-heading").scrollIntoView({block:"center"});
+  $("control-heading").scrollIntoView({block:"start"});
 }
 function svgNode(tag, attributes) {
   const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [key, val] of Object.entries(attributes)) node.setAttribute(key, val);
   return node;
 }
-function renderControl() {
-  const map = $("map"), list = $("divisionList");
-  const active = selectedEvent();
-  const highlights = new Set(array(active?.divisions));
-  $("warRoom").hidden = !active;
-  $("warRoom").textContent = active ? "War Room · " + active.name : "";
-  map.hidden = useList;
-  list.hidden = !useList;
-  $("viewToggle").textContent = useList ? "Show constellation" : "Show division list";
+function departments() {
   const groups = new Map();
   for (const row of divisions()) {
     const department = row.dept || missing;
     if (!groups.has(department)) groups.set(department, []);
     groups.get(department).push(row);
   }
-  const left = narrow.matches ? 1 : 3;
-  map.style.minHeight = groups.size < 3 ? "320px" : "";
-  const height = Math.ceil(groups.size / left);
-  const points = new Map();
+  return groups;
+}
+const slots = {
+  "Creative Studio":[.12,.28], Channels:[.12,.72],
+  Engineering:[.31,.26], Delivery:[.31,.74],
+  Leadership:[.50,.50], Events:[.69,.26], Growth:[.69,.74],
+  Product:[.88,.14], Content:[.88,.38], Insights:[.88,.62], Service:[.88,.86]
+};
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const statusOf = row => ["working","waiting","blocked","idle","done"].includes(row.status) ? row.status : "missing";
+let flightPlayed = false;
+let statusFilter;
+const today = time => present(time) && dateIST.format(new Date(time)) === dateIST.format(Date.now());
+const chronological = rows => rows.slice().sort((a,b) => new Date(a.at) - new Date(b.at));
+const todaysFeed = () => chronological(data.feed.filter(row => today(row.at)));
+const nextEvent = () => upcoming().find(row => days(row.date) >= 0);
+const eventTickets = row => data.tickets.filter(ticket => ticket.event === row.id);
+const checksFor = ticket => array(ticket.acceptance);
+function dna(rows, team = false) {
+  const ordered = chronological(rows);
+  const strip = el("div", undefined, "dna");
+  if (!ordered.length) {
+    strip.append(el("span", "No recorded activity", "dna-empty"));
+    return strip;
+  }
+  strip.setAttribute("role", "img");
+  strip.setAttribute("aria-label", (team ? "Team DNA" : "Match DNA") + ": " + ordered.map(row => (team ? row.code + " " : "") + (row.kind || "update")).join(", "));
+  const palette = ["#f1f4ea","#a8c1a9","#81a08e","#d5dace","#cfdbad","#769986"];
+  for (const row of ordered) {
+    const bar = el("i");
+    bar.dataset.kind = row.kind || "update";
+    bar.title = (team ? row.code + " · " : "") + value(row.text);
+    if (team) {
+      const index = [...String(row.code)].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % palette.length, 0);
+      bar.style.setProperty("--team-color", palette[index]);
+    }
+    strip.append(bar);
+  }
+  return strip;
+}
+function divisionDNA(code) {
+  return dna(chronological(data.feed.filter(row => row.code === code)).slice(-30));
+}
+function renderToday() {
+  const shipped = todaysFeed().filter(row => row.kind === "done");
+  $("livingQ").setAttribute("aria-label", shipped.length + " tasks completed today");
+  $("livingQ").querySelectorAll(".q-fill").forEach((segment, i) => { segment.style.display = i < shipped.length ? "" : "none"; });
+  $("teamDNA").replaceChildren(el("h3", "Team DNA today"), dna(todaysFeed(), true));
+  $("shipped").replaceChildren();
+  for (const row of shipped.slice().reverse()) {
+    const record = el("div", undefined, "row");
+    record.append(el("time", timeLabel(row.at), "stamp"), el("p", row.code + " · " + value(row.text)));
+    $("shipped").append(record);
+  }
+  if (!shipped.length) $("shipped").append(el("p", "No completed tasks recorded today.", "muted"));
+}
+function renderScore() {
+  const next = nextEvent();
+  for (const [id, count] of [
+    ["scoreDecisions", pending().length], ["scoreBlocked", blocked().length],
+    ["scoreWorking", data.divisions.filter(row => row.status === "working").length],
+    ["scoreNext", next ? next.name + " " + days(next.date) + "D" : missing]
+  ]) $(id).querySelector("b").textContent = mode === "Connecting" ? "—" : count;
+  $("scoreNext").disabled = !next;
+  for (const [id, status] of [["scoreBlocked","blocked"],["scoreWorking","working"]]) {
+    $(id).setAttribute("aria-pressed", String(statusFilter === status));
+  }
+}
+function eventCountdown(event) {
+  const start = typeof event.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(event.date)
+    ? new Date(event.date + "T00:00:00+05:30") : new Date(event.date);
+  if (!present(event.date)) return missing;
+  const hours = Math.max(0, Math.ceil((start - Date.now()) / 3600000));
+  return hours ? Math.floor(hours / 24) + "d " + hours % 24 + "h" : countdown(event.date);
+}
+function renderWar(event) {
+  $("warRoom").hidden = $("warChecks").hidden = !event;
+  if (!event) return;
+  const tickets = eventTickets(event);
+  const checks = tickets.flatMap(checksFor);
+  const ready = checks.filter(check => check.done).length;
+  const header = el("div", undefined, "row");
+  const labels = el("div");
+  const timer = el("span", eventCountdown(event), "stamp");
+  timer.id = "warTimer";
+  labels.append(el("div", "Event War Room", "eyebrow"), el("h3", value(event.name)), el("span", value(event.venue) + " · "), timer);
+  header.append(labels, el("strong", checks.length ? Math.round(100 * ready / checks.length) + "%" : "No checks yet", "war-stat " + (ready && ready === checks.length ? "confirmed" : "")),
+    button("Exit War Room", () => selectEvent(event.id)));
+  $("warRoom").replaceChildren(header);
+  for (const blocker of array(event.blockers)) $("warRoom").append(el("p", blocker, "urgent"));
+  $("warChecks").replaceChildren(el("h3", "Acceptance checklist"));
+  if (!checks.length) $("warChecks").append(el("p", "No checks yet", "muted"));
+  for (const code of [...new Set(tickets.filter(ticket => checksFor(ticket).length).map(ticket => ticket.code))].sort()) {
+    const record = el("section", undefined, "record");
+    const row = divisions().find(item => item.code === code);
+    record.append(el("h3", [code, row?.name].filter(Boolean).join(" · ")));
+    for (const ticket of tickets.filter(ticket => ticket.code === code && checksFor(ticket).length)) {
+      record.append(el("p", value(ticket.title)), ticketChecks(ticket));
+    }
+    $("warChecks").append(record);
+  }
+}
+function courtLayout(groups, portrait, event) {
+  const extra = [...groups.keys()].filter(dept => !Object.hasOwn(slots, dept));
+  const columnsFor = dept => portrait && (slots[dept]?.[0] === .88 || (!Object.hasOwn(slots, dept) && $("map").clientWidth < 300)) ? 1 : 2;
+  const densest = Math.max(1, ...[...groups].map(([dept,rows]) => Math.ceil(rows.length / columnsFor(dept))));
+  const bands = Math.max(0, densest - 2);
+  const extraColumns = portrait ? 2 : 4;
+  const extraStride = 66 + 44 * Math.max(1,...extra.map(dept => Math.ceil(groups.get(dept).length / columnsFor(dept))));
+  const extraHeight = Math.ceil(extra.length / extraColumns) * extraStride;
+  const depth = (portrait ? 720 + bands*185 : 480 + bands*150) + extraHeight;
+  const used = 1 - extraHeight/depth;
+  const width = Math.max(240, $("map").clientWidth);
+  const points = new Map(), labels = [];
+  const inEvent = new Set(array(event?.divisions));
+  const pivot = (x,y) => portrait ? [1-y,x*used] : [x,y*used];
+  for (const [dept, rows] of groups) {
+    const extraIndex = extra.indexOf(dept);
+    const [cx,cy] = extraIndex < 0 ? pivot(...slots[dept]) :
+      [(extraIndex % extraColumns + .5) / extraColumns, used + (Math.floor(extraIndex / extraColumns) * extraStride + 44) / depth];
+    labels.push({dept, x:cx, y:cy - 33/depth});
+    const across = columnsFor(dept);
+    for (const [i, row] of rows.entries()) {
+      const count = Math.min(across, rows.length - Math.floor(i/across)*across);
+      const x = cx + (i % across - (count-1)/2) * 46/width;
+      const y = cy + Math.floor(i/across)*44/depth;
+      points.set(row.code, {x,y});
+    }
+  }
+  const entrants = divisions().filter(row => inEvent.has(row.code));
+  const perLine = Math.max(1, Math.min(portrait ? 3 : 8, Math.floor((width - 30)/48)));
+  for (const [i,row] of entrants.entries()) {
+    const count = Math.min(perLine, entrants.length - Math.floor(i/perLine)*perLine);
+    points.set(row.code, {x:.5 + (i % perLine - (count-1)/2)*48/width,
+      y:.5 + (Math.floor(i/perLine) - (Math.ceil(entrants.length/perLine)-1)/2)*46/depth});
+  }
+  return {labels, points, depth};
+}
+function drawCourt(svg, portrait) {
+  const line = (x1,y1,x2,y2) => {
+    const first = portrait ? [1000-y1,x1] : [x1,y1];
+    const last = portrait ? [1000-y2,x2] : [x2,y2];
+    svg.append(svgNode("line", {x1:first[0],y1:first[1],x2:last[0],y2:last[1],
+      stroke:"#f1f4ea", "stroke-opacity":x1 === 500 && x2 === 500 ? .92 : .57,
+      "stroke-width":x1 === 500 && x2 === 500 ? 3 : 1.5, "vector-effect":"non-scaling-stroke"}));
+  };
+  line(34,52,966,52); line(34,948,966,948);
+  for (const x of [34,382,500,618,966]) line(x,52,x,948);
+  line(34,500,382,500); line(618,500,966,500);
+}
+function drawHandoffs(svg, points, width, height, animate) {
+  const rows = divisions();
+  const edges = new Set();
+  const movement = [];
+  for (const ticket of data.tickets) {
+    const source = rows.find(row => row.code === ticket.code);
+    if (!source?.lead || !ticket.owner || ticket.owner === source.lead || ticket.status === "Live") continue;
+    const target = rows.find(row => row.code !== source.code && [row.code,row.name].includes(ticket.owner))
+      || rows.find(row => row.code !== source.code && row.lead === ticket.owner);
+    if (!target) continue;
+    const key = JSON.stringify([source.code,target.code]);
+    if (edges.has(key)) continue;
+    edges.add(key);
+    const a = points.get(source.code), b = points.get(target.code);
+    const offset = Math.min(.20, .065 + Math.abs(a.x-b.x)*.15);
+    const bend = (a.y+b.y)/2 + (Math.min(a.y,b.y) < .23 ? offset : -offset);
+    const path = "M " + a.x*1000 + " " + a.y*1000 + " Q " + (a.x+b.x)*500 + " " + bend*1000 + " " + b.x*1000 + " " + b.y*1000;
+    svg.append(svgNode("path", {d:path, fill:"none", stroke:"#f1f4ea", "stroke-width":1.5,
+      "stroke-opacity":.86, "stroke-dasharray":"5 6", "vector-effect":"non-scaling-stroke"}));
+    if (animate && !reducedMotion.matches) {
+      const ball = svgNode("ellipse", {rx:4500/width, ry:4500/height, fill:"#d9f24a"});
+      const flight = svgNode("animateMotion", {path, dur:"1.5s", begin:"indefinite", repeatCount:"1", fill:"remove"});
+      ball.style.visibility = "hidden";
+      flight.addEventListener("beginEvent", () => { ball.style.visibility = "visible"; });
+      flight.addEventListener("endEvent", () => ball.remove());
+      ball.append(flight);
+      svg.append(ball);
+      movement.push(flight);
+    }
+  }
+  if (movement.length) requestAnimationFrame(() => {
+    if (!svg.isConnected || flightPlayed || reducedMotion.matches) return;
+    flightPlayed = true;
+    for (const flight of movement) flight.beginElement?.();
+  });
+}
+function renderControl() {
+  const map = $("map"), list = $("divisionList");
+  const focused = document.activeElement;
+  const focusedDivision = focused.closest("#map, #divisionList") ? focused.dataset.division : null;
+  const event = selectedEvent();
+  const highlights = new Set(array(event?.divisions));
+  renderWar(event);
+  map.hidden = useList;
+  list.hidden = !useList;
+  $("viewToggle").textContent = useList ? "Show court" : "Show division list";
+  const groups = departments();
+  const portrait = narrow.matches;
+  const {labels,points,depth} = courtLayout(groups, portrait, event);
+  map.style.height = depth + "px";
   const svg = svgNode("svg", {viewBox:"0 0 1000 1000", preserveAspectRatio:"none", "aria-hidden":"true"});
+  drawCourt(svg, portrait);
   map.replaceChildren(svg);
   list.replaceChildren();
-  for (const [i, [dept, rows]] of [...groups].entries()) {
+  $("workload").replaceChildren();
+  if (!groups.size) {
+    map.append(el("span", missing, "court-empty"));
+    list.append(el("p", missing, "muted"));
+  }
+  for (const {dept,x,y} of labels) {
+    if (event) break;
+    const label = el("span", dept, "cluster");
+    label.style.left = Math.min(93,Math.max(7,x*100)) + "%";
+    label.style.top = y*100 + "%";
+    map.append(label);
+  }
+  if (!useList) drawHandoffs(svg, points, map.clientWidth, depth, !event);
+  for (const [dept,rows] of groups) {
     const group = el("section", undefined, "group");
     group.append(el("h3", dept));
     list.append(group);
-    const col = i % left;
-    const line = Math.floor(i / left);
-    const width = 100 / left;
-    const band = 100 / height;
-    const label = el("span", dept, "cluster");
-    label.style.left = (col + .5) * width + "%";
-    label.style.top = (line + .26) * band + "%";
-    map.append(label);
-    for (const [j, row] of rows.entries()) {
+    const load = el("div", undefined, "record");
+    const bar = el("div", undefined, "work-bar");
+    bar.setAttribute("aria-hidden", "true");
+    const counts = ["working","waiting","blocked"].map(status => {
+      const count = rows.filter(row => row.status === status).length;
+      const part = el("i");
+      part.dataset.status = status;
+      part.style.width = count / rows.length * 100 + "%";
+      bar.append(part);
+      return count + " " + status;
+    });
+    load.append(el("h3", dept), bar, el("p", counts.join(" · "), "stamp"));
+    $("workload").append(load);
+    for (const row of rows) {
       const title = row.code + " · " + value(row.name);
-      const state = ["working","waiting","blocked","idle","done"].includes(row.status) ? row.status : "missing";
-      const status = state === "missing" ? missing : row.status;
+      const state = statusOf(row);
+      const active = highlights.has(row.code);
+      const filtered = Boolean(statusFilter && statusFilter !== state);
       const item = button(undefined, () => openDivision(row.code), "div-list-btn");
       const dot = el("span", undefined, "dot");
       dot.setAttribute("aria-hidden", "true");
-      item.append(dot, el("strong", title));
-      const detail = el("small", status + " · ");
-      detail.append(stamp(row.updatedAt));
-      item.append(detail);
+      const status = el("small", (state === "missing" ? missing : state) + " · ");
+      status.append(stamp(row.updatedAt));
+      item.append(dot, el("strong", title), status, divisionDNA(row.code));
+      item.hidden = filtered;
       item.dataset.status = state;
       item.dataset.division = row.code;
-      item.setAttribute("aria-current", String(highlights.has(row.code)));
+      item.setAttribute("aria-current", String(active));
       group.append(item);
-      const rowCount = Math.ceil(rows.length / 3);
-      const rowSize = Math.min(3, rows.length - 3 * Math.floor(j / 3));
-      const x = (col + .5 + ((j % 3) - (rowSize - 1) / 2) * .25) * width;
-      const y = (line + .63 + (Math.floor(j / 3) - (rowCount - 1) / 2) * Math.min(.25, .55 / rowCount)) * band;
-      points.set(row.code, {x, y});
       const node = button(undefined, () => openDivision(row.code), "node");
-      node.append(el("span", row.code.slice(-2)));
+      node.append(el("span", String(row.code).slice(-2)));
       node.dataset.status = state;
       node.dataset.division = row.code;
-      const description = title + " · " + status + " · " + age(row.updatedAt);
+      node.dataset.dim = String((event && !active) || filtered || false);
+      if (filtered && !event) node.hidden = true;
+      const description = title + " · " + (state === "missing" ? missing : state) + " · " + age(row.updatedAt);
       node.title = description;
       node.setAttribute("aria-label", description);
-      node.setAttribute("aria-current", String(highlights.has(row.code)));
-      node.style.left = x + "%";
-      node.style.top = y + "%";
-      const elapsed = present(row.updatedAt) ? Math.max(0, (Date.now() - new Date(row.updatedAt)) / 3600000) : 48;
-      const brightness = Math.max(40, 100 - elapsed * 8);
-      node.style.setProperty("--ring", "color-mix(in srgb, var(--color) " + brightness + "%, #14231b)");
+      node.setAttribute("aria-current", String(active));
+      const {x,y} = points.get(row.code);
+      node.style.left = Math.max(22,Math.min(map.clientWidth-22,x*map.clientWidth)) + "px";
+      node.style.top = y*100 + "%";
+      const elapsed = present(row.updatedAt) ? Math.max(0, (Date.now()-new Date(row.updatedAt))/3600000) : 48;
+      node.style.setProperty("--ring", "color-mix(in srgb, var(--color) " + Math.max(70,100-elapsed*2) + "%, #244333)");
       map.append(node);
     }
+    group.hidden = [...group.querySelectorAll("button")].every(item => item.hidden);
   }
-  const rows = divisions();
-  const allEdges = new Set();
-  for (const ticket of data.tickets) {
-    const source = rows.find(row => row.code === ticket.code);
-    if (!source || !ticket.owner || !source.lead || ticket.owner === source.lead || ticket.status === "Live") continue;
-    const target = rows.find(row => row.code !== source.code && [row.code, row.name].includes(ticket.owner))
-      || rows.find(row => row.code !== source.code && row.lead === ticket.owner);
-    if (!target) continue;
-    const edge = source.code + ":" + target.code;
-    if (allEdges.has(edge)) continue;
-    allEdges.add(edge);
-    const a = points.get(source.code), b = points.get(target.code);
-    svg.append(svgNode("line", {x1:a.x*10, y1:a.y*10, x2:b.x*10, y2:b.y*10, stroke:"#82b693", "stroke-width":2, "vector-effect":"non-scaling-stroke", "stroke-dasharray":"5 5"}));
-  }
+  if (focusedDivision) [...(useList ? list : map).querySelectorAll("button")].find(node => node.dataset.division === focusedDivision && !node.hidden)?.focus({preventScroll:true});
 }
 function renderTimeline() {
   $("timeline").replaceChildren();
   for (const row of upcoming()) {
     const checks = data.tickets.filter(ticket => ticket.event === row.id).flatMap(ticket => array(ticket.acceptance));
     const readiness = checks.length ? Math.round(100 * checks.filter(check => check.done === true).length / checks.length) + "% ready" : "No checks yet";
-    const control = button(undefined, () => selectEvent(row.id, true), "event");
+    const control = button(undefined, () => selectEvent(row.id), "event");
     control.dataset.event = row.id;
     control.setAttribute("aria-pressed", String(eventId === row.id));
     control.append(el("strong", value(row.name)),
@@ -1282,67 +1708,360 @@ function proseList(items) {
   for (const item of items) list.append(el("li", value(item)));
   return list;
 }
-function openDivision(code) {
+const tabs = ["Overview","Timeline","Drafts","Files","Chat"];
+let divisionTab = "Overview";
+const chatText = new Map();
+const timeLabel = time => present(time) ? dateLabel.format(new Date(time)) + " · " + clockIST.format(new Date(time)) + " IST" : missing;
+function openDivision(code, tab = "Overview") {
   divisionCode = code;
+  divisionTab = tab;
   renderDivision();
   if (!$("console").open) $("console").showModal();
 }
-function renderDivision() {
-  const row = divisions().find(item => item.code === divisionCode);
-  if (!row) return;
-  $("console-title").textContent = row.code + " · " + value(row.name);
-  const list = el("dl");
-  detail(list, "Mission", row.mission);
-  detail(list, "Lead", row.lead);
-  detail(list, "Challenger", row.challenger);
-  detail(list, "Claude model", row.claudeModel);
-  detail(list, "ChatGPT model", row.chatgptModel);
-  const state = el("span", value(row.status) + " · ");
-  state.append(stamp(row.updatedAt));
-  detail(list, "Status", state);
-  detail(list, "Current task", row.task);
-  detail(list, "Last output", row.lastOutput);
-  detail(list, "Next owner", row.nextOwner);
-  const section = el("div", undefined, "stack");
-  section.append(el("h3", "Open tickets"));
-  const tickets = data.tickets.filter(item => item.code === row.code && item.status !== "Live");
-  for (const ticket of tickets) {
-    const article = el("article", undefined, "record");
-    const checks = array(ticket.acceptance).map(check => (check.done ? "Done · " : "Open · ") + value(check.text));
-    article.append(el("h3", value(ticket.title)), el("p", value(ticket.status) + " · " + value(ticket.owner)), stamp(ticket.updatedAt), proseList(checks));
-    for (const [i, url] of array(ticket.links).entries()) article.append(link("Ticket link " + (i + 1), url));
-    section.append(article);
+function ticketChecks(ticket) {
+  const checks = el("ul", undefined, "check");
+  for (const check of checksFor(ticket)) {
+    const item = el("li");
+    const mark = el("span", check.done ? "✓ " : "○ ", check.done ? "confirmed" : "");
+    mark.setAttribute("aria-hidden","true");
+    item.append(mark, document.createTextNode((check.done ? "Done · " : "Open · ") + value(check.text)));
+    checks.append(item);
   }
-  if (!tickets.length) section.append(el("p", row.name ? "No open tickets." : missing, "muted"));
-  const body = $("consoleBody");
+  return checks;
+}
+function ticketCard(ticket, attention = false) {
+  const article = el("article", undefined, "record" + (attention ? " attention-ticket" : ""));
+  article.append(el("h3", value(ticket.title)), el("p", ticket.code + " · " + value(ticket.status) + " · " + value(ticket.owner)), stamp(ticket.updatedAt));
+  if (!attention) article.append(ticketChecks(ticket));
+  const actions = el("div", undefined, "actions");
+  const grip = button("Drag ticket", () => {
+    if (!dragging && !suppressGripClick) move.focus();
+  }, "drag-grip");
+  const move = el("select");
+  const label = el("label", "Move to…", "stamp");
+  const moveLabel = el("div", undefined, "move-field");
+  move.id = (attention ? "attention-" : "console-") + "move-" + ticket.id;
+  label.htmlFor = move.id;
+  move.setAttribute("aria-label", "Move to… " + value(ticket.title));
+  const prompt = el("option", "Choose division");
+  prompt.value = "";
+  move.append(prompt);
+  for (const row of divisions().filter(row => row.code !== ticket.code)) {
+    const option = el("option", row.code + " · " + value(row.name));
+    option.value = row.code;
+    move.append(option);
+  }
+  move.disabled = grip.disabled = mode !== "Connected" || move.options.length < 2;
+  grip.setAttribute("aria-label", "Drag ticket " + value(ticket.title));
+  move.onchange = () => {
+    if (move.value) void reassign(ticket, move.value);
+    move.value = "";
+  };
+  grip.addEventListener("pointerdown", event => startDrag(event, ticket, grip));
+  moveLabel.append(label, move);
+  actions.append(grip, moveLabel);
+  article.append(actions);
+  return article;
+}
+const newId = prefix => prefix + "-" + (globalThis.crypto?.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2));
+async function reassign(ticket, to) {
+  const key = "move/" + ticket.id;
+  if (mode !== "Connected" || !ticket.id || to === ticket.code || !divisions().some(row => row.code === to) || writes.has(key)) return;
+  const id = newId("cmd");
+  writes.add(key);
+  try {
+    await db.doc("commands/" + id).set({id, text:"Move ticket " + ticket.id + " to " + to,
+      createdAt:new Date().toISOString(), status:"new", kind:"reassign", ticketId:ticket.id, to});
+    notify("Move to " + to + " queued for Claude.");
+  } catch {
+    notify("Could not queue the move.");
+  } finally {
+    writes.delete(key);
+  }
+}
+let dragging, suppressGripClick = false;
+const fingerTarget = (x,y) => document.elementFromPoint(x,y)?.closest("#map .node");
+function startDrag(event, ticket, grip) {
+  if (event.button !== 0 || dragging || mode !== "Connected") return;
+  dragging = {id:event.pointerId, x:event.clientX, y:event.clientY, ticket, grip, active:false};
+  document.body.setPointerCapture(event.pointerId);
+}
+function dragMove(event) {
+  const move = dragging;
+  if (!move || event.pointerId !== move.id) return;
+  if (!move.active && Math.hypot(event.clientX-move.x,event.clientY-move.y) < 7) return;
+  const dialog = $("console");
+  if (!move.active) {
+    move.active = true;
+    move.console = dialog.open;
+    move.originalView = useList;
+    move.originalFilter = statusFilter;
+    if (move.console) {
+      dialog.classList.add("dock");
+      dialog.close();
+      dialog.show();
+    }
+    useList = false;
+    statusFilter = null;
+    renderControl();
+    const mapBox = $("map").getBoundingClientRect();
+    const dockBottom = $("commandDock").getBoundingClientRect().bottom;
+    if (mapBox.top > innerHeight*.65 || mapBox.bottom < dockBottom+65) {
+      $("map").scrollIntoView({block:"start",behavior:"instant"});
+    }
+    $("dragGhost").textContent = value(move.ticket.title);
+    $("dragGhost").hidden = false;
+  }
+  let target = fingerTarget(event.clientX,event.clientY);
+  if (target?.dataset.division === move.ticket.code) target = null;
+  move.target?.removeAttribute("data-drop");
+  move.target = target;
+  if (target) target.dataset.drop = "true";
+  $("dragGhost").style.left = event.clientX + "px";
+  $("dragGhost").style.top = event.clientY + "px";
+  move.pointer = [event.clientX,event.clientY];
+  if (!move.frame) move.frame = requestAnimationFrame(scrollDrag);
+}
+function scrollDrag() {
+  const move = dragging;
+  if (!move?.active) return;
+  move.frame = null;
+  const [x,y] = move.pointer;
+  const speed = y > innerHeight-65 ? 14 : y < 115 ? -14 : 0;
+  if (!speed) return;
+  const previous = scrollY;
+  scrollBy(0,speed);
+  if (scrollY !== previous) {
+    const target = fingerTarget(x,y);
+    move.target?.removeAttribute("data-drop");
+    move.target = target?.dataset.division !== move.ticket.code ? target : null;
+    if (move.target) move.target.dataset.drop = "true";
+  }
+  move.frame = requestAnimationFrame(scrollDrag);
+}
+function endDrag(event) {
+  const move = dragging;
+  if (!move || (event.pointerId != null && event.pointerId !== move.id)) return;
+  dragging = null;
+  if (document.body.hasPointerCapture(move.id)) document.body.releasePointerCapture(move.id);
+  if (!move.active) {
+    if (event.type === "pointerup") move.grip.click();
+    return;
+  }
+  const target = event.type === "pointerup" ? fingerTarget(event.clientX,event.clientY) : null;
+  cancelAnimationFrame(move.frame);
+  move.target?.removeAttribute("data-drop");
+  $("dragGhost").hidden = true;
+  suppressGripClick = true;
+  setTimeout(() => { suppressGripClick = false; }, 0);
+  useList = move.originalView;
+  statusFilter = move.originalFilter;
+  renderControl();
+  if (move.console) {
+    $("console").close();
+    $("console").classList.remove("dock");
+    $("console").showModal();
+    move.grip.focus();
+  }
+  if (target) void reassign(move.ticket, target.dataset.division);
+}
+document.addEventListener("pointermove", dragMove);
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
+function renderOverview(host, row) {
+  const list = el("dl");
+  detail(list,"Mission",row.mission);
+  detail(list,"Lead",row.lead);
+  detail(list,"Challenger",row.challenger);
+  detail(list,"Claude model",row.claudeModel);
+  detail(list,"ChatGPT model",row.chatgptModel);
+  detail(list,"Current task",row.task);
+  detail(list,"Last output",row.lastOutput);
+  detail(list,"Next owner",row.nextOwner);
+  host.append(list, el("h3","Open tickets"));
+  const tickets = data.tickets.filter(ticket => ticket.code === row.code && ticket.status !== "Live");
+  for (const ticket of tickets) host.append(ticketCard(ticket));
+  if (!tickets.length) host.append(el("p","No open tickets.","muted"));
   const ask = el("div");
   ask.id = "divisionAsk";
-  body.replaceChildren(list, link("Open ChatGPT chat", row.chatUrl), section, ask);
-  renderAsk(ask, "Ask this division", () => ({division: divisions().find(item => item.code === divisionCode)}));
+  host.append(ask);
+  renderAsk(ask,"Ask this division",() => ({division:divisions().find(item => item.code === row.code)}));
+}
+function renderDrafts(host, drafts) {
+  for (const draft of drafts.slice().sort((a,b) => new Date(b.updatedAt)-new Date(a.updatedAt))) {
+    const article = el("article", undefined, "record");
+    const summary = el("dl");
+    detail(summary,"Agreement",proseList(draft.agree));
+    detail(summary,"Disagreement",proseList(draft.disagree));
+    detail(summary,"Decision",draft.decision);
+    const sides = el("div", undefined, "draft-columns");
+    for (const [title,text] of [["Claude",draft.claude],["ChatGPT",draft.chatgpt]]) {
+      const side = el("div", undefined, "record");
+      side.append(el("h3",title),el("p",value(text)));
+      sides.append(side);
+    }
+    article.append(el("h3",value(draft.title)), stamp(draft.updatedAt), summary, sides);
+    host.append(article);
+  }
+  if (!drafts.length) host.append(el("p","No drafts recorded.","muted"));
+}
+function renderFiles(host, code, drafts) {
+  let total = 0;
+  for (const item of [...data.tickets.filter(ticket => ticket.code === code),...drafts]) {
+    const links = array(item.links).map((url,i) => link(value(item.title) + " · File " + (i+1),url)).filter(node => node.tagName === "A");
+    host.append(...links);
+    total += links.length;
+  }
+  if (!total) host.append(el("p","No files linked.","muted"));
+}
+function renderChat(host, code) {
+  const messages = chronological(data.messages.filter(item => item.code === code));
+  for (const message of messages) {
+    const record = el("article", undefined, "record");
+    const names = {vineeth:"Vineeth",claude:"Claude",chatgpt:"ChatGPT"};
+    record.append(el("h3",Object.hasOwn(names,message.from) ? names[message.from] : missing),
+      el("time",timeLabel(message.at),"stamp"),el("p",value(message.text),"message-text"));
+    host.append(record);
+  }
+  if (!messages.length) host.append(el("p","No messages yet.","muted"));
+  const form = el("form", undefined, "stack");
+  const label = el("label","Message this division");
+  const input = el("textarea");
+  input.id = "chatText";
+  input.value = chatText.get(code) || "";
+  input.maxLength = 4000;
+  input.required = true;
+  input.rows = 3;
+  input.setAttribute("aria-describedby","chatHelp");
+  input.oninput = () => chatText.set(code,input.value);
+  label.htmlFor = input.id;
+  const hint = el("p","Claude reads these at the stand-up","stamp");
+  hint.id = "chatHelp";
+  const send = el("button","Send message","primary");
+  const key = "message/" + code;
+  input.disabled = send.disabled = mode !== "Connected" || writes.has(key);
+  form.append(label,input,hint,send);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text || mode !== "Connected" || writes.has(key)) return;
+    writes.add(key);
+    input.disabled = send.disabled = true;
+    const id = newId("msg");
+    const row = {id,code,from:"vineeth",text,at:new Date().toISOString()};
+    try {
+      await db.doc("messages/" + id).set(row);
+      chatText.delete(code);
+      patchRow("messages",row);
+      notify("Message saved for Claude.");
+    } catch {
+      notify("Could not save the message.");
+    } finally {
+      writes.delete(key);
+      input.disabled = send.disabled = mode !== "Connected";
+      if (divisionCode === code && divisionTab === "Chat" && $("console").open) renderDivision();
+    }
+  };
+  host.append(form);
+}
+function renderDivision() {
+  const row = divisions().find(item => item.code === divisionCode);
+  const body = $("consoleBody");
+  if (!row) {
+    $("console-title").textContent = "Division console";
+    body.replaceChildren(el("p",missing));
+    return;
+  }
+  const previous = document.activeElement;
+  const chatFocus = previous.id === "chatText";
+  const chatSelection = chatFocus ? [previous.selectionStart,previous.selectionEnd] : null;
+  $("console-title").textContent = row.code + " · " + value(row.name);
+  const status = el("p",value(row.status) + " · ");
+  status.append(stamp(row.updatedAt));
+  const tabList = el("div",undefined,"console-tabs");
+  tabList.setAttribute("role","tablist");
+  tabList.setAttribute("aria-label","Division details");
+  for (const [i,title] of tabs.entries()) {
+    const select = tab => {
+      divisionTab = tab;
+      renderDivision();
+      $("tab-" + tab).focus();
+    };
+    const control = button(title,() => select(title));
+    control.id = "tab-" + title;
+    control.setAttribute("role","tab");
+    control.setAttribute("aria-selected",String(title === divisionTab));
+    control.setAttribute("aria-controls","divisionPanel");
+    control.tabIndex = title === divisionTab ? 0 : -1;
+    control.onkeydown = event => {
+      const indexes = {ArrowLeft:(i + tabs.length - 1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1};
+      if (!Object.hasOwn(indexes,event.key)) return;
+      event.preventDefault();
+      select(tabs[indexes[event.key]]);
+    };
+    tabList.append(control);
+  }
+  const host = el("div",undefined,"stack");
+  host.id = "divisionPanel";
+  host.setAttribute("role","tabpanel");
+  host.setAttribute("aria-labelledby","tab-" + divisionTab);
+  host.tabIndex = 0;
+  body.replaceChildren(status,el("h3","Match DNA"),divisionDNA(row.code),link("Open ChatGPT chat",row.chatUrl),tabList,host);
+  const drafts = data.drafts.filter(draft => draft.code === row.code);
+  switch (divisionTab) {
+    case "Overview": renderOverview(host,row); break;
+    case "Timeline": {
+      const history = chronological(data.feed.filter(item => item.code === row.code)).reverse();
+      for (const item of history) {
+        const record = el("article",undefined,"record");
+        record.append(el("time",timeLabel(item.at),"stamp"),el("p",value(item.text)));
+        host.append(record);
+      }
+      if (!history.length) host.append(el("p","No recorded activity.","muted"));
+      break;
+    }
+    case "Drafts": renderDrafts(host,drafts); break;
+    case "Files": renderFiles(host,row.code,drafts); break;
+    case "Chat": renderChat(host,row.code); break;
+  }
+  if (chatFocus && $("chatText")) {
+    $("chatText").focus();
+    $("chatText").setSelectionRange(...chatSelection);
+  } else if (tabList.querySelector('[aria-selected="true"]') && previous.getAttribute("role") === "tab") {
+    $("tab-" + divisionTab).focus();
+  }
 }
 function renderInbox() {
   $("pending").setAttribute("aria-pressed", String(!showDecided));
   $("decided").setAttribute("aria-pressed", String(showDecided));
-  const rows = data.approvals.filter(row => showDecided ? ["approved","changes","rejected"].includes(row.status) : row.status === "pending");
-  $("inbox").replaceChildren();
+  renderApprovals($("inbox"), showDecided);
+  if ($("quickSheet").open) renderApprovals($("quickInbox"), false);
+}
+function renderApprovals(host, decided) {
+  const active = document.activeElement;
+  const old = host.contains(active) ? active.closest("article") : null;
+  const controlIndex = old ? [...old.querySelectorAll("textarea, button, a")].indexOf(active) : -1;
+  const selection = old && active.tagName === "TEXTAREA" ? [active.selectionStart,active.selectionEnd] : null;
+  const rows = decided ? data.approvals.filter(row => ["approved","changes","rejected"].includes(row.status)) : pending();
+  host.replaceChildren();
   for (const row of rows) {
     const article = el("article", undefined, "record");
     article.tabIndex = -1;
-    article.id = "approval-" + row.id;
+    article.id = (host.id === "inbox" ? "approval-" : "quick-approval-") + row.id;
     const list = el("dl");
     detail(list, "Agreement", proseList(row.agree));
     detail(list, "Disagreement", proseList(row.disagree));
     detail(list, "Decision needed", row.decision);
     article.append(el("div", row.code + " · " + value(row.versionRef), "stamp"), el("h3", value(row.title)),
       el("p", value(row.summary)), list, link("Open draft", row.link));
-    if (showDecided) {
+    if (decided) {
       const outcome = el("p", row.status + " · ", row.status === "approved" ? "confirmed" : "muted");
       outcome.append(stamp(row.decidedAt));
       article.append(outcome);
       if (row.note) article.append(el("p", row.note));
     } else {
       const note = el("textarea");
-      note.id = "note-" + row.id;
+      note.id = host.id + "-note-" + row.id;
       note.rows = 2;
       const noteKey = JSON.stringify([row.id, row.versionRef]);
       note.value = notes.get(noteKey) || "";
@@ -1358,9 +2077,15 @@ function renderInbox() {
       note.disabled = mode !== "Connected" || writes.has("approvals/" + row.id);
       article.append(label, note, actions);
     }
-    $("inbox").append(article);
+    host.append(article);
   }
-  if (!rows.length) $("inbox").append(el("p", mode === "Connected" || mode === "Sample" ? (showDecided ? "No decided items." : "No pending decisions.") : missing, "muted"));
+  if (!rows.length) host.append(el("p", mode === "Connected" || mode === "Sample" ? (decided ? "No decided items." : "No pending decisions.") : missing, "muted"));
+  if (old) {
+    const replacement = $(old.id);
+    const control = replacement?.querySelectorAll("textarea, button, a")[controlIndex];
+    (control && !control.disabled ? control : replacement || $(host.id === "inbox" ? "decided" : "closeQuick")).focus();
+    if (selection && control?.tagName === "TEXTAREA") control.setSelectionRange(...selection);
+  }
 }
 function patchRow(key, row, id = row?.id) {
   liveData[key] = liveData[key].filter(item => item.id !== id);
@@ -1383,7 +2108,7 @@ async function decide(row, title, status, note, noteKey) {
   if (!await confirmDecision(row, title) || mode !== "Connected" || writes.has(path)) return;
   const connection = db;
   writes.add(path);
-  const focusedId = "approval-" + row.id;
+  const focusedId = ($("quickSheet").open ? "quick-approval-" : "approval-") + row.id;
   renderInbox();
   try {
     const doc = connection.doc(path);
@@ -1405,7 +2130,7 @@ async function decide(row, title, status, note, noteKey) {
   } finally {
     writes.delete(path);
     renderInbox();
-    if (document.activeElement === document.body) (document.getElementById(focusedId) || $("decided")).focus();
+    if (document.activeElement === document.body) ($(focusedId) || $($("quickSheet").open ? "closeQuick" : "decided")).focus();
   }
 }
 function brainContext() {
@@ -1415,6 +2140,21 @@ function brainContext() {
 function renderBrain() {
   const search = $("search").value.trim().toLowerCase();
   $("brain").replaceChildren();
+  if (search) {
+    for (const [heading,key,tab] of [["Divisions","divisions","Overview"],["Tickets","tickets","Overview"],["Drafts","drafts","Drafts"]]) {
+      $("brain").append(el("h3",heading));
+      const matches = data[key].filter(row => JSON.stringify(row).toLowerCase().includes(search));
+      for (const row of matches) {
+        const title = value(row.title || row.name);
+        const node = button(row.code + " · " + title, () => {
+          openDivision(row.code,tab);
+          if (key === "tickets") $("console-move-" + row.id)?.focus();
+        });
+        $("brain").append(node);
+      }
+      if (!matches.length) $("brain").append(el("p","No matches.","muted"));
+    }
+  }
   for (const [key, rows] of Object.entries(brainContext())) {
     $("brain").append(el("h3", key === "decisions" ? "Decision log" : "Feed"));
     const matching = rows.filter(row => JSON.stringify(row).toLowerCase().includes(search));
@@ -1564,7 +2304,7 @@ $("commandForm").addEventListener("submit", async event => {
   if (!text || mode !== "Connected" || writes.has("command")) return;
   writes.add("command");
   $("send").disabled = true;
-  const id = "cmd-" + (globalThis.crypto?.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2));
+  const id = newId("cmd");
   const path = "commands/" + id;
   try {
     await db.doc(path).set({id, text, createdAt:new Date().toISOString(), status:"new", plan:[]});
@@ -1601,7 +2341,7 @@ $("commandForm").addEventListener("submit", async event => {
 });
 function refreshCapabilities() {
   $("mic").hidden = !dictation || mode !== "Connected";
-  $("play").hidden = !tts || mode === "Sample" || !data.meta.state.briefing;
+  $("play").hidden = !tts || mode !== "Connected" || !data.meta.state.briefing;
   renderAsk($("askHQ"), "Ask HQ", brainContext, true);
   if ($("divisionAsk")) renderAsk($("divisionAsk"), "Ask this division", () => ({division:divisions().find(row => row.code === divisionCode)}));
 }
@@ -1627,7 +2367,9 @@ $("play").addEventListener("click", async () => {
   if (!tts) return;
   $("play").disabled = true;
   try {
-    const text = data.meta.state.briefing;
+    const briefing = data.meta.state.briefing;
+    const decisions = pending().slice(0,3).map(row => value(row.title) + ". " + value(row.decision));
+    const text = [briefing, ...(decisions.length ? ["Pending decisions.", ...decisions] : [])].join(" ");
     await (typeof tts === "function" ? tts(text) : tts.speak(text));
   } catch (error) {
     if (errorCode(error, "not_granted")) tts = null;
@@ -1638,11 +2380,61 @@ $("play").addEventListener("click", async () => {
   }
 });
 $("viewToggle").onclick = () => { useList = !useList; renderControl(); };
-narrow.addEventListener("change", event => { useList = event.matches; renderControl(); });
+let courtWidth;
+new ResizeObserver(([entry]) => {
+  if (entry.contentRect.width > 0 && entry.contentRect.width !== courtWidth) {
+    courtWidth = entry.contentRect.width;
+    renderControl();
+  }
+}).observe($("map"));
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty("--score-height",$("scoreDock").offsetHeight + "px");
+}).observe($("scoreDock"));
+for (let i=0;i<12;i++) $("qSegments").append(svgNode("circle", {
+  class:"q-fill", cx:19, cy:19, r:15, fill:"none", "stroke-width":4, pathLength:120,
+  "stroke-dasharray":"8.5 111.5", "stroke-dashoffset":-i*10, transform:"rotate(-90 19 19)"
+}));
+function openQuick(id) {
+  if ($("console").open || $("confirmDecision").open) return;
+  renderApprovals($("quickInbox"),false);
+  if (!$("quickSheet").open) $("quickSheet").showModal();
+  if (id) $("quick-approval-" + id)?.focus();
+}
+function openNext() {
+  const event = nextEvent();
+  if (event && event.id !== eventId) selectEvent(event.id);
+}
+function filterStatus(status) {
+  eventId = null;
+  statusFilter = statusFilter === status ? null : status;
+  renderScore();
+  renderControl();
+  renderTimeline();
+  $("control-heading").scrollIntoView({block:"start"});
+}
+$("scoreDecisions").onclick = () => openQuick();
+$("closeQuick").onclick = () => $("quickSheet").close();
+$("scoreNext").onclick = openNext;
+$("scoreWorking").onclick = () => filterStatus("working");
+$("scoreBlocked").onclick = () => filterStatus("blocked");
+document.addEventListener("keydown", event => {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === "Escape") {
+    if (dragging) { event.preventDefault(); endDrag(event); }
+    else if (!document.querySelector("dialog[open]") && !$("keys").matches(":popover-open") && selectedEvent()) {
+      event.preventDefault();
+      selectEvent(eventId);
+    }
+    return;
+  }
+  if (event.target.closest("input,textarea,select,[contenteditable]") || document.querySelector("dialog[open]")) return;
+  const action = {"/":() => $("command").focus(), d:() => openQuick(), w:openNext}[event.key.toLowerCase()];
+  if (typeof action === "function") { event.preventDefault(); action(); }
+});
 $("pending").onclick = () => { showDecided = false; renderInbox(); };
 $("decided").onclick = () => { showDecided = true; renderInbox(); };
 $("closeConsole").onclick = () => $("console").close();
-$("console").addEventListener("close", () => { divisionCode = null; });
+$("console").addEventListener("close", () => { if (!$("console").open) divisionCode = null; });
 $("search").addEventListener("input", renderBrain);
 
 // Normalize plain documents and Firestore-shaped snapshots at the host boundary.
@@ -1670,28 +2462,20 @@ function schedule(key) {
   queueMicrotask(() => {
     scheduled = false;
     const dirty = (...keys) => changed.has("*") || keys.some(name => changed.has(name));
-    if (dirty("state")) { renderHealth(); refreshCapabilities(); }
-    if (dirty("divisions", "approvals", "events")) { renderBriefing(); renderAttention(); }
+    if (dirty("state","messages")) renderHealth();
+    if (dirty("state")) refreshCapabilities();
+    if (dirty("divisions","approvals","events","calendar")) { renderBriefing(); renderScore(); }
+    if (dirty("divisions","approvals","events","tickets","calendar")) renderAttention();
     if (dirty("ais")) renderDeck();
-    if (dirty("divisions", "tickets", "events")) renderControl();
-    if (dirty("events", "tickets")) renderTimeline();
-    if (dirty("approvals")) {
-      // Keep the optional note and keyboard position intact while a snapshot arrives.
-      const active = document.activeElement;
-      const article = active.closest("#inbox article");
-      const index = article ? [...article.querySelectorAll("textarea, button, a")].indexOf(active) : -1;
-      renderInbox();
-      if (article) {
-        const replacement = $(article.id);
-        (replacement?.querySelectorAll("textarea, button, a")[index] || replacement || $("decided")).focus();
-      }
-    }
-    if (dirty("feed", "decisions")) renderBrain();
-    if ($("console").open && dirty("divisions", "tickets")) {
+    if (dirty("divisions","tickets","events","feed")) renderControl();
+    if (dirty("feed","calendar")) renderToday();
+    if (dirty("events","tickets","calendar")) renderTimeline();
+    if (dirty("approvals")) renderInbox();
+    if (dirty("feed","decisions","divisions","tickets","drafts")) renderBrain();
+    if ($("console").open && !dragging && dirty("divisions","tickets","feed","drafts","messages")) {
       const prior = $("divisionAsk");
       renderDivision();
-      if (prior?.firstChild) $("divisionAsk").replaceWith(prior);
-      refreshCapabilities();
+      if (prior?.firstChild && $("divisionAsk")) $("divisionAsk").replaceWith(prior);
     }
     if (changed.has("*") && !plan) $("plan").hidden = true;
     if (mode !== "Connected") $("plan").hidden = true;
@@ -1730,7 +2514,7 @@ function use(name) {
   return Promise.resolve().then(() => window.claude.use(name));
 }
 function readMeta(handle, current) {
-  const entries = [["meta/state","state"], ...ais.map(name => ["meta/ais/" + name, name])];
+  const entries = [["meta/state","state"], ...ais.map(name => ["ais/" + name, name])];
   return Promise.all(entries.map(async ([path, name]) => {
     const incoming = documentRow(await handle.doc(path).get());
     if (current !== generation) return;
