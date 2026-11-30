@@ -25,10 +25,12 @@ beforeEach(() => { for (const f of Object.values(fake)) if (typeof f === 'functi
 describe('password rules and messages', () => {
   it('needs at least 8 characters', () => {
     expect(passwordProblem('1234567')).toBe('Use at least 8 characters');
-    expect(passwordProblem('abcd1234')).toBeNull();
+    expect(passwordProblem('abcd1234')).toBe('Add at least one symbol, like ! @ # or $');
+    expect(passwordProblem('abcd123!')).toBeNull();
+    expect(passwordProblem('abcd 1234')).toBe('Add at least one symbol, like ! @ # or $');
     expect(passwordProblem('12345678')).toBe('Use at least one letter and one number');
     expect(passwordProblem('abcdefgh')).toBe('Use at least one letter and one number');
-    expect(passwordProblem(' padded1 ')).toMatch(/space/);
+    expect(passwordProblem(' padded1! ')).toMatch(/space/);
   });
   it('turns server wording into plain English', () => {
     expect(authMessage('Invalid login credentials')).toMatch(/email and password don’t match/);
@@ -82,20 +84,20 @@ describe('Sign in with a password', () => {
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Use at least 8 characters');
     await user.clear(screen.getByLabelText('Choose a password'));
-    await user.type(screen.getByLabelText('Choose a password'), 'longenough1');
+    await user.type(screen.getByLabelText('Choose a password'), 'longenough1!');
     await user.clear(screen.getByLabelText('Password again'));
-    await user.type(screen.getByLabelText('Password again'), 'different1');
+    await user.type(screen.getByLabelText('Password again'), 'different1!');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(screen.getByRole('alert')).toHaveTextContent('The two passwords don’t match');
     await user.clear(screen.getByLabelText('Password again'));
-    await user.type(screen.getByLabelText('Password again'), 'longenough1');
+    await user.type(screen.getByLabelText('Password again'), 'longenough1!');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('emailed a 6-digit code to new@example.com');
     await user.type(screen.getByLabelText('6-digit code'), '123456');
     await user.click(screen.getByRole('button', { name: 'Confirm and sign in' }));
     await vi.waitFor(() => expect(go).toHaveBeenCalledWith('club', undefined, { replace: true }));
-    expect(fake.signUp).toHaveBeenCalledWith('new@example.com', 'longenough1');
+    expect(fake.signUp).toHaveBeenCalledWith('new@example.com', 'longenough1!');
     expect(fake.confirmEmail).toHaveBeenCalledWith('new@example.com', '123456');
   });
 
@@ -108,11 +110,11 @@ describe('Sign in with a password', () => {
     await user.click(screen.getByRole('button', { name: 'Email me a code' }));
     expect(await screen.findByRole('status')).toHaveTextContent('emailed it a 6-digit code');
     await user.type(screen.getByLabelText('6-digit code'), '654321');
-    await user.type(screen.getByLabelText('New password'), 'brandnew99');
-    await user.type(screen.getByLabelText('Password again'), 'brandnew99');
+    await user.type(screen.getByLabelText('New password'), 'brandnew99#');
+    await user.type(screen.getByLabelText('Password again'), 'brandnew99#');
     await user.click(screen.getByRole('button', { name: 'Save password and sign in' }));
     await vi.waitFor(() => expect(go).toHaveBeenCalled());
-    expect(fake.resetPassword).toHaveBeenCalledWith('organiser@example.com', '654321', 'brandnew99');
+    expect(fake.resetPassword).toHaveBeenCalledWith('organiser@example.com', '654321', 'brandnew99#');
   });
 
   it('as the landing page: welcome, join by invite link, and stays put after signing in', async () => {

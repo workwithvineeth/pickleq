@@ -124,8 +124,8 @@ test('new-account onboarding UI through confirmation and immediate club dashboar
   await page.goto('#/club-signin');
   await page.getByRole('tab', { name: 'Create account' }).click();
   await page.getByLabel('Email', { exact: true }).fill('fixture@example.test');
-  await page.getByLabel('Choose a password').fill('FixturePassword982');
-  await page.getByLabel('Password again', { exact: true }).fill('FixturePassword982');
+  await page.getByLabel('Choose a password').fill('FixturePassword982!');
+  await page.getByLabel('Password again', { exact: true }).fill('FixturePassword982!');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await page.getByLabel('6-digit code').fill('654321');
   await page.getByRole('button', { name: 'Confirm and sign in' }).click();
@@ -144,7 +144,7 @@ test('new-account onboarding UI through confirmation and immediate club dashboar
   expect(calls).toContain('/rest/v1/rpc/request_hosting');
   // Club hosting approval is retired. Signing in again must retain immediate setup access.
   await page.goto('#/club-signin');
-  await page.getByLabel('Email', { exact: true }).fill('fixture@example.test'); await page.getByLabel('Password', { exact: true }).fill('FixturePassword982');
+  await page.getByLabel('Email', { exact: true }).fill('fixture@example.test'); await page.getByLabel('Password', { exact: true }).fill('FixturePassword982!');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   // Now they own a club, sign-in opens My clubs.
   await expect(page).toHaveURL(/#\/club$/);

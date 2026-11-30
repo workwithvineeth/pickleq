@@ -4,7 +4,7 @@ import type { NewMatch } from '../../db/matches';
 import type { Go } from '../../navigation';
 import { clubMode, clubServerConfig, isClubApp, setClubMode } from '../config';
 import { backend, demoBackend, serverBackend, takeReturn } from '../index';
-import { emailOk, MIN_PASSWORD, passwordProblem } from '../authText';
+import { emailOk, hasSymbol, MIN_PASSWORD, passwordProblem } from '../authText';
 import { joinPhone, PhoneField, phoneProblem } from './Phone';
 import { clubMark, PageHead, PublicShell } from '../../rallyq/shell/Shell';
 import { Legacy } from './InboxLegacy';
@@ -417,7 +417,7 @@ export function ClubSignIn({ go, admin = false, landing = false, onSignedIn }: {
     void run(async () => { await b?.resetPassword?.(email, code, password); await signedIn(); }); };
 
   const enter = (fn: () => void) => (e: React.KeyboardEvent) => { if (e.key === 'Enter') fn(); };
-  const pwOk = { len: password.length >= MIN_PASSWORD, mix: /[A-Za-z]/.test(password) && /\d/.test(password) };
+  const pwOk = { len: password.length >= MIN_PASSWORD, mix: /[A-Za-z]/.test(password) && /\d/.test(password), sym: hasSymbol(password) };
   const showBtn = <button type="button" className="tlink" style={{ minHeight: 44, fontSize: 13 }} aria-pressed={show} onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button>;
   const emailField = (
     <div className="fld">
@@ -434,6 +434,7 @@ export function ClubSignIn({ go, admin = false, landing = false, onSignedIn }: {
         <ul aria-label="Password rules" className="row" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 16, flexWrap: 'wrap', fontSize: 13 }}>
           <li className={pwOk.len ? undefined : 'mut'} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{pwOk.len && <Tick />}{MIN_PASSWORD}+ characters</li>
           <li className={pwOk.mix ? undefined : 'mut'} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{pwOk.mix && <Tick />}Letters and numbers</li>
+          <li className={pwOk.sym ? undefined : 'mut'} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{pwOk.sym && <Tick />}A symbol, like ! @ #</li>
         </ul>
       </div>
       <div className="fld">
@@ -615,7 +616,7 @@ function MyPasswordCard() {
       {!open && <button type="button" className="btn btn-outline" onClick={() => { setOpen(true); setMsg(null); }}>Set or change my password</button>}
       {open && (
         <>
-          <Field label={`New password (${MIN_PASSWORD}+ characters, letters and numbers)`}>
+          <Field label={`New password (${MIN_PASSWORD}+ characters, letters, numbers and a symbol)`}>
             <input className="input" type="password" autoComplete="new-password" aria-label="New password" value={pw} onChange={(e) => setPw(e.target.value)} />
           </Field>
           <Field label="Type it again">

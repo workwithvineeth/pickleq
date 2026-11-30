@@ -152,7 +152,8 @@ export function EventsBoard({ go, robot, focus }: { go: Go; robot?: boolean; foc
   const shown = events.filter((e) => kind === 'all' || (kind === 'open' && e.registrationOpen) || (kind === 'live' && e.status === 'live') || (kind === 'week' && thisWeek(e)));
   // One yellow button on the page: the first event you can enter right now.
   const lead = shown.find((e) => e.registrationOpen && e.status !== 'live');
-  const clubs = new Set(events.map((e) => e.club.trim().toLowerCase())).size;
+  // "This week" means it: count only clubs with an event in the next 7 days (1 Dec: it counted every upcoming event).
+  const clubs = new Set(events.filter((e) => thisWeek(e)).map((e) => e.club.trim().toLowerCase())).size;
   const signedIn = !!state.data?.signedIn;
 
   return (
