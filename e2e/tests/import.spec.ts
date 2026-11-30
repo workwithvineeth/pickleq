@@ -149,6 +149,7 @@ test.describe('Google Form import to draw (demo club on the phone)', () => {
     await page.getByRole('group', { name: 'Tournament view' }).getByRole('button', { name: 'Pools' }).click();
     const table = page.getByRole('table', { name: 'Pool A' });
     for (const h of ['P', 'W', 'L', 'Pts won', 'Pts lost', 'Diff']) await expect(table.getByRole('columnheader', { name: h, exact: true })).toBeVisible();
-    await expect(page.getByText(/Ties are split by: 1\. most wins; 2\. head-to-head/)).toBeVisible();
+    // New events split ties by points difference first (the draw now keeps that choice, 1 Dec).
+    await expect(page.getByText(/Ties are split by: 1\. most wins; 2\. points difference/)).toBeVisible();
   });
 });

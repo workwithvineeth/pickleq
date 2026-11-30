@@ -237,8 +237,25 @@ export function CourtScorer({ token }: { token: string; onBack?: () => void }) {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+  // The court queue itself is also held (RQ-02, 1 Dec): Back from the queue would leave for whatever page opened the link
+  // (Referee links, WhatsApp, Home). A guard step keeps the referee here and says how to leave.
+  const [stay, setStay] = useState(false);
+  const unlocked = !!(pin && view && src);
+  useEffect(() => {
+    if (!unlocked) return;
+    const here = window.location.href;
+    try { if (!(window.history.state as { pqCourtGuard?: string } | null)?.pqCourtGuard) window.history.pushState({ pqCourtGuard: token }, '', here); } catch { /* history not available */ }
+    const onPop = (e: PopStateEvent) => {
+      const st = e.state as { pqCourtGuard?: string; pqCourtMatch?: string } | null;
+      if (openRef.current || st?.pqCourtGuard || st?.pqCourtMatch) return;
+      try { window.history.pushState({ pqCourtGuard: token }, '', here); } catch { /* history not available */ }
+      setStay(true);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [unlocked, token]);
   const openMatch = (id: string) => {
-    setJustSaved(false); setOpen(id);
+    setJustSaved(false); setOpen(id); setStay(false);
     try { window.history.pushState({ pqCourtMatch: id }, '', window.location.href); } catch { /* history not available */ }
   };
   const closeMatch = () => {
@@ -350,6 +367,7 @@ export function CourtScorer({ token }: { token: string; onBack?: () => void }) {
   return (
     <DeskFrame kind="referee" clubName={view.club}>
     <div className="pq-matchday pq-referee rq-referee" aria-labelledby="court-title" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {stay && <div role="status" className="note">You’re still on this court. This page stays open for scoring; close the tab when you’re done.</div>}
       {head(t.status === 'draft' ? `${t.name} · not started yet` : t.name, `${anyCourt && pick ? `Court ${pick}` : title} · Match queue`, <>{view.club}{anyCourt && pick && <> · <button type="button" className="tlink" onClick={() => setPick(null)}>Change court</button></>}</>)}
       {events.length > 1 && <Seg label="Which event are you refereeing?" value={evNow} options={[{ value: '', label: 'All' }, ...events.map((x) => ({ value: x, label: /double/i.test(x) ? 'Doubles' : /single/i.test(x) ? 'Singles' : x }))]} onChange={(v) => { setEv(v); setGrp(''); }} />}
       {grpOptions.length > 1 && <Seg label="Which group?" value={grpNow} options={grpOptions.map((g) => ({ value: g, label: g === 'ko' ? 'Knockouts' : `Group ${poolLetter(Number(g))}` }))} onChange={setGrp} />}

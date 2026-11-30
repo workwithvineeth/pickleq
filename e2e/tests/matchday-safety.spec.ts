@@ -33,6 +33,16 @@ async function fitsPhone(page: Page) {
   }
 }
 
+test('Back from the court queue keeps the referee on the court (never the page that opened the link)', async ({ page }) => {
+  await openCourt(page);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Court 1 · Match queue', exact: true })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'You’re still on this court' })).toBeVisible();
+  expect(page.url()).toContain('#/court/robot-court');
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Court 1 · Match queue', exact: true })).toBeVisible();
+});
+
 test('saving a referee result offers the next match on the court list', async ({ page }) => {
   await openCourt(page);
   await page.getByRole('button', { name: /^Score match:/ }).click();

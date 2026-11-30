@@ -15,6 +15,8 @@ export interface NewDivisionInput {
   shape?: 'ko';
   extra?: number;
   stageFormats?: Partial<Record<KnockoutStage, Format>>;
+  /** Teams level on wins in a pool: points difference first ('diff') or head-to-head first ('h2h'). */
+  tieBreak?: 'diff' | 'h2h';
 }
 
 export interface NewTournamentInput {
@@ -247,11 +249,13 @@ export function poolQualifiers(div: Division, entries: Entry[], poolMatches: Clu
 }
 
 /** The knockout/shape fields to copy onto a division. */
-export function shapeFields(d: Pick<NewDivisionInput, 'shape' | 'extra' | 'stageFormats'>): Pick<Division, 'shape' | 'extra' | 'stageFormats'> {
-  const out: Pick<Division, 'shape' | 'extra' | 'stageFormats'> = {};
+export function shapeFields(d: Pick<NewDivisionInput, 'shape' | 'extra' | 'stageFormats' | 'tieBreak'>): Pick<Division, 'shape' | 'extra' | 'stageFormats' | 'tieBreak'> {
+  const out: Pick<Division, 'shape' | 'extra' | 'stageFormats' | 'tieBreak'> = {};
   if (d.shape === 'ko') out.shape = 'ko';
   if (d.extra) out.extra = d.extra;
   if (d.stageFormats && Object.keys(d.stageFormats).length) out.stageFormats = d.stageFormats;
+  // The pool tie-break choice travels with the division (1 Dec: it was dropped at creation and at the draw).
+  if (d.shape !== 'ko' && (d.tieBreak === 'diff' || d.tieBreak === 'h2h')) out.tieBreak = d.tieBreak;
   return out;
 }
 

@@ -23,6 +23,7 @@ test.describe('Court scorer link (no account)', () => {
 
   test('the phone Back button closes a match and stays in the referee pad, never the RallyQ home page', async ({ page }) => {
     const { token, pin } = box.links.court1;
+    await page.goto('#/events'); // a page before the court link, like Referee links or WhatsApp
     await openCourt(page, token, pin);
     await expect(page.getByRole('button', { name: 'Back', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: /Asha Test against Meera Test/ }).click();
@@ -33,6 +34,11 @@ test.describe('Court scorer link (no account)', () => {
     await page.getByRole('button', { name: /Asha Test against Meera Test/ }).click();
     await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(page.getByRole('heading', { name: /^Court \d · Match queue$/ })).toBeVisible();
+    expect(page.url()).toContain(`#/court/${token}`);
+    // Back from the queue itself (RQ-02, 1 Dec: it went to the page that opened the link) stays on the court and says so.
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: /^Court \d · Match queue$/ })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'You’re still on this court' })).toBeVisible();
     expect(page.url()).toContain(`#/court/${token}`);
   });
 

@@ -105,6 +105,8 @@ export interface DrawChoice {
   format?: Format;
   koFormat?: Format;
   stageFormats?: Partial<Record<KnockoutStage, Format>>;
+  /** The pool tie-break chosen at the draw; the event's own choice is kept when left out. */
+  tieBreak?: 'diff' | 'h2h';
 }
 
 export interface DrawPlan {
@@ -128,8 +130,8 @@ export function drawProblem(div: Division, accepted: number, choice: DrawChoice)
 export function applyChoice(div: Division, choice: DrawChoice): Division {
   const ko = choice.shape === 'ko';
   const base: Division = { ...div, pools: ko ? 1 : choice.pools, advance: ko ? 0 : choice.advance, format: choice.format ?? div.format, koFormat: choice.koFormat ?? div.koFormat };
-  delete base.shape; delete base.extra; delete base.stageFormats;
-  return { ...base, ...shapeFields({ shape: choice.shape, extra: ko ? undefined : choice.extra, stageFormats: choice.stageFormats ?? div.stageFormats }) };
+  delete base.shape; delete base.extra; delete base.stageFormats; delete base.tieBreak;
+  return { ...base, ...shapeFields({ shape: choice.shape, extra: ko ? undefined : choice.extra, stageFormats: choice.stageFormats ?? div.stageFormats, tieBreak: choice.tieBreak ?? div.tieBreak }) };
 }
 
 /**
