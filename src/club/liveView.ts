@@ -40,7 +40,7 @@ export function courtMatches(d: PublicTournament) {
 
 export function matchView(d: PublicTournament, m: PublicMatch) {
   const division = d.divisions.find(x => x.id === m.divisionId);
-  const format: Format = division ? formatFor(division, m.stage) : { bestOf: 1, pointsTo: 11, scoring: 'rally' };
+  const format: Format = m.format ?? (division ? formatFor(division, m.stage) : { bestOf: 1, pointsTo: 11, scoring: 'rally' });
   const last = m.games.at(-1);
   const finished = !!last && gameOver(last.a, last.b, format.pointsTo, format.golden);
   const games = m.games.filter(g => gameOver(g.a, g.b, format.pointsTo, format.golden));

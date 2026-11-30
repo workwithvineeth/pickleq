@@ -1,3 +1,5 @@
+import { formatWords } from '../formatEditor';
+import { FormatEditorCard } from './FormatEditorCard';
 import { LiveCourts } from './LiveCourts';
 import { MatchDna } from '../../rallyq/arena/MatchDna';
 import { usePublicScores } from './usePublicScores';
@@ -299,6 +301,7 @@ export function TournamentView({ id, go, onBack }: { id: string; go: Go; onBack:
     }
     return t;
   }, [b, id]);
+  const platformAdmin = useLoad(async () => b?.isPlatformAdmin().catch(() => false) ?? false, [b, id]);
   // Remember the event and tab you were on, so coming back from scoring a match lands in the same place.
   const placeKey = `pq-club-place-${id}`;
   const saved = (() => { try { return JSON.parse(sessionStorage.getItem(placeKey) ?? 'null') as { div: string; view: View } | null; } catch { return null; } })();
@@ -361,6 +364,8 @@ export function TournamentView({ id, go, onBack }: { id: string; go: Go; onBack:
         </nav>
       )}
       {staff && b && t.status !== 'done' && approved && <Preflight b={b} d={d} go={go} />}
+      {staff && b && d.divisions.length > 0 && <FormatEditorCard divisions={d.divisions} matches={d.matches}
+        admin={platformAdmin.data === true} onSave={(...args) => b.setDivisionFormat(...args)} onChanged={state.reload} />}
       {staff && approved && t.status === 'live' && rrDone.map((x) => {
         const n = d.entries.filter((e) => e.divisionId === x.id && e.status !== 'withdrawn').length;
         return (
@@ -679,7 +684,7 @@ export function DivisionBody({ d, divisionId, view, onScore, label }: { d: BodyD
 }
 
 /** "One game to 11, win by 2" / "Best of 3 games to 15, golden point". */
-export const formatWords = (f: { bestOf?: number; pointsTo: number; golden?: boolean }) => `${f.bestOf === 3 ? 'Best of 3 games' : 'One game'} to ${f.pointsTo}${f.golden ? ', golden point' : ', win by 2'}`;
+export { formatWords } from '../formatEditor';
 
 /**
  * The planned knockout bracket, shown before the groups finish so players know the path: which pool places meet in the
@@ -973,7 +978,7 @@ export function Results({ slug, go = hashGo }: { slug: string; go?: Go }) {
     entries: d.entries.map((e) => ({ ...e, clubId: '', playerIds: e.names })),
     matches: d.matches.map((m): ClubMatch => {
       const dv = d.divisions.find((x) => x.id === m.divisionId) ?? division;
-      return { ...m, clubId: '', sideA: [], sideB: [], format: formatFor(dv, m.stage), updatedAt: '' };
+      return { ...m, clubId: '', sideA: [], sideB: [], format: m.format ?? formatFor(dv, m.stage), updatedAt: '' };
     }),
     tournament: { startTime: d.startTime, slotMinutes: d.slotMinutes },
     players: publicPlayers(d),

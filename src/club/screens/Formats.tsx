@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Chips, Field, Segmented } from '../../components/Controls';
 import type { BestOf, Format, PointsTo, Scoring } from '../../domain/types';
 import { clockText, estimateDay, eventMatches, fasterOptions, minutesOf, shapeText, type EventPlanInput, type ShapeChoice } from '../estimate';
+import { diffFirst } from '../domain/engine';
 import { checkShape } from '../plan';
 import { KNOCKOUT_STAGES, STAGE_LABEL, type Division, type KnockoutStage } from '../types';
 
@@ -11,6 +12,9 @@ export interface FormatDraft extends ShapeChoice {
   /** Golden point in pool games / in knockout games. */
   golden: boolean;
   koGolden: boolean;
+  knockoutScoring?: Scoring;
+  knockoutDefault?: Pick<Format, 'pointsTo' | 'bestOf'>;
+  roundRules?: Partial<Record<KnockoutStage, Pick<Format, 'scoring' | 'golden'>>>;
   pool: { pointsTo: PointsTo; bestOf: BestOf };
   /** After wins, ties in a group are split by points difference first, or by head-to-head first. */
   tieBreak: 'diff' | 'h2h';
@@ -25,13 +29,11 @@ export const defaultFormatDraft = (): FormatDraft => ({ shape: 'pools-ko', pools
 export function draftToDivision(d: FormatDraft): Pick<Division, 'pools' | 'advance' | 'format' | 'koFormat' | 'shape' | 'extra' | 'stageFormats' | 'tieBreak'> {
   const ko = d.shape === 'ko', rr = d.shape === 'rr';
   const format: Format = { pointsTo: d.pool.pointsTo, bestOf: d.pool.bestOf, scoring: d.scoring, golden: d.golden };
-  const stageFormat = (s: KnockoutStage): Format => ({ pointsTo: d.stages[s].pointsTo, bestOf: d.stages[s].bestOf, scoring: d.scoring, golden: d.koGolden });
-  // The knockout default is the final's format; other rounds are stored only when they differ from it.
-  const koFormat = stageFormat('final');
+  const koFormat: Format = { ...(d.knockoutDefault ?? d.stages.final), scoring: d.knockoutScoring ?? d.scoring, golden: d.koGolden };
   const stageFormats: Division['stageFormats'] = {};
   for (const s of KNOCKOUT_STAGES) {
-    const f = stageFormat(s);
-    if (s !== 'final' && (f.pointsTo !== koFormat.pointsTo || f.bestOf !== koFormat.bestOf)) stageFormats[s] = f;
+    const f = { ...koFormat, ...d.stages[s], ...d.roundRules?.[s] };
+    if (f.pointsTo !== koFormat.pointsTo || f.bestOf !== koFormat.bestOf || f.scoring !== koFormat.scoring || !!f.golden !== !!koFormat.golden) stageFormats[s] = f;
   }
   return {
     pools: ko || rr ? 1 : d.pools, advance: ko || rr ? 0 : d.advance, format, koFormat,
@@ -49,13 +51,40 @@ export function divisionToDraft(div: Division): FormatDraft {
   return {
     shape, pools: div.pools, advance: div.advance || 2, extra: div.extra ?? 0, scoring: div.format.scoring ?? 'sideout', golden: !!div.format.golden, koGolden: !!div.koFormat.golden,
     pool: { pointsTo: div.format.pointsTo, bestOf: div.format.bestOf }, stages,
+    knockoutScoring: div.koFormat.scoring ?? 'sideout',
+    knockoutDefault: div.stageFormats?.final ? { pointsTo: div.koFormat.pointsTo, bestOf: div.koFormat.bestOf } : undefined,
+    roundRules: Object.fromEntries(KNOCKOUT_STAGES.flatMap((stage) => {
+      const f = div.stageFormats?.[stage];
+      return f ? [[stage, { scoring: f.scoring ?? 'sideout', golden: !!f.golden }]] : [];
+    })),
     // Events made before the choice existed split ties by head-to-head first.
-    tieBreak: div.tieBreak ?? 'h2h',
+    tieBreak: div.tieBreak ?? (diffFirst(div.id) ? 'diff' : 'h2h'),
   };
 }
 
 const SCORING = [{ value: 'golden', label: 'Golden point' }, { value: 'win2', label: 'Win by 2' }];
 const POINTS: PointsTo[] = [11, 15, 21];
+
+const SCORING_MODES = [{ value: 'sideout', label: 'Side-out' }, { value: 'rally', label: 'Rally' }] as const;
+const TIE_BREAKS = [{ value: 'diff', label: 'Points difference' }, { value: 'h2h', label: 'Head-to-head' }] as const;
+
+export function TieBreakField({ label, value, onChange }: {
+  label: string; value: 'diff' | 'h2h'; onChange: (value: 'diff' | 'h2h') => void;
+}) {
+  return <Field label="Level on wins in a group? Split by"><Segmented<'diff' | 'h2h'> label={`${label} tie-break`} value={value} options={[...TIE_BREAKS]} onChange={onChange} /></Field>;
+}
+
+export function MatchFormatFields({ label, value, onChange }: {
+  label: string; value: Format; onChange: (value: Format) => void;
+}) {
+  const set = (patch: Partial<Format>) => onChange({ ...value, ...patch });
+  return <div className="section">
+    <Field label="Games to"><Chips label={`${label} games to`} value={value.pointsTo} options={POINTS.map((n) => ({ value: n, label: String(n) }))} onChange={(pointsTo) => set({ pointsTo })} /></Field>
+    <Field label="Games per match"><Chips<BestOf> label={`${label} games per match`} value={value.bestOf} options={[{ value: 1, label: 'One game' }, { value: 3, label: 'Best of 3' }]} onChange={(bestOf) => set({ bestOf })} /></Field>
+    <Field label="At level scores"><Segmented label={`${label} at level scores`} value={value.golden ? 'golden' : 'win2'} options={SCORING} onChange={(v) => set({ golden: v === 'golden' })} /></Field>
+    <Field label="Scoring"><Segmented<Scoring> label={`${label} rally or side-out`} value={value.scoring} options={[...SCORING_MODES]} onChange={(scoring) => set({ scoring })} /></Field>
+  </div>;
+}
 
 export interface ScoringDefaults { scoring: Scoring; golden: boolean; pointsTo: PointsTo }
 /** The scoring choices made at creation, read back from a draft. */
@@ -76,7 +105,7 @@ export function ScoringDefaultsFields({ label, value, onChange }: { label: strin
   const set = (p: Partial<ScoringDefaults>) => onChange(withScoring(value, p));
   return (
     <div className="section" role="group" aria-label={`${label} scoring defaults`}>
-      <Field label="Scoring"><Segmented<Scoring> label={`${label} rally or side-out`} value={value.scoring} options={[{ value: 'sideout', label: 'Side-out' }, { value: 'rally', label: 'Rally' }]} onChange={(v) => set({ scoring: v })} /></Field>
+      <Field label="Scoring"><Segmented<Scoring> label={`${label} rally or side-out`} value={value.scoring} options={[...SCORING_MODES]} onChange={(v) => set({ scoring: v })} /></Field>
       <Field label="At level scores (pools and knockouts)"><Segmented label={`${label} scoring`} value={value.golden ? 'golden' : 'win2'} options={SCORING} onChange={(v) => set({ golden: v === 'golden' })} /></Field>
       <Field label="Games to"><Chips label={`${label} games to`} value={value.pool.pointsTo} options={POINTS.map((n) => ({ value: n, label: String(n) }))} onChange={(v) => set({ pointsTo: v })} /></Field>
       <p className="small muted" style={{ margin: 0 }}>These are the starting rules. You still choose the shape (groups, round robin, knockout) when you make the draw, and can change the rules there.</p>
@@ -114,12 +143,12 @@ export function FormatFields({ label, entries, value, onChange, showShape = true
         <Field label={d.shape === 'rr' ? 'Matches' : 'Pool matches'}><Chips label={`${label} pool matches`} value={d.pool.bestOf} options={[{ value: 1 as BestOf, label: 'One game' }, { value: 3 as BestOf, label: 'Best of 3' }]} onChange={(v) => onChange({ pool: { ...d.pool, bestOf: v } })} /></Field>
         <Field label={d.shape === 'rr' ? 'At level scores' : 'Pool games, at level scores'}><Segmented label={`${label} scoring`} value={d.golden ? 'golden' : 'win2'} options={SCORING} onChange={(v) => onChange({ golden: v === 'golden' })} /></Field>
         <p className="small muted" style={{ margin: 0 }}>{d.golden ? `Golden point: at ${d.pool.pointsTo - 1}–${d.pool.pointsTo - 1} the next point wins.` : `Win by 2: play on past ${d.pool.pointsTo} until someone leads by 2.`}</p>
-        <Field label="Level on wins in a group? Split by"><Segmented<'diff' | 'h2h'> label={`${label} tie-break`} value={d.tieBreak ?? 'diff'} options={[{ value: 'diff', label: 'Points difference' }, { value: 'h2h', label: 'Head-to-head' }]} onChange={(v) => onChange({ tieBreak: v })} /></Field>
+        <TieBreakField label={label} value={d.tieBreak ?? 'diff'} onChange={(tieBreak) => onChange({ tieBreak })} />
         <p className="small muted" style={{ margin: 0 }}>{(d.tieBreak ?? 'diff') === 'diff' ? 'Most wins, then points difference (+/−), then points scored, then head-to-head, then seed.' : 'Most wins, then head-to-head, then points difference (+/−), then points scored, then seed.'}</p>
       </>}
       {hasKo && <>
-        <Field label="Knockout matches"><Chips label={`${label} knockout matches`} value={allKoBestOf} options={[{ value: 1 as BestOf, label: 'One game' }, { value: 3 as BestOf, label: 'Best of 3' }]} onChange={(v) => onChange({ stages: Object.fromEntries(KNOCKOUT_STAGES.map((s) => [s, { ...d.stages[s], bestOf: v }])) as FormatDraft['stages'] })} /></Field>
-        <Field label="Knockout games, at level scores"><Segmented label={`${label} knockout scoring`} value={d.koGolden ? 'golden' : 'win2'} options={SCORING} onChange={(v) => onChange({ koGolden: v === 'golden' })} /></Field>
+        <Field label="Knockout matches"><Chips label={`${label} knockout matches`} value={allKoBestOf} options={[{ value: 1 as BestOf, label: 'One game' }, { value: 3 as BestOf, label: 'Best of 3' }]} onChange={(v) => onChange({ stages: Object.fromEntries(KNOCKOUT_STAGES.map((s) => [s, { ...d.stages[s], bestOf: v }])) as FormatDraft['stages'], knockoutDefault: d.knockoutDefault && { ...d.knockoutDefault, bestOf: v } })} /></Field>
+        <Field label="Knockout games, at level scores"><Segmented label={`${label} knockout scoring`} value={d.koGolden ? 'golden' : 'win2'} options={SCORING} onChange={(v) => onChange({ koGolden: v === 'golden', roundRules: Object.fromEntries(Object.entries(d.roundRules ?? {}).map(([stage, rules]) => [stage, { ...rules, golden: v === 'golden' }])) })} /></Field>
         <details className="card" style={{ padding: 10 }}>
           <summary>Each knockout round: games to and best of</summary>
           <table className="table" aria-label={`${label} knockout rounds`} style={{ marginTop: 8 }}>
@@ -136,7 +165,7 @@ export function FormatFields({ label, entries, value, onChange, showShape = true
           </table>
         </details>
       </>}
-      <Field label="Scoring"><Segmented<Scoring> label={`${label} rally or side-out`} value={d.scoring} options={[{ value: 'sideout', label: 'Side-out' }, { value: 'rally', label: 'Rally' }]} onChange={(v) => onChange({ scoring: v })} /></Field>
+      <Field label="Scoring"><Segmented<Scoring> label={`${label} rally or side-out`} value={d.scoring} options={[...SCORING_MODES]} onChange={(v) => onChange({ scoring: v, knockoutScoring: v, roundRules: Object.fromEntries(Object.entries(d.roundRules ?? {}).map(([stage, rules]) => [stage, { ...rules, scoring: v }])) })} /></Field>
     </div>
   );
 }

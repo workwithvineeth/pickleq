@@ -1,3 +1,4 @@
+import type { DivisionFormat, FormatChangeResult } from './formatEditor';
 import type { ConsentPurpose } from './privacy';
 import type { NewMatchRow, NewTournamentInput } from './plan';
 import type { DrawPlan } from './registration';
@@ -58,7 +59,7 @@ export interface PublicTournament {
   divisions: Pick<Division, 'id' | 'name' | 'kind' | 'pools' | 'advance' | 'format' | 'koFormat' | 'shape' | 'extra' | 'stageFormats' | 'tieBreak'>[];
   /** `duprs`: each player's DUPR for the event's kind, in the same order as `names` (undefined = unrated). */
   entries: { id: string; divisionId: string; seed?: number; pool?: number; status?: 'withdrawn'; names: string[]; duprs?: (number | undefined)[] }[];
-  matches: Pick<ClubMatch, 'id' | 'divisionId' | 'stage' | 'pool' | 'round' | 'bracketPos' | 'slot' | 'court' | 'entryA' | 'entryB' | 'games' | 'status' | 'winner'>[];
+  matches: (Pick<ClubMatch, 'id' | 'divisionId' | 'stage' | 'pool' | 'round' | 'bracketPos' | 'slot' | 'court' | 'entryA' | 'entryB' | 'games' | 'status' | 'winner'> & Partial<Pick<ClubMatch, 'format'>>)[];
 }
 
 /** One match with what the scoring screen needs. */
@@ -288,6 +289,7 @@ export interface EventsBackend {
   importEntries(tournamentId: string, rows: ImportEntryRow[]): Promise<ImportResult>;
   /** The server's eligibility check, for an entry the organiser is adding or changing. Null if it's fine. */
   checkEntry(divisionId: string, players: EntryPerson[], exceptId?: string): Promise<string | null>;
+  setDivisionFormat(divisionId: string, format: DivisionFormat, override?: boolean): Promise<FormatChangeResult>;
   /** Makes the draw: roster players, entries, matches; links each registration to its entry and closes entries. */
   applyDraw(tournamentId: string, plan: DrawPlan): Promise<void>;
   /** A round-robin-only event whose games are all played gets knockouts: the top `advance` from the table go through (2 = final, 4 = semi-finals). */
