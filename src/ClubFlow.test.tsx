@@ -526,7 +526,9 @@ describe('Club mode', () => {
     await openDemo(user);
     await user.click(within(screen.getByRole('region',{name:'Your tournaments'})).getByRole('button', { name: 'Create tournament' }));
     await screen.findByRole('heading', { name: 'Create tournament' });
-    expect(within(screen.getByRole('group', { name: 'Event 1 scoring' })).getByRole('button', { name: 'Golden point' })).toHaveAttribute('aria-pressed', 'true');
+    // New events start at win by 2 (Vineeth, 1 Dec); golden point is one tap away.
+    expect(within(screen.getByRole('group', { name: 'Event 1 scoring' })).getByRole('button', { name: 'Win by 2' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(within(screen.getByRole('group', { name: 'Event 1 scoring' })).getByRole('button', { name: 'Golden point' }));
     expect(screen.getByText('Golden point: at 10–10 the next point wins.')).toBeInTheDocument();
     await user.type(screen.getByLabelText('Tournament name'), 'Win by two night');
     await user.click(within(screen.getByRole('group', { name: 'Event 1 format' })).getByRole('button', { name: 'Round robin only' }));

@@ -18,7 +18,8 @@ export interface FormatDraft extends ShapeChoice {
 }
 
 const allStages = (pointsTo: PointsTo, bestOf: BestOf) => Object.fromEntries(KNOCKOUT_STAGES.map((s) => [s, { pointsTo, bestOf }])) as FormatDraft['stages'];
-export const defaultFormatDraft = (): FormatDraft => ({ shape: 'pools-ko', pools: 2, advance: 2, extra: 0, scoring: 'sideout', golden: true, koGolden: false, pool: { pointsTo: 11, bestOf: 1 }, stages: allStages(11, 3), tieBreak: 'diff' });
+// New events (Vineeth, 1 Dec 2026): every match is one game to 11, win by 2, pools and knockouts alike; organisers can change it.
+export const defaultFormatDraft = (): FormatDraft => ({ shape: 'pools-ko', pools: 2, advance: 2, extra: 0, scoring: 'sideout', golden: false, koGolden: false, pool: { pointsTo: 11, bestOf: 1 }, stages: allStages(11, 1), tieBreak: 'diff' });
 
 /** What a draft means for the division: pools, places through, and the formats (per round only where they differ). */
 export function draftToDivision(d: FormatDraft): Pick<Division, 'pools' | 'advance' | 'format' | 'koFormat' | 'shape' | 'extra' | 'stageFormats' | 'tieBreak'> {
