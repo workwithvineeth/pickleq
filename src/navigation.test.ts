@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { parseRoute, routeHash } from './navigation';
+import { act, renderHook } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { parentRoute, parseRoute, routeHash, useRoute } from './navigation';
 
 describe('overlay navigation', () => {
   it('keeps the full court path and leaves hash options out of the ID', () => {
@@ -10,5 +11,30 @@ describe('overlay navigation', () => {
 
   it('keeps existing routes on their first ID segment', () => {
     expect(parseRoute('#/live/sample-open/2')).toEqual({ name: 'live', id: 'sample-open' });
+  });
+});
+
+describe('Back never leaves RallyQ', () => {
+  it('opened straight from a link, Back goes to the screen’s parent, not the browser’s previous site', () => {
+    expect(parentRoute('club-tournament')).toBe('club');
+    expect(parentRoute('club-inbox')).toBe('club');
+    expect(parentRoute('event')).toBe('events');
+    expect(parentRoute('results')).toBe('events');
+    expect(parentRoute('admin-club')).toBe('admin');
+    expect(parentRoute('club-claim')).toBe('club-player-studio');
+    expect(parentRoute('club-signin')).toBe('home');
+  });
+
+  it('uses the browser’s Back only for screens RallyQ itself opened', () => {
+    window.history.replaceState(null, '', '#/club-tournament/t1');
+    const { result } = renderHook(() => useRoute());
+    const historyBack = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    act(() => result.current[2]());
+    expect(historyBack).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe('#/club');
+    act(() => result.current[1]('club-view', 'c1'));
+    act(() => result.current[2]());
+    expect(historyBack).toHaveBeenCalledTimes(1);
+    historyBack.mockRestore();
   });
 });

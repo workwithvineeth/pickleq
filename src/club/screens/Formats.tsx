@@ -12,14 +12,16 @@ export interface FormatDraft extends ShapeChoice {
   golden: boolean;
   koGolden: boolean;
   pool: { pointsTo: PointsTo; bestOf: BestOf };
+  /** After wins, ties in a group are split by points difference first, or by head-to-head first. */
+  tieBreak: 'diff' | 'h2h';
   stages: Record<KnockoutStage, { pointsTo: PointsTo; bestOf: BestOf }>;
 }
 
 const allStages = (pointsTo: PointsTo, bestOf: BestOf) => Object.fromEntries(KNOCKOUT_STAGES.map((s) => [s, { pointsTo, bestOf }])) as FormatDraft['stages'];
-export const defaultFormatDraft = (): FormatDraft => ({ shape: 'pools-ko', pools: 2, advance: 2, extra: 0, scoring: 'sideout', golden: true, koGolden: false, pool: { pointsTo: 11, bestOf: 1 }, stages: allStages(11, 3) });
+export const defaultFormatDraft = (): FormatDraft => ({ shape: 'pools-ko', pools: 2, advance: 2, extra: 0, scoring: 'sideout', golden: true, koGolden: false, pool: { pointsTo: 11, bestOf: 1 }, stages: allStages(11, 3), tieBreak: 'diff' });
 
 /** What a draft means for the division: pools, places through, and the formats (per round only where they differ). */
-export function draftToDivision(d: FormatDraft): Pick<Division, 'pools' | 'advance' | 'format' | 'koFormat' | 'shape' | 'extra' | 'stageFormats'> {
+export function draftToDivision(d: FormatDraft): Pick<Division, 'pools' | 'advance' | 'format' | 'koFormat' | 'shape' | 'extra' | 'stageFormats' | 'tieBreak'> {
   const ko = d.shape === 'ko', rr = d.shape === 'rr';
   const format: Format = { pointsTo: d.pool.pointsTo, bestOf: d.pool.bestOf, scoring: d.scoring, golden: d.golden };
   const stageFormat = (s: KnockoutStage): Format => ({ pointsTo: d.stages[s].pointsTo, bestOf: d.stages[s].bestOf, scoring: d.scoring, golden: d.koGolden });
@@ -34,6 +36,7 @@ export function draftToDivision(d: FormatDraft): Pick<Division, 'pools' | 'advan
     pools: ko || rr ? 1 : d.pools, advance: ko || rr ? 0 : d.advance, format, koFormat,
     ...(ko ? { shape: 'ko' as const } : {}), ...(!ko && !rr && d.extra ? { extra: d.extra } : {}),
     ...(Object.keys(stageFormats).length ? { stageFormats } : {}),
+    ...(!ko ? { tieBreak: d.tieBreak ?? 'diff' } : {}),
   };
 }
 
@@ -45,6 +48,8 @@ export function divisionToDraft(div: Division): FormatDraft {
   return {
     shape, pools: div.pools, advance: div.advance || 2, extra: div.extra ?? 0, scoring: div.format.scoring ?? 'sideout', golden: !!div.format.golden, koGolden: !!div.koFormat.golden,
     pool: { pointsTo: div.format.pointsTo, bestOf: div.format.bestOf }, stages,
+    // Events made before the choice existed split ties by head-to-head first.
+    tieBreak: div.tieBreak ?? 'h2h',
   };
 }
 
@@ -108,6 +113,8 @@ export function FormatFields({ label, entries, value, onChange, showShape = true
         <Field label={d.shape === 'rr' ? 'Matches' : 'Pool matches'}><Chips label={`${label} pool matches`} value={d.pool.bestOf} options={[{ value: 1 as BestOf, label: 'One game' }, { value: 3 as BestOf, label: 'Best of 3' }]} onChange={(v) => onChange({ pool: { ...d.pool, bestOf: v } })} /></Field>
         <Field label={d.shape === 'rr' ? 'At level scores' : 'Pool games, at level scores'}><Segmented label={`${label} scoring`} value={d.golden ? 'golden' : 'win2'} options={SCORING} onChange={(v) => onChange({ golden: v === 'golden' })} /></Field>
         <p className="small muted" style={{ margin: 0 }}>{d.golden ? `Golden point: at ${d.pool.pointsTo - 1}–${d.pool.pointsTo - 1} the next point wins.` : `Win by 2: play on past ${d.pool.pointsTo} until someone leads by 2.`}</p>
+        <Field label="Level on wins in a group? Split by"><Segmented<'diff' | 'h2h'> label={`${label} tie-break`} value={d.tieBreak ?? 'diff'} options={[{ value: 'diff', label: 'Points difference' }, { value: 'h2h', label: 'Head-to-head' }]} onChange={(v) => onChange({ tieBreak: v })} /></Field>
+        <p className="small muted" style={{ margin: 0 }}>{(d.tieBreak ?? 'diff') === 'diff' ? 'Most wins, then points difference (+/−), then points scored, then head-to-head, then seed.' : 'Most wins, then head-to-head, then points difference (+/−), then points scored, then seed.'}</p>
       </>}
       {hasKo && <>
         <Field label="Knockout matches"><Chips label={`${label} knockout matches`} value={allKoBestOf} options={[{ value: 1 as BestOf, label: 'One game' }, { value: 3 as BestOf, label: 'Best of 3' }]} onChange={(v) => onChange({ stages: Object.fromEntries(KNOCKOUT_STAGES.map((s) => [s, { ...d.stages[s], bestOf: v }])) as FormatDraft['stages'] })} /></Field>

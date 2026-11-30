@@ -44,7 +44,7 @@ export default function ClubRoutes({ route, go, back }: { route: Route; go: Go; 
     case 'club-entries': return <Entries key={id} id={id} go={go} onBack={back} />;
     case 'club-results-dupr': return <ResultsDupr key={id} id={id} go={go} onBack={back} />;
     case 'club-dupr': return <DuprExport key={id} id={id} go={go} onBack={back} />;
-    case 'court': return <CourtScorer key={id} token={id} onBack={() => go('home')} />;
+    case 'court': return <CourtScorer key={id} token={id} />;
     case 'helper': return <OldDeskLink go={go} />;
     case 'desk': return <DeskApp key={id.split('~')[0]} id={id} go={go} />;
     case 'results': return <Results key={id} slug={id} go={go} />;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClubMatch, ClubPlayer } from '../types';
 import { biggest, playerClubStats, playerFlags, squadTable } from './analytics';
-import { firstKnockoutPairs, matchResult, nextRoundPairs, planPoolMatches, roundRobinRounds, scheduleSlots, seedOrder, slotTime, snakePools, standings } from './engine';
+import { firstKnockoutPairs, matchResult, nextRoundPairs, noteTieBreaks, planPoolMatches, roundRobinRounds, scheduleSlots, seedOrder, slotTime, snakePools, standings, tieBreakText } from './engine';
 import { analyseGame, leadThreshold } from './momentum';
 import { buildSampleClub } from './sample';
 import { teamNames } from '../teamName';
@@ -85,6 +85,18 @@ describe('tournament engine', () => {
   const done = (id: string, a: string, b: string, games: [number, number][]): ClubMatch => ({
     id, clubId: 'c', stage: 'pool', entryA: a, entryB: b, sideA: [a], sideB: [b], format: { pointsTo: 11, bestOf: 1, scoring: 'sideout' },
     games: games.map(([x, y]) => ({ points: '', a: x, b: y })), status: 'done', winner: games[0][0] > games[0][1] ? 'A' : 'B', updatedAt: '2026-10-28',
+  });
+
+  it('an event set to "points difference first" ranks two teams level on wins by points difference, not head-to-head', () => {
+    // Central Open, 28 Nov: p beat q head-to-head, but q had the better points difference. Both 2 wins.
+    const mk = (id: string, a: string, b: string, g: [number, number]) => ({ ...done(id, a, b, [g]), divisionId: 'ev-diff' });
+    const ms = [mk('1', 'p', 'q', [11, 9]), mk('2', 'p', 'r', [11, 8]), mk('3', 'q', 'r', [11, 0]), mk('4', 'p', 's', [2, 11]), mk('5', 'q', 's', [11, 3]), mk('6', 'r', 's', [11, 9])];
+    expect(standings(['p', 'q', 'r', 's'], ms.map((m) => ({ ...m, divisionId: 'ev-h2h' }))).slice(0, 2).map((r) => r.entryId)).toEqual(['p', 'q']);
+    noteTieBreaks([{ id: 'ev-diff', tieBreak: 'diff' }, { id: 'ev-h2h', tieBreak: 'h2h' }]);
+    const diff = standings(['p', 'q', 'r', 's'], ms);
+    expect(diff.map((r) => `${r.entryId}${r.wins}`).slice(0, 2)).toEqual(['q2', 'p2']);
+    expect(tieBreakText('ev-diff')).toMatch(/^Ties are split by: 1\. most wins; 2\. points difference/);
+    expect(tieBreakText('ev-h2h')).toMatch(/2\. head-to-head/);
   });
 
   it('pool table: wins, then head-to-head, then points difference', () => {

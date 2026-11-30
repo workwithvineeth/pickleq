@@ -10,6 +10,7 @@ import { cleanEmail, type DrawPlan } from './registration';
 import type { Approval, Club, ClubMatch, HostingStatus, Testimonial, TestimonialStatus, ClubPlayer, ClubTournament, Division, DivisionRules, Entry, EntryPerson, Listing, ListingStatus, Member, Registration, Role, ScorerLink, ScorerView, Share, SharedSummary, SummaryData } from './types';
 import { isApproved, NOT_APPROVED, PICK_NEEDS_TRUST } from './types';
 import { teamNames } from './teamName';
+import { noteTieBreaks } from './domain/engine';
 import type { CourtStream, PublicCourtStream } from './backend';
 import { publicRallyKeys as rallyKeys, publicScoreGame, readLiveScoreMessage, type LiveScoreMessage, type LiveScoreStream, type StreamStatus } from './live/scoreStream';
 
@@ -71,8 +72,8 @@ function answer<T extends Row>(r: unknown): T {
  * A division's format column: { pool, ko } plus, since the format options, the knockout shape and per-round formats:
  * { stages: { qf, sf, final, … }, shape: 'ko', extra: n }. Older rows hold one format for everything.
  */
-type FormatJson = { pool?: Format; ko?: Format; stages?: Division['stageFormats']; shape?: 'ko'; extra?: number } & Partial<Format>;
-const formats = (f: unknown): Pick<Division, 'format' | 'koFormat' | 'shape' | 'extra' | 'stageFormats'> => {
+type FormatJson = { pool?: Format; ko?: Format; stages?: Division['stageFormats']; shape?: 'ko'; extra?: number; tieBreak?: 'diff' | 'h2h' } & Partial<Format>;
+const formats = (f: unknown): Pick<Division, 'format' | 'koFormat' | 'shape' | 'extra' | 'stageFormats' | 'tieBreak'> => {
   const x = (f ?? {}) as FormatJson;
   if (!x.pool) return { format: x as Format, koFormat: x as Format };
   return {
@@ -80,18 +81,24 @@ const formats = (f: unknown): Pick<Division, 'format' | 'koFormat' | 'shape' | '
     ...(x.shape === 'ko' ? { shape: 'ko' as const } : {}),
     ...(x.extra ? { extra: Number(x.extra) } : {}),
     ...(x.stages && Object.keys(x.stages).length ? { stageFormats: x.stages } : {}),
+    ...(x.tieBreak === 'diff' || x.tieBreak === 'h2h' ? { tieBreak: x.tieBreak } : {}),
   };
 };
-export const formatJson = (d: Pick<Division, 'format' | 'koFormat' | 'shape' | 'extra' | 'stageFormats'>): FormatJson => ({
+export const formatJson = (d: Pick<Division, 'format' | 'koFormat' | 'shape' | 'extra' | 'stageFormats' | 'tieBreak'>): FormatJson => ({
   pool: d.format, ko: d.koFormat,
   ...(d.stageFormats && Object.keys(d.stageFormats).length ? { stages: d.stageFormats } : {}),
   ...(d.shape === 'ko' ? { shape: 'ko' as const } : {}),
   ...(d.extra ? { extra: d.extra } : {}),
+  ...(d.tieBreak ? { tieBreak: d.tieBreak } : {}),
 });
-const toDivision = (r: Row): Division => ({
-  id: String(r.id), tournamentId: String(r.tournament_id), clubId: String(r.club_id), name: String(r.name), kind: r.kind as Division['kind'],
-  ...formats(r.format), pools: Number(r.pools), advance: Number(r.advance), sort: Number(r.sort ?? 0), rules: toRules(r),
-});
+const toDivision = (r: Row): Division => {
+  const d: Division = {
+    id: String(r.id), tournamentId: String(r.tournament_id), clubId: String(r.club_id), name: String(r.name), kind: r.kind as Division['kind'],
+    ...formats(r.format), pools: Number(r.pools), advance: Number(r.advance), sort: Number(r.sort ?? 0), rules: toRules(r),
+  };
+  noteTieBreaks([d]);
+  return d;
+};
 const toEntry = (r: Row): Entry => ({ id: String(r.id), divisionId: String(r.division_id), clubId: String(r.club_id), playerIds: r.player_ids as string[], seed: n(r.seed), pool: n(r.pool), status: r.status === 'withdrawn' ? 'withdrawn' : 'active' });
 const toLink = (r: Row): ScorerLink => ({ id: String(r.id), tournamentId: String(r.tournament_id), clubId: String(r.club_id), court: n(r.court), token: String(r.token), pin: String(r.pin), label: s(r.label), revoked: !!r.revoked, lastUsedAt: s(r.last_used_at) });
 const toScorerView = (r: Row): ScorerView => {
@@ -134,6 +141,9 @@ const toOfficial = (r: Row): OfficialMatch => ({
 });
 
 /** Turns server errors into short messages a person can act on. */
+/** Notes the events' tie-break choices (see noteTieBreaks) and passes them on. */
+function noted<T extends { id: string; tieBreak?: 'diff' | 'h2h' }>(divs: T[]): T[] { noteTieBreaks(divs); return divs; }
+
 function check<T>(res: { data: T; error: { message: string } | null }): T {
   if (res.error) {
     const msg = res.error.message;
@@ -871,7 +881,7 @@ export class ServerBackend implements ClubBackend {
     if (!r) return null;
     return {
       name: String(r.name), startDate: String(r.start_date), startTime: String(r.start_time ?? '08:00').slice(0, 5), slotMinutes: Number(r.slot_minutes ?? 20), status: r.status as PublicTournament['status'], club: String(r.club),
-      divisions: (r.divisions as Row[]).map((d) => ({ id: String(d.id), name: String(d.name), kind: d.kind as Division['kind'], pools: Number(d.pools), advance: Number(d.advance), ...formats(d.format) })),
+      divisions: noted((r.divisions as Row[]).map((d) => ({ id: String(d.id), name: String(d.name), kind: d.kind as Division['kind'], pools: Number(d.pools), advance: Number(d.advance), ...formats(d.format) }))),
       entries: (r.entries as Row[]).map((e) => ({ id: String(e.id), divisionId: String(e.division_id), seed: n(e.seed), pool: n(e.pool), ...(e.status === 'withdrawn' ? { status: 'withdrawn' as const } : {}), names: teamNames((e.names as string[]) ?? []), duprs: ((e.duprs as (number | string | null)[] | null) ?? []).map((x) => (x === null || x === undefined || x === '' ? undefined : Number(x))) })),
       matches: (r.matches as Row[]).map((m) => ({
         id: String(m.id), divisionId: s(m.division_id), stage: m.stage as ClubMatch['stage'], pool: n(m.pool), round: n(m.round), bracketPos: n(m.bracket_pos),

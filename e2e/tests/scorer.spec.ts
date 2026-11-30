@@ -21,6 +21,21 @@ test.describe('Court scorer link (no account)', () => {
     await expect(page.getByLabel('Finished')).toContainText('10–11');
   });
 
+  test('the phone Back button closes a match and stays in the referee pad, never the RallyQ home page', async ({ page }) => {
+    const { token, pin } = box.links.court1;
+    await openCourt(page, token, pin);
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: /Asha Test against Meera Test/ }).click();
+    await expect(page.getByText('Court 1 · LIVE')).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: /^Court \d · Match queue$/ })).toBeVisible();
+    expect(page.url()).toContain(`#/court/${token}`);
+    await page.getByRole('button', { name: /Asha Test against Meera Test/ }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /^Court \d · Match queue$/ })).toBeVisible();
+    expect(page.url()).toContain(`#/court/${token}`);
+  });
+
   test('scores point by point to a golden point; the comeback is spotted and saved to the server', async ({ page }) => {
     const { token, pin } = box.links.court1;
     await openCourt(page, token, pin);

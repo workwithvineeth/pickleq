@@ -66,14 +66,32 @@ export function useRoute(): [Route, Go, () => void] {
     const hash = routeHash(next);
     if (window.location.hash !== hash) {
       if (opts?.replace) window.history.replaceState(null, '', hash);
-      else window.location.hash = hash;
+      else {
+        const d = depth();
+        window.location.hash = hash;
+        try { window.history.replaceState({ ...(window.history.state ?? {}), rqDepth: d + 1 }, '', hash); } catch { /* history not available */ }
+      }
     }
     withTransition(() => setRoute(next), name === 'overlay');
     window.scrollTo?.(0, 0);
   }, []);
+  // Back goes to the previous RallyQ screen only when RallyQ itself opened this one (each entry RallyQ adds carries its depth).
+  // Opened straight from a link (WhatsApp, Google, a QR code), the browser's history holds other sites, so Back goes to this
+  // screen's parent instead of leaving RallyQ or landing on the home page.
   const back = useCallback(() => {
-    if (window.history.length > 1) window.history.back();
-    else go('home');
+    if (depth() > 0) window.history.back();
+    else go(parentRoute(parseRoute(window.location.hash).name), undefined, { replace: true });
   }, [go]);
   return [route, go, back];
+}
+
+function depth(): number { const st = window.history.state as { rqDepth?: number } | null; return typeof st?.rqDepth === 'number' ? st.rqDepth : 0; }
+
+/** Where Back goes when there is no earlier RallyQ screen to return to. */
+export function parentRoute(name: RouteName): RouteName {
+  if (name === 'admin' || name.startsWith('admin-')) return 'admin';
+  if (name === 'event' || name === 'event-enter' || name === 'results' || name === 'my-entries' || name === 'events-post') return 'events';
+  if (name === 'club-player-studio' || name === 'club-claim') return 'club-player-studio';
+  if (name.startsWith('club-') && name !== 'club-signin') return 'club';
+  return 'home';
 }

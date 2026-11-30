@@ -217,6 +217,8 @@ export interface Division {
   extra?: number;
   /** Knockout rounds with their own game format (games to, best of); rounds not listed use koFormat. */
   stageFormats?: Partial<Record<KnockoutStage, Format>>;
+  /** How ties in a pool table are split after wins: points difference first, or head-to-head first (the default for older events). */
+  tieBreak?: 'diff' | 'h2h';
 }
 
 export interface Entry {

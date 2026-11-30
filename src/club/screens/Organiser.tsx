@@ -1,7 +1,7 @@
 import { flushLinkUnsent } from '../matchdaySafety';
 import { useFlushUnsent } from '../useFlushUnsent';
 import { OfflineBanner } from './OfflineBanner';
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { newId } from '../../db/ids';
 import type { Go } from '../../navigation';
 import type { ClubBackend, LatePayment, LatePerson } from '../backend';
@@ -169,7 +169,8 @@ async function openLink(token: string, pin: string): Promise<{ src: ClubBackend;
   throw first;
 }
 
-export function CourtScorer({ token, onBack }: { token: string; onBack: () => void }) {
+/** The referee court pad. It has no way out to the rest of RallyQ: a referee only ever works inside it. */
+export function CourtScorer({ token }: { token: string; onBack?: () => void }) {
   const [src, setSrc] = useState<ClubBackend | null>(null);
   const [pin, setPinState] = useState<string>(() => { try { return sessionStorage.getItem(pinKey(token)) ?? ''; } catch { return ''; } });
   const [typed, setTyped] = useState('');
@@ -227,6 +228,24 @@ export function CourtScorer({ token, onBack }: { token: string; onBack: () => vo
     catch (e) { setErr(pinError(errorText(e))); } finally { setBusy(false); }
   }
 
+  // A referee's phone Back button must never leave the pad (it used to land on the RallyQ home page): opening a match adds
+  // a history step, and Back (on screen or on the phone) closes the match and returns to the queue.
+  const openRef = useRef<string | null>(null);
+  openRef.current = open;
+  useEffect(() => {
+    const onPop = () => { if (openRef.current) { setOpen(null); setTick((x) => x + 1); } };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const openMatch = (id: string) => {
+    setJustSaved(false); setOpen(id);
+    try { window.history.pushState({ pqCourtMatch: id }, '', window.location.href); } catch { /* history not available */ }
+  };
+  const closeMatch = () => {
+    if ((window.history.state as { pqCourtMatch?: string } | null)?.pqCourtMatch) window.history.back();
+    else { setOpen(null); setTick((x) => x + 1); }
+  };
+
   const title = view ? (view.court ? `Court ${view.court}` : 'Scoring') : 'Referee';
   // Court Green referee journey (UX-04): same scoring, saving and offline recovery; only the frame and words changed.
   const back = (f: () => void) => <button type="button" className="btn ghost sm" aria-label="Back" style={{ alignSelf: 'flex-start' }} onClick={f}>← Back</button>;
@@ -235,7 +254,6 @@ export function CourtScorer({ token, onBack }: { token: string; onBack: () => vo
     return (
       <DeskFrame kind="referee" clubName={view?.club}>
         <div className="pq-referee rq-referee" aria-labelledby="court-title" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {back(onBack)}
           {head(title, 'Referee sign in')}
           <section className="card glass" aria-label="Referee sign in" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 520 }}>
             <p className="mut" style={{ margin: 0, fontSize: 14 }}>Enter the PIN given by the organiser.</p>
@@ -260,7 +278,7 @@ export function CourtScorer({ token, onBack }: { token: string; onBack: () => vo
     return (
       <DeskFrame kind="referee" clubName={view.club}>
       <div className="pq-matchday pq-referee rq-referee" aria-labelledby="court-title" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {back(() => { setOpen(null); setTick((x) => x + 1); })}
+        {back(closeMatch)}
         {head(current.court ? `Court ${current.court} · LIVE` : 'LIVE', `${current.division ?? ''} ${current.stage === 'pool' ? `Pool ${poolLetter(current.pool)}` : STAGE_LABEL[current.stage]}`.trim())}
         <ScorePad
           key={current.id}
@@ -272,7 +290,7 @@ export function CourtScorer({ token, onBack }: { token: string; onBack: () => vo
           doubles={current.namesA.length > 1}
           playedOn={current.playedOn ?? t.startDate}
           send={(patch) => src.scorerSave(token, pin, current.id, patch)}
-          onFinished={() => { setOpen(null); setJustSaved(true); setTick((x) => x + 1); }}
+          onFinished={() => { setJustSaved(true); closeMatch(); }}
           canScore={current.status !== 'done' && current.status !== 'void'}
         />
       </div>
@@ -301,7 +319,6 @@ export function CourtScorer({ token, onBack }: { token: string; onBack: () => vo
     return (
       <DeskFrame kind="referee" clubName={view.club}>
         <div className="pq-referee rq-referee" aria-labelledby="court-title" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {back(onBack)}
           {head(t.name, 'Choose your court', 'Pick once. This phone remembers it.')}
           {!view.matches.some((m) => m.court) && <p className="mut" style={{ margin: 0 }}>No courts assigned yet</p>}
           <section className="rq-court-pick" aria-label="Choose your court">
@@ -321,7 +338,7 @@ export function CourtScorer({ token, onBack }: { token: string; onBack: () => vo
     );
   }
   const row = (m: ScorerView['matches'][number], cta: string) => (
-    <button key={m.id} type="button" className={`rq-qrow${m.status === 'live' ? ' live' : ''}`} aria-label={`${cta}: ${m.namesA.join(' / ')} against ${m.namesB.join(' / ')}`} onClick={() => { setJustSaved(false); setOpen(m.id); }}>
+    <button key={m.id} type="button" className={`rq-qrow${m.status === 'live' ? ' live' : ''}`} aria-label={`${cta}: ${m.namesA.join(' / ')} against ${m.namesB.join(' / ')}`} onClick={() => openMatch(m.id)}>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block' }}>{m.namesA.join(' / ')}</span>
         <span style={{ display: 'block' }}>{m.namesB.join(' / ')}</span>
@@ -333,7 +350,6 @@ export function CourtScorer({ token, onBack }: { token: string; onBack: () => vo
   return (
     <DeskFrame kind="referee" clubName={view.club}>
     <div className="pq-matchday pq-referee rq-referee" aria-labelledby="court-title" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {back(onBack)}
       {head(t.status === 'draft' ? `${t.name} · not started yet` : t.name, `${anyCourt && pick ? `Court ${pick}` : title} · Match queue`, <>{view.club}{anyCourt && pick && <> · <button type="button" className="tlink" onClick={() => setPick(null)}>Change court</button></>}</>)}
       {events.length > 1 && <Seg label="Which event are you refereeing?" value={evNow} options={[{ value: '', label: 'All' }, ...events.map((x) => ({ value: x, label: /double/i.test(x) ? 'Doubles' : /single/i.test(x) ? 'Singles' : x }))]} onChange={(v) => { setEv(v); setGrp(''); }} />}
       {grpOptions.length > 1 && <Seg label="Which group?" value={grpNow} options={grpOptions.map((g) => ({ value: g, label: g === 'ko' ? 'Knockouts' : `Group ${poolLetter(Number(g))}` }))} onChange={setGrp} />}
@@ -342,7 +358,7 @@ export function CourtScorer({ token, onBack }: { token: string; onBack: () => vo
       {justSaved && (
         <div role="status" className="note pq-saved-note">
           <b>Final score saved.</b>
-          {waiting[0] && <> · <button type="button" className="tlink" style={{ minHeight: 44 }} aria-label={`Start next: ${waiting[0].namesA.join(' / ')} vs ${waiting[0].namesB.join(' / ')}`} onClick={() => { setJustSaved(false); setOpen(waiting[0].id); }}>Start next: {waiting[0].namesA.join(' / ')} vs {waiting[0].namesB.join(' / ')}</button></>}
+          {waiting[0] && <> · <button type="button" className="tlink" style={{ minHeight: 44 }} aria-label={`Start next: ${waiting[0].namesA.join(' / ')} vs ${waiting[0].namesB.join(' / ')}`} onClick={() => openMatch(waiting[0].id)}>Start next: {waiting[0].namesA.join(' / ')} vs {waiting[0].namesB.join(' / ')}</button></>}
         </div>
       )}
       {live.length > 0 && <section className="card rq-queue" aria-label="Playing now"><span className="cap">Playing now</span>{live.map((m) => row(m, 'Continue'))}</section>}
@@ -355,7 +371,7 @@ export function CourtScorer({ token, onBack }: { token: string; onBack: () => vo
         <section className="card rq-queue" aria-label="Finished">
           <span className="cap">Finished</span>
           {done.map((m) => (
-            <button key={m.id} type="button" className="rq-qrow done" aria-label={`View result: ${m.namesA.join(' / ')} against ${m.namesB.join(' / ')}`} onClick={() => { setJustSaved(false); setOpen(m.id); }}>
+            <button key={m.id} type="button" className="rq-qrow done" aria-label={`View result: ${m.namesA.join(' / ')} against ${m.namesB.join(' / ')}`} onClick={() => openMatch(m.id)}>
               <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontWeight: m.winner === 'A' ? 700 : 400 }}>{m.namesA.join(' / ')}</span><span style={{ display: 'block', fontWeight: m.winner === 'B' ? 700 : 400 }}>{m.namesB.join(' / ')}</span></span>
               <span className="rq-qend"><span className="n">{m.games.length ? m.games.map((g) => `${g.a}–${g.b}`).join(', ') : 'Walkover'}</span> <span className="chip">View result</span></span>
             </button>

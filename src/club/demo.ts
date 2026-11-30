@@ -1,5 +1,5 @@
 import { NOTICE_VERSION, type ConsentPurpose } from './privacy';
-import { matchResult } from './domain/engine';
+import { formatFor, matchResult, nextStage, noteTieBreaks } from './domain/engine';
 import { newId } from '../db/ids';
 import { weekStart, weeklyCounts } from './adminStats';
 import { ClubError, type AuditRow, type SupportSession, type AdminClub, type AdminClubDetail, type AdminMember, type AdminOverview, type AdminTournament, type ClubBackend, type LatePerson, type LatePayment, type EntryPatch, type ListingReview, type ApprovalRequest, type NewTestimonial, type MatchPatch, type ClubBundle, type ClubUser, type MatchBundle, type MyClub, type MyClubMatches, type MyEntry, type ImportEntryRow, type ImportResult, type OfflineEntry, type PublicEvent, type PublicTournament, type RegistrationPatch, type ScorePatch, type DeskLabel, type TournamentAccess, type TournamentBundle, type TournamentDetails } from './backend';
@@ -72,6 +72,7 @@ export class DemoBackend implements ClubBackend {
   constructor(storage: Storage | null = typeof localStorage !== 'undefined' ? localStorage : null) {
     this.storage = storage;
     this.s = this.load();
+    noteTieBreaks(this.s.divisions);
     // Demos started before the events board existed get its sample events too.
     const club = this.s.user ? this.s.clubs.find((c) => c.name === SAMPLE_CLUB_NAME) : undefined;
     // PQ Demo Club is trusted (like The Pickle Club on the server), so its tournaments skip approval.
@@ -121,6 +122,7 @@ export class DemoBackend implements ClubBackend {
     return fallback;
   }
   private save() {
+    noteTieBreaks(this.s.divisions);
     try {
       if (!this.storage) return;
       const raw = JSON.stringify(this.s);
@@ -147,8 +149,32 @@ export class DemoBackend implements ClubBackend {
         || entryA !== match.entryA || entryB !== match.entryB
         || (games !== match.games && JSON.stringify(games) !== JSON.stringify(match.games))) updated.add(match);
     }
+    // Same as the server (migration 20261130190000): a finished knockout match whose partner match is finished too makes the next round.
+    for (const m of updated) this.nextKnockoutRound(m);
     this.save();
     updated.forEach(m => this.broadcastScore(m));
+  }
+
+  private nextKnockoutRound(m: ClubMatch) {
+    const nxt = nextStage(m.stage);
+    if (m.status !== 'done' || !m.divisionId || m.bracketPos === undefined || !nxt || (m.winner !== 'A' && m.winner !== 'B')) return;
+    const round = m.round ?? 1;
+    const sib = this.s.matches.find((x) => x.divisionId === m.divisionId && x.stage === m.stage && (x.round ?? 1) === round
+      && x.bracketPos === (m.bracketPos! ^ 1) && x.status !== 'void' && x.id !== m.id);
+    if (!sib || sib.status !== 'done' || (sib.winner !== 'A' && sib.winner !== 'B')) return;
+    const pos = Math.floor(m.bracketPos / 2);
+    if (this.s.matches.some((x) => x.divisionId === m.divisionId && x.stage === nxt && x.bracketPos === pos && x.status !== 'void')) return;
+    const [ev, od] = m.bracketPos % 2 === 0 ? [m, sib] : [sib, m];
+    const wa = ev.winner === 'A' ? ev.entryA : ev.entryB, wb = od.winner === 'A' ? od.entryA : od.entryB;
+    const div = this.s.divisions.find((d) => d.id === m.divisionId);
+    const ea = this.s.entries.find((e) => e.id === wa), eb = this.s.entries.find((e) => e.id === wb);
+    if (!div || !ea || !eb) return;
+    this.s.matches.push({
+      id: newId(), clubId: m.clubId, tournamentId: m.tournamentId, divisionId: m.divisionId, stage: nxt, round: round + 1, bracketPos: pos,
+      // A fresh time slot after everything already booked, so no court or player is ever double-booked.
+      slot: Math.max(0, ...this.s.matches.filter((x) => x.tournamentId === m.tournamentId && x.status !== 'void').map((x) => x.slot ?? 0)) + 1, court: m.court ?? ev.court ?? od.court, entryA: ea.id, entryB: eb.id,
+      sideA: ea.playerIds, sideB: eb.playerIds, format: formatFor(div, nxt), games: [], status: 'scheduled', playedOn: m.playedOn, updatedAt: new Date().toISOString(),
+    });
   }
 
   /** Signs in as you and creates PQ Demo Club with its sample tournament (only the first time). */
@@ -903,6 +929,7 @@ export class DemoBackend implements ClubBackend {
   async publicTournament(slug: string): Promise<PublicTournament | null> {
     // The confirming read can follow a score saved in another demo tab.
     this.s = this.load(this.s);
+    noteTieBreaks(this.s.divisions);
     const t = this.s.tournaments.find((x) => x.publicSlug === slug && x.isPublic && isApproved(x));
     if (!t) return null;
     const names = new Map(this.s.players.map((p) => [p.id, p.name]));
@@ -911,7 +938,7 @@ export class DemoBackend implements ClubBackend {
     const kindOf = new Map(divs.map((d) => [d.id, d.kind]));
     return {
       name: t.name, startDate: t.startDate, startTime: t.startTime, slotMinutes: t.slotMinutes, status: t.status, club: this.club(t.clubId).name,
-      divisions: divs.map(({ id, name, kind, pools, advance, format, koFormat, shape, extra, stageFormats }) => ({ id, name, kind, pools, advance, format, koFormat, shape, extra, stageFormats })),
+      divisions: divs.map(({ id, name, kind, pools, advance, format, koFormat, shape, extra, stageFormats, tieBreak }) => ({ id, name, kind, pools, advance, format, koFormat, shape, extra, stageFormats, tieBreak })),
       entries: this.s.entries.filter((e) => divs.some((d) => d.id === e.divisionId)).map((e) => ({ id: e.id, divisionId: e.divisionId, seed: e.seed, pool: e.pool, ...(e.status === 'withdrawn' ? { status: 'withdrawn' as const } : {}), names: e.playerIds.map((p) => names.get(p) ?? ''), duprs: e.playerIds.map((p) => (kindOf.get(e.divisionId) === 'singles' ? byId.get(p)?.duprSingles : byId.get(p)?.duprDoubles)) })),
       matches: this.s.matches.filter((m) => m.tournamentId === t.id).map((m) => ({
         id: m.id, divisionId: m.divisionId, stage: m.stage, pool: m.pool, round: m.round, bracketPos: m.bracketPos, slot: m.slot, court: m.court,

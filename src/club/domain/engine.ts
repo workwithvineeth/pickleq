@@ -75,7 +75,13 @@ export const TIE_BREAK_TEXT = 'Ties are split by: 1. most wins; 2. head-to-head 
  * TODO: make this a per-tournament setting (needs a migration) and remove the list. */
 export const DIFF_FIRST_DIVISIONS = new Set(['2148d66b-f037-4026-8c88-578ba391ef75', '3d5f2301-2523-477a-8385-994781085a36']);
 export const TIE_BREAK_TEXT_DIFF = 'Ties are split by: 1. most wins; 2. points difference (+/−); 3. points scored (PF); 4. head-to-head (wins in matches between the tied players); 5. seed.';
-export const diffFirst = (divisionId?: string) => !!divisionId && DIFF_FIRST_DIVISIONS.has(divisionId);
+/** Events whose organiser chose "points difference first" (Division.tieBreak), noted as their settings load. */
+const CHOSEN_DIFF_FIRST = new Set<string>();
+/** Note each event's tie-break choice, so pool tables, knockouts and the words under them follow it. */
+export function noteTieBreaks(divisions: { id: string; tieBreak?: 'diff' | 'h2h' }[]): void {
+  for (const d of divisions) { if (d.tieBreak === 'diff') CHOSEN_DIFF_FIRST.add(d.id); else CHOSEN_DIFF_FIRST.delete(d.id); }
+}
+export const diffFirst = (divisionId?: string) => !!divisionId && (DIFF_FIRST_DIVISIONS.has(divisionId) || CHOSEN_DIFF_FIRST.has(divisionId));
 /** The tie-break words for an event. */
 export const tieBreakText = (divisionId?: string) => (diffFirst(divisionId) ? TIE_BREAK_TEXT_DIFF : TIE_BREAK_TEXT);
 export const RUNNERS_UP_TEXT = 'Best runners-up are compared across pools per match played: share of matches won, then points difference per match, then points scored per match, then seed.';
@@ -230,7 +236,8 @@ export function crossoverPairs(qualifiers: Qualifier[], chartFour = false): [Qua
 export function firstKnockoutPairs(qualifiers: Qualifier[], rankKey: (q: Qualifier) => number, divisionId?: string): [Qualifier, Qualifier][] {
   const size = qualifiers.length;
   if (!KNOCKOUT_SIZES.includes(size)) throw new Error('Knockouts need 2, 4, 8 or 16 qualifiers');
-  const crossed = crossoverPairs(qualifiers, diffFirst(divisionId));
+  // The FPL organiser chart is only for the FPL events; other events cross over the usual way.
+  const crossed = crossoverPairs(qualifiers, !!divisionId && DIFF_FIRST_DIVISIONS.has(divisionId));
   if (crossed) return crossed;
   const seeded = [...qualifiers].sort((x, y) => x.place - y.place || rankKey(x) - rankKey(y));
   const order = bracketOrder(size);
