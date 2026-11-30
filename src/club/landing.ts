@@ -1,8 +1,9 @@
 import type { ClubBackend } from './backend';
 import { isStaff } from './types';
 
-/** Where RallyQ opens after sign-in: people who run a club (or RallyQ admins) get My clubs; players get their Player Studio. */
-export type Landing = 'club' | 'club-player-studio';
+/** Where RallyQ opens after sign-in: RallyQ admins get the Admin dashboard, people who run a club get My clubs,
+ * players get their Player Studio. */
+export type Landing = 'admin' | 'club' | 'club-player-studio';
 
 const CHOICE_KEY = 'rq-landing-choice';
 
@@ -14,16 +15,22 @@ export function writeChoice(l: Landing): void {
   try { localStorage.setItem(CHOICE_KEY, l); } catch { /* A blocked store only means we ask again next time. */ }
 }
 
-/** Where this person opens after signing in: what they picked on "Where to?", else our guess from their clubs. */
+/** Where this person opens after signing in. RallyQ admins always open the Admin dashboard (Vineeth, 30 Nov 2026);
+ * everyone else goes where they picked on "Where to?", else our guess from their clubs. */
 export async function landingAfterSignIn(b: Pick<ClubBackend, 'isPlatformAdmin' | 'myClubs'>): Promise<Landing> {
+  if (await isAdmin(b)) return 'admin';
   return readChoice() ?? guessLanding(b);
 }
 
-/** The guess alone: people who run a club (or RallyQ admins) get My clubs, everyone else their Player Studio. The header
+async function isAdmin(b: Pick<ClubBackend, 'isPlatformAdmin'>): Promise<boolean> {
+  try { return await b.isPlatformAdmin(); } catch { return false; }
+}
+
+/** The guess alone: RallyQ admins get the Admin dashboard, people who run a club My clubs, everyone else their Player Studio. The header
  * uses this for its My clubs link, so picking "I'm a player" never hides a club you run. */
 export async function guessLanding(b: Pick<ClubBackend, 'isPlatformAdmin' | 'myClubs'>): Promise<Landing> {
   try {
-    if (await b.isPlatformAdmin().catch(() => false)) return 'club';
+    if (await isAdmin(b)) return 'admin';
     const clubs = await b.myClubs();
     return clubs.some((c) => isStaff(c.role)) ? 'club' : 'club-player-studio';
   } catch {

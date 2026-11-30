@@ -358,10 +358,13 @@ export function ClubSignIn({ go, admin = false, landing = false, onSignedIn }: {
     if (back) { window.location.replace(back); return; }
     const pending = readPendingJoin();
     if (pending) { writePendingJoin(null); go('club-join', pending, { replace: true }); return; }
+    // RallyQ admins skip "Where to?" and open the Admin dashboard (Vineeth, 30 Nov 2026).
+    if (isClubApp() && b && await b.isPlatformAdmin().catch(() => false)) { go('admin', undefined, { replace: true }); return; }
     // RallyQ: one account for everyone. The first time on this phone we ask where to go; after that we remember it.
     if (isClubApp() && b && !readChoice()) { setStep('where'); setMsg(null); return; }
     const to = isClubApp() && b ? await landingAfterSignIn(b) : 'club';
-    if (to === 'club-player-studio') go('club-player-studio', undefined, { replace: true });
+    if (to === 'admin') go('admin', undefined, { replace: true });
+    else if (to === 'club-player-studio') go('club-player-studio', undefined, { replace: true });
     else if (onSignedIn) onSignedIn();
     else go('club', undefined, { replace: true });
   }

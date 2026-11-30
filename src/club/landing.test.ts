@@ -13,11 +13,14 @@ describe('where RallyQ opens after sign-in', () => {
     expect(await landingAfterSignIn(b(false, []))).toBe('club-player-studio');
     expect(await landingAfterSignIn(b(false, [club('player')]))).toBe('club-player-studio');
   });
-  it('organisers, coaches and RallyQ admins go to My clubs', async () => {
+  it('organisers and coaches go to My clubs', async () => {
     expect(await landingAfterSignIn(b(false, [club('player'), club('owner')]))).toBe('club');
     expect(await landingAfterSignIn(b(false, [club('admin')]))).toBe('club');
     expect(await landingAfterSignIn(b(false, [club('coach')]))).toBe('club');
-    expect(await landingAfterSignIn(b(true, []))).toBe('club');
+  });
+  it('RallyQ admins go to the Admin dashboard, even if they run a club', async () => {
+    expect(await landingAfterSignIn(b(true, []))).toBe('admin');
+    expect(await landingAfterSignIn(b(true, [club('owner')]))).toBe('admin');
   });
   it('falls back to My clubs if the clubs list fails', async () => {
     expect(await landingAfterSignIn(b(false, new Error('offline')))).toBe('club');
@@ -30,9 +33,13 @@ describe('the choice made after signing in', () => {
     expect(readChoice()).toBeNull();
     writeChoice('club-player-studio');
     expect(readChoice()).toBe('club-player-studio');
-    expect(await landingAfterSignIn(b(true, [club('owner')]))).toBe('club-player-studio');
+    expect(await landingAfterSignIn(b(false, [club('owner')]))).toBe('club-player-studio');
     writeChoice('club');
     expect(await landingAfterSignIn(b(false, []))).toBe('club');
+  });
+  it('never keeps a RallyQ admin away from the Admin dashboard', async () => {
+    writeChoice('club-player-studio');
+    expect(await landingAfterSignIn(b(true, [club('owner')]))).toBe('admin');
   });
   it('ignores a value it does not know', () => {
     localStorage.setItem('rq-landing-choice', 'somewhere-else');

@@ -25,7 +25,7 @@ async function signInAs(go: Go) {
   return user;
 }
 
-beforeEach(() => { localStorage.clear(); fake.passwordSignIn.mockClear(); });
+beforeEach(() => { localStorage.clear(); fake.passwordSignIn.mockClear(); fake.isPlatformAdmin.mockImplementation(async () => false); });
 
 describe('one sign-in, then pick Player or Club', () => {
   it('asks where to go the first time, and sends a player to their Player Studio', async () => {
@@ -51,6 +51,15 @@ describe('one sign-in, then pick Player or Club', () => {
     const go = vi.fn();
     await signInAs(go);
     await vi.waitFor(() => expect(go).toHaveBeenCalledWith('club-player-studio', undefined, { replace: true }));
+    expect(screen.queryByRole('group', { name: 'Where to?' })).toBeNull();
+  });
+
+  it('sends a RallyQ admin straight to the Admin dashboard, without asking', async () => {
+    fake.isPlatformAdmin.mockImplementation(async () => true);
+    localStorage.setItem('rq-landing-choice', 'club-player-studio');
+    const go = vi.fn();
+    await signInAs(go);
+    await vi.waitFor(() => expect(go).toHaveBeenCalledWith('admin', undefined, { replace: true }));
     expect(screen.queryByRole('group', { name: 'Where to?' })).toBeNull();
   });
 });
