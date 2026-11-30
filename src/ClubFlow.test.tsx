@@ -91,7 +91,8 @@ describe('Club mode', () => {
     await user.click(within(screen.getByRole('group', { name: 'Tournament view' })).getByRole('button', { name: 'Knockouts' }));
     const semis = screen.getAllByRole('button', { name: /^Score / });
     expect(semis).toHaveLength(2);
-    expect(screen.queryByRole('heading', { name: 'Final' })).not.toBeInTheDocument();
+    // The final isn't made yet, but its box is already shown, waiting for the semi-final winners.
+    expect(screen.getByRole('group', { name: /^Final: / })).toBeInTheDocument();
 
     for (let s = 0; s < 2; s++) {
       await user.click(screen.getAllByRole('button', { name: /^Score / })[0]);

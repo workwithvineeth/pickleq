@@ -143,6 +143,8 @@ test.describe('Google Form import to draw (demo club on the phone)', () => {
     const ko = page.getByRole('region', { name: 'Knockouts' });
     await expect(ko.getByRole('heading', { name: 'Semi-finals' })).toBeVisible();
     await expect(ko.getByText('Through (bye)')).toBeVisible();
+    // Rounds not made yet are shown ahead, with who is already through (Vineeth, 1 Dec).
+    await expect(ko.getByRole('group', { name: /^Final: Robot Bhavya v Winner of Robot Chetan v Robot Aarav$/ })).toBeVisible();
     await page.getByRole('group', { name: 'Event' }).getByRole('button', { name: 'Doubles 3.5' }).click();
     await page.getByRole('group', { name: 'Tournament view' }).getByRole('button', { name: 'Pools' }).click();
     const table = page.getByRole('table', { name: 'Pool A' });

@@ -601,6 +601,42 @@ export function DivisionBody({ d, divisionId, view, onScore, label }: { d: BodyD
   }
   const firstRound = rounds[0];
   const lab = (m: ClubMatch) => { const a = place.get(m.entryA ?? ''), b = place.get(m.entryB ?? ''); return (m.round ?? 1) === firstRound && a && b ? `${a} v ${b}` : undefined; };
+  // The whole bracket, not just the rounds made so far: a round that isn't made yet shows who is already through
+  // ("Asha / Meera v Winner of Ravi / Kiran or …"), so a finished quarter-final puts its winner's name straight into the semi-final.
+  const ONE: Record<KnockoutStage, string> = { r32: 'Round-of-32 match', r16: 'Round-of-16 match', qf: 'Quarter-final', sf: 'Semi-final', final: 'Final' };
+  type Cell = { real?: ClubMatch; a: string; b: string; winner?: string; title: string };
+  const columns: { stage: KnockoutStage; cells: Cell[] }[] = [];
+  if (rounds.length) {
+    const first = ko.filter((m) => (m.round ?? 1) === firstRound);
+    let stage: KnockoutStage | null = first[0].stage as KnockoutStage;
+    const width = Math.max(first.length, ...first.map((m) => (m.bracketPos ?? 0) + 1));
+    const winnerOf = (m: ClubMatch) => { const w = m.status === 'done' ? matchResult(m).winner ?? m.winner : undefined; return w ? (w === 'A' ? m.entryA : m.entryB) : undefined; };
+    let prev: Cell[] = Array.from({ length: width }, (_, pos) => {
+      const real = first.find((m) => (m.bracketPos ?? 0) === pos);
+      const w = real && winnerOf(real);
+      return { real, a: '', b: '', winner: w ? name(w) : undefined, title: '' };
+    });
+    columns.push({ stage, cells: prev });
+    let round = firstRound;
+    while ((stage = nextStage(stage)) && prev.length > 1) {
+      round++;
+      const st = stage;
+      const cells: Cell[] = Array.from({ length: Math.ceil(prev.length / 2) }, (_, k) => {
+        const real = ko.find((m) => (m.round ?? 1) === round && m.stage === st && (m.bracketPos ?? 0) === k);
+        const w = real && winnerOf(real);
+        const feed = (c?: Cell, at?: number) => c?.winner ?? (c?.real ? `Winner of ${name(c.real.entryA)} v ${c.real.entryB ? name(c.real.entryB) : 'Bye'}` : `Winner of ${ONE[columns[columns.length - 1].stage]} ${(at ?? 0) + 1}`);
+        return { real, a: feed(prev[2 * k], 2 * k), b: feed(prev[2 * k + 1], 2 * k + 1), winner: w ? name(w) : undefined, title: st === 'final' ? 'Final' : `${ONE[st]} ${k + 1}` };
+      });
+      columns.push({ stage: st, cells });
+      prev = cells;
+    }
+    // A bracket that doesn't fit this shape (hand-made rounds): show the matches as they are, round by round.
+    const placed = new Set(columns.flatMap((c) => c.cells.map((x) => x.real?.id)));
+    if (ko.some((m) => !placed.has(m.id))) {
+      columns.length = 0;
+      for (const r of rounds) { const ms = ko.filter((m) => (m.round ?? 1) === r); columns.push({ stage: ms[0].stage as KnockoutStage, cells: ms.map((m) => ({ real: m, a: '', b: '', title: '' })) }); }
+    }
+  }
   const box = (m: ClubMatch, final?: boolean) => <MatchBox key={m.id} m={m} a={name(m.entryA)} b={m.entryB ? name(m.entryB) : 'Bye'} da={dupr(m.entryA)} db={dupr(m.entryB)} meta={[m.court ? `Court ${m.court}` : '', time(m) ?? ''].filter(Boolean).join(' · ')} onScore={onScore} final={final} lab={lab(m)} />;
   return (
     <section className="card" aria-label="Knockouts" style={cardPad}>
@@ -611,17 +647,21 @@ export function DivisionBody({ d, divisionId, view, onScore, label }: { d: BodyD
       {rounds.length > 0 && (
         <div className="scroll">
           <div className="bracket" style={{ minWidth: rounds.length * 238 - 18, alignItems: 'stretch' }}>
-            {rounds.map((r) => {
-              const ms = ko.filter((m) => (m.round ?? 1) === r);
-              const stage = ms[0].stage as KnockoutStage;
+            {columns.map(({ stage, cells }) => {
               const f = formatFor(division, stage);
               return (
-                <div key={r} className="col">
+                <div key={`${stage}-${cells[0]?.real?.round ?? ''}`} className="col">
                   <div>
                     <h3 className="cap" style={{ margin: 0 }}>{ROUND_LABEL[stage] ?? STAGE_LABEL[stage]}</h3>
                     <span className="mut" style={{ fontSize: 12 }}>{formatWords(f)}</span>
                   </div>
-                  {ms.map((m) => box(m, stage === 'final'))}
+                  {cells.map((c, i) => c.real ? box(c.real, stage === 'final') : c.title ? (
+                    <div key={`${stage}-${i}`} className="m" role="group" aria-label={`${c.title}: ${c.a} v ${c.b}`}>
+                      <div className="mut" style={{ fontSize: 12 }}>{c.title} · to be played</div>
+                      <div><span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{c.a}</span><span className="n">–</span></div>
+                      <div><span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{c.b}</span><span className="n">–</span></div>
+                    </div>
+                  ) : null)}
                 </div>
               );
             })}
