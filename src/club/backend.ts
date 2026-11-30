@@ -83,6 +83,10 @@ export interface ClubBackend extends EventsBackend {
   /** Accounts with a password (organisers and admins). New accounts confirm their email with a 6-digit code;
    * "forgot password" also works by code. Club server only. */
   passwordSignIn?(email: string, password: string): Promise<void>;
+  /** Is "Continue with Google" switched on for this project? (Supabase Auth → Google provider.) Club server only. */
+  googleAvailable?(): Promise<boolean>;
+  /** Leaves for Google's sign-in page and comes back signed in (finishLinkSignIn completes it). Club server only. */
+  googleSignIn?(): Promise<void>;
   /** Creates an account. Returns true when a code was emailed (the usual case), false when it signed straight in. */
   signUp?(email: string, password: string): Promise<boolean>;
   confirmEmail?(email: string, code: string): Promise<void>;

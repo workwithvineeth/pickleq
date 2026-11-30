@@ -15,12 +15,14 @@ const fake = {
   isPlatformAdmin: vi.fn(),
   signOut: vi.fn(),
   finishLinkSignIn: vi.fn(async () => false),
+  googleAvailable: vi.fn(async () => false),
+  googleSignIn: vi.fn(),
 };
 vi.mock('./index', async (orig) => ({ ...(await orig<typeof import('./index')>()), serverBackend: () => fake, takeReturn: () => null }));
 
 const { ClubSignIn } = await import('./screens/Hub');
 
-beforeEach(() => { for (const f of Object.values(fake)) if (typeof f === 'function') (f as ReturnType<typeof vi.fn>).mockReset(); fake.finishLinkSignIn.mockResolvedValue(false); });
+beforeEach(() => { for (const f of Object.values(fake)) if (typeof f === 'function') (f as ReturnType<typeof vi.fn>).mockReset(); fake.finishLinkSignIn.mockResolvedValue(false); fake.googleAvailable.mockResolvedValue(false); });
 
 describe('password rules and messages', () => {
   it('needs at least 8 characters', () => {
@@ -53,6 +55,17 @@ describe('Sign in with a password', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Email service unavailable');
     expect(screen.queryByText(/emailed you a new/)).not.toBeInTheDocument();
+  });
+  it('shows Continue with Google only once Google is switched on, and starts the Google sign-in', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<ClubSignIn go={vi.fn()} onBack={() => {}} />);
+    await screen.findByLabelText('Email');
+    expect(screen.queryByRole('button', { name: /Continue with Google/ })).not.toBeInTheDocument();
+    unmount();
+    fake.googleAvailable.mockResolvedValue(true);
+    render(<ClubSignIn go={vi.fn()} onBack={() => {}} />);
+    await user.click(await screen.findByRole('button', { name: /Continue with Google/ }));
+    expect(fake.googleSignIn).toHaveBeenCalledTimes(1);
   });
   it('signs in, and says so plainly when the password is wrong', async () => {
     const go = vi.fn();

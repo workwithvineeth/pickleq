@@ -168,7 +168,12 @@ export class ServerBackend implements ClubBackend {
   private scoreChannels = new Map<string, ScoreChannel>();
   private closingScoreChannels = new Map<string, Promise<unknown>>();
 
+  private readonly authUrl: string;
+  private readonly anonKey: string;
+  private googleOn?: Promise<boolean>;
+
   constructor(url: string, key: string) {
+    this.authUrl = url; this.anonKey = key;
     // PKCE: the email's sign-in link comes back with ?code=… which is swapped for a session on this browser.
     this.sb = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: 'pq-club-auth' } });
   }
@@ -337,6 +342,20 @@ export class ServerBackend implements ClubBackend {
     // The email carries a sign-in link back to this app (and a 6-digit code once the club's own email service is set up).
     const back = `${window.location.origin}${window.location.pathname}`;
     check(await this.sb.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: back } }));
+  }
+
+  /** Asks Supabase's public auth settings whether the Google provider is on, so the button only shows once it works. */
+  googleAvailable(): Promise<boolean> {
+    this.googleOn ??= fetch(`${this.authUrl}/auth/v1/settings`, { headers: { apikey: this.anonKey } })
+      .then((r) => (r.ok ? r.json() : null)).then((j) => !!j?.external?.google).catch(() => false);
+    return this.googleOn;
+  }
+
+  async googleSignIn() {
+    // Back to this page; the ?code= that Google's return carries is swapped for a session by finishLinkSignIn.
+    const back = `${window.location.origin}${window.location.pathname}`;
+    const { error } = await this.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back } });
+    if (error) throw new ClubError(authMessage(error.message));
   }
 
   async finishLinkSignIn(): Promise<boolean> {
