@@ -31,4 +31,9 @@ export function isClubApp(): boolean {
 /** RallyQ launches in Hyderabad only (Vineeth, 8 Nov 2026): the events board and home page show Hyderabad events. Events with no city stay in. */
 export const LAUNCH_CITY = 'Hyderabad';
 const LAUNCH_AREA = ['hyderabad', 'secunderabad', 'cyberabad'];
-export const inLaunchCity = (city?: string | null) => !city?.trim() || LAUNCH_AREA.includes(city.trim().toLowerCase());
+// Organisers often add the area: "Hyderabad (Uppal)", "Hyderabad(Kompally)", "Kompally, Hyderabad". Any launch-area word counts.
+export const inLaunchCity = (city?: string | null) => {
+  if (!city?.trim()) return true;
+  const words = city.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  return words.some((w) => LAUNCH_AREA.includes(w));
+};
