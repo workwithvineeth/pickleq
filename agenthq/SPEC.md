@@ -86,6 +86,17 @@ It runs as a **Claude artifact**: one hosted web page, private to Vineeth, that 
    - A searchable decisions log and feed.
    - "Ask HQ", using `sample` with the decisions and feed as context. Answers must cite the decision or feed ids they used.
 
+## v1 additions from RQ-25 (agreed 1 Dec)
+1. **AI Command Deck:** three cards, Claude, ChatGPT and Codex. Each shows its current assignment, last confirmed activity and connection status. Data comes from `meta/ais/{claude|chatgpt|codex}`: `{assignment, lastActivity, status: "connected"|"not connected", updatedAt}`. Never simulate activity.
+2. **Decision integrity:** before writing an approval, re-read the row. If `versionRef` has changed or the status is no longer `pending`, show "This draft changed, review again" and don't write. Disable the buttons while a write is in flight, so nothing is sent twice.
+3. **"Needs your attention" first:** above the constellation, a strip with pending decisions, blocked divisions and events within 7 days, most urgent first.
+4. **Operating states:** a clear badge showing one of these:
+   - **Live**: database connected and synced in the last 5 min.
+   - **Stale**: connected, but no update for more than 30 min.
+   - **Disconnected**: the database dropped. Retry with back-off, never in a loop.
+   - **Sample**: no database. Sample mode must never write anywhere.
+5. **Release gate:** the PR shows evidence for each of these: database reconnects, two quick approvals on the same item (only one write), stale approval refused, offline load in Sample mode, and 320, 390 and 1440 px screenshots.
+
 ## Later (not v1)
 - **Ripple Engine:** before approving, show the affected divisions, deadlines and deliverables.
 - **Full War Room** for event days.
