@@ -1,0 +1,1833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>RALLYQAGENTHQ</title>
+<style>
+:root{--night:#06140d;--court:#2b6e4b;--lime:#d9f24a;--chalk:#f1f4ea;--gold:#e8c35a;--coral:#ff655c;--muted:#a5baac;--line:#335343;--panel:#0c2117;--mono:"JetBrains Mono",ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--chalk);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.15}
+h1{font-size:clamp(1.15rem,3vw,1.55rem);letter-spacing:-.06em}
+h2{font-size:clamp(1.55rem,4vw,2.25rem);letter-spacing:-.045em}
+h3{font-size:1rem}
+p,dd,li,a,button,strong,span{overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}
+button,a,input,textarea,select,[tabindex]{outline-offset:3px}
+:focus-visible{outline:2px solid var(--lime)}
+button,a{min-height:44px}
+button{background:#152e20;border:1px solid var(--line);border-radius:6px;padding:7px 13px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--lime)}
+button:disabled{cursor:default;color:var(--muted);background:#14221a;border-color:var(--line)}
+::placeholder{color:var(--muted);opacity:1}
+a{display:inline-flex;align-items:center;color:var(--lime)}
+.primary{background:var(--lime);color:var(--night);border-color:var(--lime);font-weight:750}
+input,textarea,select{background:var(--night);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:9px 12px;min-width:0;width:100%}
+textarea{resize:vertical}
+[hidden]{display:none!important}
+.wrap{width:min(100% - 48px,1320px);margin-inline:auto}
+.site-head{padding:20px 0 11px;border-bottom:1px solid var(--line)}
+.brand,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mark{width:26px;height:26px;display:inline-grid;place-items:center;border:1px solid var(--lime);border-radius:50%;color:var(--lime);font:700 15px var(--mono);margin-right:9px}
+.brand-name{display:flex;align-items:center}
+.clock,.eyebrow,.chip,.stamp{font: .75rem/1.5 var(--mono);color:var(--muted)}
+.eyebrow{text-transform:uppercase;letter-spacing:.1em}
+.health,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.health{margin-top:12px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:3px 8px}
+.live,.now{color:var(--lime)}
+.urgent{color:var(--coral)}
+.confirmed{color:var(--gold)}
+#commandDock{position:sticky;top:0;z-index:2;background:#091a11;border-bottom:1px solid var(--line);padding:8px 0}
+#commandForm,.ask-form{display:flex;gap:8px;align-items:flex-end}
+.field{flex:1;min-width:0}
+.field label{display:block;margin-bottom:3px}
+#commandDock p:empty{display:none}
+html{scroll-padding-top:91px}
+main{padding:22px 0 56px;display:grid;gap:22px}
+.panel{border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:18px;min-width:0}
+.briefing{background:radial-gradient(ellipse at right top,#183a23,transparent 62%),var(--panel)}
+.briefing>p{margin:8px 0 15px;max-width:75ch;color:var(--muted)}
+.metrics,.deck,.columns{display:grid;gap:10px}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric{padding:10px 12px;background:#091b12;border:1px solid var(--line);border-radius:5px}
+.metric strong{display:block;font-size:1.35rem;line-height:1.2;margin-bottom:4px}
+.deck{grid-template-columns:repeat(3,minmax(0,1fr))}
+.deck article{padding:12px;border:1px solid var(--line);border-radius:6px}
+.deck p{margin-top:5px}
+#attention{display:flex;gap:8px;overflow-x:auto;padding:6px 4px 10px;scrollbar-color:var(--court) var(--night)}
+#attention button{flex:0 0 auto;max-width:245px;text-align:left}
+#attention small{display:block}
+#map{position:relative;aspect-ratio: 1200 / 410;background:repeating-linear-gradient(0deg,transparent 0 27px,#20392b 28px,transparent 29px),repeating-linear-gradient(90deg,transparent 0 27px,#20392b 28px,transparent 29px),radial-gradient(ellipse at center,#123021,var(--night));border:1px solid var(--line);border-radius:6px;min-height:340px;overflow:hidden}
+#map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cluster{position:absolute;transform:translate(-50%,-50%);font-size:clamp(.63rem,1vw,.78rem);white-space:nowrap;color:var(--chalk);padding:0 5px;background:var(--night)}
+.node{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;background:transparent;border-color:transparent;display:grid;place-items:center}
+.node span{display:grid;place-items:center;width:35px;height:35px;border:2px solid var(--ring);border-radius:50%;background:var(--night);font:700 .7rem var(--mono);color:var(--chalk);box-shadow:0 0 12px color-mix(in srgb,var(--ring) 25%,transparent)}
+[data-status="working"]{--color:var(--lime)}
+[data-status="waiting"]{--color:var(--gold)}
+[data-status="blocked"]{--color:var(--coral)}
+[data-status="idle"]{--color:#a5baac}
+[data-status="done"]{--color:#2b6e4b}
+[data-status="missing"]{--color:#769080}
+.node[data-status="working"] span{animation:breathe 4s ease-in-out infinite}
+.node[aria-current=true] span{outline:2px solid var(--lime);outline-offset:3px}
+@keyframes breathe{50%{box-shadow:0 0 17px #d9f24980}}
+.legend{margin-top:10px;display:flex;gap:8px 14px;flex-wrap:wrap}
+.legend span::before,.dot{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--color);margin-right:6px}
+.legend .handoff::before{width:14px;height:2px;vertical-align:middle;background:#82b693}
+#divisionList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+.group{border:1px solid var(--line);border-radius:6px;padding:8px}
+.group h3{margin:3px 4px 6px}
+.div-list-btn{display:block;width:100%;text-align:left;background:transparent;border-color:transparent;border-top-color:var(--line);border-radius:0}
+.div-list-btn[aria-current=true]{border-color:var(--lime)}
+.div-list-btn small{display:block;color:var(--muted)}
+.timeline{display:flex;gap:8px;overflow-x:auto;padding:5px 4px 10px;scrollbar-color:var(--court) var(--night)}
+.event{flex:0 0 215px;text-align:left;align-self:stretch}
+.event strong,.event span{display:block}
+.event[aria-pressed=true],[aria-pressed=true].toggle{border-color:var(--lime);color:var(--lime)}
+.columns{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+.stack{display:grid;gap:9px}
+.section-head{margin-bottom:12px}
+.record{padding:12px;border:1px solid var(--line);border-radius:6px}
+.record p{margin:6px 0}
+.record dl{margin:8px 0}
+dt{font-weight:700}
+dd{margin:0 0 7px;color:var(--muted)}
+ul{margin:4px 0 8px;padding-left:20px}
+.muted{color:var(--muted)}
+#console{position:fixed;inset:0 0 0 auto;margin:0;border:1px solid var(--line);width:min(510px,100%);max-width:none;height:100%;max-height:none;padding:20px;background:var(--panel);color:var(--chalk);overflow:auto}
+#console::backdrop,#confirmDecision::backdrop{background:#000a}
+#confirmDecision{width:min(450px,calc(100% - 24px));color:var(--chalk)}
+#confirmDecision p{margin:10px 0}
+#consoleBody{padding-top:14px}
+#notice{position:fixed;z-index:5;bottom:12px;right:12px;max-width:calc(100% - 24px);background:#173b27;border:1px solid var(--court);border-radius:5px;padding:8px 13px}
+#notice:empty{display:none}
+#plan{max-height:40vh;overflow:auto;margin-top:6px}
+.plan-row{display:grid;grid-template-columns:minmax(92px,1fr) minmax(0,3fr);gap:8px;margin-bottom:7px}
+.skip{position:absolute;left:8px;top:-60px;z-index:6;background:var(--night);padding:8px}
+.skip:focus{top:3px}
+@media(max-width:800px){.columns{grid-template-columns:1fr}.wrap{width:calc(100% - 24px)}}
+@media(max-width:650px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.deck{grid-template-columns:1fr}.panel{padding:12px}#map{min-height:900px}.event{flex-basis:178px}.cluster{font-size:.72rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head">
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-name"><span class="mark" aria-hidden="true">Q</span><h1>RALLYQAGENTHQ</h1></div>
+      <div class="health" style="margin:0"><time class="clock" id="clock"></time><span class="chip" id="mode" role="status">Connecting</span></div>
+    </div>
+    <div id="health" class="health"></div>
+  </div>
+</header>
+<div id="commandDock">
+  <div class="wrap">
+    <form id="commandForm" autocomplete="off">
+      <div class="field"><label class="eyebrow" for="command">Tell HQ what to do</label><input id="command" placeholder="Give Claude a command…" required maxlength="4000"></div>
+      <button id="mic" type="button" hidden>Mic</button><button id="send" class="primary">Send</button>
+    </form>
+    <p id="commandStatus" role="status" class="stamp"></p>
+    <div id="plan" hidden></div>
+  </div>
+</div>
+<main class="wrap" id="main">
+  <section class="panel briefing" aria-labelledby="brief-heading">
+    <div class="row"><h2 id="brief-heading">Daily Briefing</h2><button id="play" hidden>Play briefing</button></div>
+    <p id="brief-text">Not connected</p>
+    <div class="metrics" id="metrics"></div>
+  </section>
+  <section class="panel" aria-labelledby="control-heading">
+    <div class="row section-head">
+      <h2 id="control-heading">Mission Control</h2>
+      <button id="viewToggle" class="toggle">Show division list</button>
+    </div>
+    <h3>Needs your attention</h3>
+    <div id="attention"></div>
+    <div class="stamp" id="warRoom" hidden></div>
+    <div id="map" aria-label="Division constellation"></div>
+    <div id="divisionList" aria-label="Division list" hidden></div>
+    <div class="legend stamp" aria-label="Constellation legend">
+      <span data-status="working">Working</span><span data-status="waiting">Waiting</span><span data-status="blocked">Blocked</span><span data-status="idle">Idle</span><span data-status="done">Done</span><span data-status="missing">Not connected</span><span class="handoff">Handoff</span>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="timeline-heading">
+    <h2 id="timeline-heading" class="section-head">Mission Timeline</h2>
+    <div id="timeline" class="timeline" role="region" aria-label="Upcoming events" tabindex="0"></div>
+  </section>
+  <section class="panel" aria-labelledby="ais-heading">
+    <h2 id="ais-heading" class="section-head">AI Command Deck</h2><div class="deck" id="deck"></div>
+  </section>
+  <div class="columns">
+    <section class="panel" aria-labelledby="inbox-heading">
+      <div class="row section-head"><h2 id="inbox-heading">Decision Inbox</h2>
+        <div class="actions" aria-label="Decision filter"><button id="pending" class="toggle" aria-pressed="true">Pending</button><button id="decided" class="toggle" aria-pressed="false">Decided</button></div>
+      </div>
+      <div id="inbox" class="stack"></div>
+    </section>
+    <section class="panel stack" aria-labelledby="brain-heading">
+      <h2 id="brain-heading">The Brain</h2>
+      <div><label class="eyebrow" for="search">Search decisions and feed</label><input id="search" type="search" placeholder="Search by text or ID"></div>
+      <div class="stack" id="brain"></div>
+      <div id="askHQ"></div>
+    </section>
+  </div>
+</main>
+<dialog id="console" aria-labelledby="console-title">
+  <div class="row"><h2 id="console-title">Division console</h2><button id="closeConsole" autofocus>Close</button></div>
+  <div id="consoleBody"></div>
+</dialog>
+<dialog id="confirmDecision" class="panel" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <form method="dialog">
+    <h2 id="confirm-title">Confirm decision</h2>
+    <p id="confirm-text"></p>
+    <div class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" value="confirm">Confirm</button></div>
+  </form>
+</dialog>
+<div id="notice" role="status"></div>
+<script id="fixture" type="application/json">
+{
+  "divisions": [
+    {
+      "code": "RQ-01",
+      "name": "Chief of Staff",
+      "dept": "Strategy",
+      "mission": "Coordinate RallyQ’s chief of staff work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "working",
+      "task": "Reviewing the December weekend brief",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T22:03:00+00:00"
+    },
+    {
+      "code": "RQ-02",
+      "name": "Product & UX",
+      "dept": "Strategy",
+      "mission": "Coordinate RallyQ’s product & ux work and record the next decision.",
+      "lead": "ChatGPT",
+      "challenger": "Claude",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "working",
+      "task": "Comparing player check-in layouts",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T21:56:00+00:00"
+    },
+    {
+      "code": "RQ-03",
+      "name": "Research",
+      "dept": "Strategy",
+      "mission": "Coordinate RallyQ’s research work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T20:56:00+00:00"
+    },
+    {
+      "code": "RQ-04",
+      "name": "Tournament Operations",
+      "dept": "Competition",
+      "mission": "Coordinate RallyQ’s tournament operations work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "done",
+      "task": "Checking BigShots draw readiness",
+      "lastOutput": "Checklist reviewed",
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T21:42:00+00:00"
+    },
+    {
+      "code": "RQ-05",
+      "name": "Formats & Rules",
+      "dept": "Competition",
+      "mission": "Coordinate RallyQ’s formats & rules work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T20:30:00+00:00"
+    },
+    {
+      "code": "RQ-06",
+      "name": "Officiating",
+      "dept": "Competition",
+      "mission": "Coordinate RallyQ’s officiating work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T20:17:00+00:00"
+    },
+    {
+      "code": "RQ-07",
+      "name": "Player Experience",
+      "dept": "Community",
+      "mission": "Coordinate RallyQ’s player experience work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T20:04:00+00:00"
+    },
+    {
+      "code": "RQ-08",
+      "name": "Community",
+      "dept": "Community",
+      "mission": "Coordinate RallyQ’s community work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "waiting",
+      "task": "Waiting for a venue staffing decision",
+      "lastOutput": null,
+      "nextOwner": "Vineeth",
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T21:44:00+00:00"
+    },
+    {
+      "code": "RQ-09",
+      "name": "Club Relations",
+      "dept": "Community",
+      "mission": "Coordinate RallyQ’s club relations work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T19:38:00+00:00"
+    },
+    {
+      "code": "RQ-10",
+      "name": "Venue Operations",
+      "dept": "Event Operations",
+      "mission": "Coordinate RallyQ’s venue operations work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "blocked",
+      "task": "Waiting on the final court allocation",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T22:00:00+00:00"
+    },
+    {
+      "code": "RQ-11",
+      "name": "Event Production",
+      "dept": "Event Operations",
+      "mission": "Coordinate RallyQ’s event production work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T19:12:00+00:00"
+    },
+    {
+      "code": "RQ-12",
+      "name": "Registration",
+      "dept": "Event Operations",
+      "mission": "Coordinate RallyQ’s registration work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T18:59:00+00:00"
+    },
+    {
+      "code": "RQ-13",
+      "name": "Partnerships",
+      "dept": "Growth",
+      "mission": "Coordinate RallyQ’s partnerships work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T18:46:00+00:00"
+    },
+    {
+      "code": "RQ-14",
+      "name": "Marketing",
+      "dept": "Growth",
+      "mission": "Coordinate RallyQ’s marketing work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T18:33:00+00:00"
+    },
+    {
+      "code": "RQ-15",
+      "name": "Sales",
+      "dept": "Growth",
+      "mission": "Coordinate RallyQ’s sales work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T18:20:00+00:00"
+    },
+    {
+      "code": "RQ-16",
+      "name": "Brand & Design",
+      "dept": "Studio",
+      "mission": "Coordinate RallyQ’s brand & design work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T18:07:00+00:00"
+    },
+    {
+      "code": "RQ-17",
+      "name": "Content",
+      "dept": "Studio",
+      "mission": "Coordinate RallyQ’s content work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T17:54:00+00:00"
+    },
+    {
+      "code": "RQ-18",
+      "name": "Broadcast",
+      "dept": "Studio",
+      "mission": "Coordinate RallyQ’s broadcast work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T17:41:00+00:00"
+    },
+    {
+      "code": "RQ-19",
+      "name": "Engineering",
+      "dept": "Technology",
+      "mission": "Coordinate RallyQ’s engineering work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "working",
+      "task": "Reviewing event-day reliability",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T21:57:00+00:00"
+    },
+    {
+      "code": "RQ-20",
+      "name": "Quality Assurance",
+      "dept": "Technology",
+      "mission": "Coordinate RallyQ’s quality assurance work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T17:15:00+00:00"
+    },
+    {
+      "code": "RQ-21",
+      "name": "Data & Analytics",
+      "dept": "Technology",
+      "mission": "Coordinate RallyQ’s data & analytics work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T17:02:00+00:00"
+    },
+    {
+      "code": "RQ-22",
+      "name": "Finance",
+      "dept": "Business",
+      "mission": "Coordinate RallyQ’s finance work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T16:49:00+00:00"
+    },
+    {
+      "code": "RQ-23",
+      "name": "Legal & Compliance",
+      "dept": "Business",
+      "mission": "Coordinate RallyQ’s legal & compliance work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T16:36:00+00:00"
+    },
+    {
+      "code": "RQ-24",
+      "name": "Knowledge Management",
+      "dept": "Agent Operations",
+      "mission": "Coordinate RallyQ’s knowledge management work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T16:23:00+00:00"
+    },
+    {
+      "code": "RQ-25",
+      "name": "AgentHQ Build",
+      "dept": "Agent Operations",
+      "mission": "Coordinate RallyQ’s agenthq build work and record the next decision.",
+      "lead": "ChatGPT",
+      "challenger": "Claude",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "working",
+      "task": "Preparing the AgentHQ handoff",
+      "lastOutput": null,
+      "nextOwner": "Codex",
+      "chatUrl": "https://example.com/chats/agenthq",
+      "updatedAt": "2026-11-30T21:45:00+00:00"
+    }
+  ],
+  "tickets": [
+    {
+      "id": "T-01",
+      "code": "RQ-04",
+      "title": "Verify event-day handoff",
+      "status": "In progress",
+      "owner": "ChatGPT",
+      "event": "event-1",
+      "acceptance": [
+        {
+          "text": "Draw reviewed",
+          "done": true
+        },
+        {
+          "text": "Court count verified",
+          "done": false
+        }
+      ],
+      "links": [
+        "https://example.com/tickets/1"
+      ],
+      "updatedAt": "2026-11-30T21:55:00+00:00"
+    },
+    {
+      "id": "T-02",
+      "code": "RQ-10",
+      "title": "Review the court map",
+      "status": "In review",
+      "owner": "Claude",
+      "event": "event-1",
+      "acceptance": [
+        {
+          "text": "Map proofed",
+          "done": true
+        },
+        {
+          "text": "Backup layout recorded",
+          "done": true
+        }
+      ],
+      "links": [
+        "https://example.com/tickets/2"
+      ],
+      "updatedAt": "2026-11-30T21:40:00+00:00"
+    },
+    {
+      "id": "T-03",
+      "code": "RQ-08",
+      "title": "Confirm desk coverage",
+      "status": "Ready for go",
+      "owner": "Claude",
+      "event": "event-2",
+      "acceptance": [
+        {
+          "text": "Roster drafted",
+          "done": true
+        },
+        {
+          "text": "Backup confirmed",
+          "done": false
+        }
+      ],
+      "links": [
+        "https://example.com/tickets/3"
+      ],
+      "updatedAt": "2026-11-30T21:25:00+00:00"
+    },
+    {
+      "id": "T-04",
+      "code": "RQ-06",
+      "title": "Review referee briefing",
+      "status": "Live",
+      "owner": "Claude",
+      "event": "event-3",
+      "acceptance": [
+        {
+          "text": "Brief acknowledged",
+          "done": true
+        }
+      ],
+      "links": [
+        "https://example.com/tickets/4"
+      ],
+      "updatedAt": "2026-11-30T21:10:00+00:00"
+    },
+    {
+      "id": "T-05",
+      "code": "RQ-12",
+      "title": "Draft a check-in checklist",
+      "status": "Approved",
+      "owner": "ChatGPT",
+      "event": "event-4",
+      "acceptance": [
+        {
+          "text": "Checklist reviewed",
+          "done": false
+        }
+      ],
+      "links": [
+        "https://example.com/tickets/5"
+      ],
+      "updatedAt": "2026-11-30T20:55:00+00:00"
+    },
+    {
+      "id": "T-06",
+      "code": "RQ-05",
+      "title": "Explore station signage",
+      "status": "Idea",
+      "owner": "Claude",
+      "event": "event-5",
+      "acceptance": [],
+      "links": [
+        "https://example.com/tickets/6"
+      ],
+      "updatedAt": "2026-11-30T20:40:00+00:00"
+    }
+  ],
+  "approvals": [
+    {
+      "id": "A-01",
+      "code": "RQ-10",
+      "title": "Confirm the BigShots court map",
+      "summary": "Review for confirm the BigShots court map.",
+      "agree": [
+        "Both layouts preserve the warm-up court."
+      ],
+      "disagree": [
+        "The second layout needs a longer walk to check-in."
+      ],
+      "decision": "Approve the four-court layout or ask for a revision.",
+      "versionRef": "draft-1.v2",
+      "link": "https://example.com/drafts/1",
+      "status": "pending",
+      "note": "",
+      "decidedAt": null
+    },
+    {
+      "id": "A-02",
+      "code": "RQ-08",
+      "title": "Approve the community night desk plan",
+      "summary": "Review for approve the community night desk plan.",
+      "agree": [
+        "A dedicated desk gives new players a clear starting point."
+      ],
+      "disagree": [
+        "One volunteer slot remains open."
+      ],
+      "decision": "Confirm the plan with a named backup.",
+      "versionRef": "draft-2.v2",
+      "link": "https://example.com/drafts/2",
+      "status": "pending",
+      "note": "",
+      "decidedAt": null
+    },
+    {
+      "id": "A-03",
+      "code": "RQ-02",
+      "title": "Choose the player check-in layout",
+      "summary": "Review for choose the player check-in layout.",
+      "agree": [
+        "Both designs surface the player’s next step."
+      ],
+      "disagree": [
+        "The compact version hides the venue map."
+      ],
+      "decision": "Choose the compact or expanded layout.",
+      "versionRef": "draft-3.v2",
+      "link": "https://example.com/drafts/3",
+      "status": "pending",
+      "note": "",
+      "decidedAt": null
+    },
+    {
+      "id": "A-04",
+      "code": "RQ-04",
+      "title": "Confirm the Founders Cup format",
+      "summary": "Review for confirm the Founders Cup format.",
+      "agree": [
+        "The format fits available court time."
+      ],
+      "disagree": [
+        "The warm-up window is short."
+      ],
+      "decision": "Confirm the proposed format.",
+      "versionRef": "draft-4.v2",
+      "link": "https://example.com/drafts/4",
+      "status": "approved",
+      "note": "Recorded in the sample decision inbox.",
+      "decidedAt": "2026-11-30T19:30:00+00:00"
+    },
+    {
+      "id": "A-05",
+      "code": "RQ-18",
+      "title": "Revise the broadcast checklist",
+      "summary": "Review for revise the broadcast checklist.",
+      "agree": [
+        "The rundown has a clear order."
+      ],
+      "disagree": [
+        "The handover lacks an owner."
+      ],
+      "decision": "Assign a handover owner.",
+      "versionRef": "draft-5.v2",
+      "link": "https://example.com/drafts/5",
+      "status": "changes",
+      "note": "Recorded in the sample decision inbox.",
+      "decidedAt": "2026-11-30T18:50:00+00:00"
+    },
+    {
+      "id": "A-06",
+      "code": "RQ-12",
+      "title": "Decline duplicate desk signage",
+      "summary": "Review for decline duplicate desk signage.",
+      "agree": [
+        "The current sign covers both queues."
+      ],
+      "disagree": [
+        "A second sign could add clutter."
+      ],
+      "decision": "Keep a single sign.",
+      "versionRef": "draft-6.v2",
+      "link": "https://example.com/drafts/6",
+      "status": "rejected",
+      "note": "Recorded in the sample decision inbox.",
+      "decidedAt": "2026-11-30T18:10:00+00:00"
+    }
+  ],
+  "commands": [
+    {
+      "id": "C-01",
+      "text": "Review BigShots court allocation",
+      "createdAt": "2026-11-30T20:40:00+00:00",
+      "status": "new",
+      "plan": []
+    },
+    {
+      "id": "C-02",
+      "text": "Draft a readiness check for BigShots",
+      "createdAt": "2026-11-30T19:50:00+00:00",
+      "status": "planned",
+      "plan": [
+        {
+          "code": "RQ-04",
+          "title": "Review event readiness"
+        }
+      ]
+    },
+    {
+      "id": "C-03",
+      "text": "Prepare player arrival notes",
+      "createdAt": "2026-11-30T19:00:00+00:00",
+      "status": "saved",
+      "plan": [
+        {
+          "code": "RQ-07",
+          "title": "Draft player arrival notes"
+        }
+      ]
+    },
+    {
+      "id": "C-04",
+      "text": "Check the Founders Cup briefing",
+      "createdAt": "2026-11-30T18:10:00+00:00",
+      "status": "done",
+      "plan": [
+        {
+          "code": "RQ-06",
+          "title": "Review referee briefing"
+        }
+      ]
+    }
+  ],
+  "feed": [
+    {
+      "id": "F-01",
+      "code": "RQ-04",
+      "text": "Reviewed the BigShots draw checklist.",
+      "at": "2026-11-30T22:03:00+00:00"
+    },
+    {
+      "id": "F-02",
+      "code": "RQ-10",
+      "text": "Flagged the outstanding court allocation.",
+      "at": "2026-11-30T21:44:00+00:00"
+    },
+    {
+      "id": "F-03",
+      "code": "RQ-06",
+      "text": "Recorded referee acknowledgement for Founders Cup.",
+      "at": "2026-11-30T21:25:00+00:00"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-01",
+      "title": "Founders Cup format confirmed",
+      "why": "The proposed format fits the available court time.",
+      "by": "Vineeth",
+      "at": "2026-11-30T19:10:00+00:00",
+      "links": [
+        "https://example.com/decisions/01"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "event-1",
+      "name": "BigShots",
+      "date": "2026-12-05",
+      "venue": "BigShots Courts",
+      "readiness": 0.75,
+      "blockers": [
+        "Final court allocation"
+      ],
+      "divisions": [
+        "RQ-04",
+        "RQ-10",
+        "RQ-18",
+        "RQ-25"
+      ]
+    },
+    {
+      "id": "event-2",
+      "name": "Central Community Night",
+      "date": "2026-12-06",
+      "venue": "Central Courts",
+      "readiness": 0.5,
+      "blockers": [
+        "Volunteer desk coverage"
+      ],
+      "divisions": [
+        "RQ-08",
+        "RQ-09",
+        "RQ-11"
+      ]
+    },
+    {
+      "id": "event-3",
+      "name": "Founders Cup",
+      "date": "2026-12-13",
+      "venue": "Founders Arena",
+      "readiness": 1,
+      "blockers": [],
+      "divisions": [
+        "RQ-04",
+        "RQ-06",
+        "RQ-13"
+      ]
+    },
+    {
+      "id": "event-4",
+      "name": "Central December Open",
+      "date": "2026-12-20",
+      "venue": "Central Courts",
+      "readiness": 0,
+      "blockers": [],
+      "divisions": [
+        "RQ-04",
+        "RQ-05",
+        "RQ-12"
+      ]
+    },
+    {
+      "id": "event-5",
+      "name": "Leap Open",
+      "date": "2027-01-26",
+      "venue": "Leap Courts",
+      "readiness": null,
+      "blockers": [],
+      "divisions": [
+        "RQ-05",
+        "RQ-07",
+        "RQ-21"
+      ]
+    }
+  ],
+  "meta": {
+    "state": {
+      "briefing": "BigShots is next on the calendar. The draw checklist is reviewed, and the final court allocation is the remaining blocker. Community Night needs a backup for the volunteer desk.",
+      "lastSync": "2026-11-30T22:07:00+00:00",
+      "liveVersion": "v1.0.4",
+      "freeze": false,
+      "codexRuns": 2,
+      "planUsage": "6 / 12"
+    },
+    "ais": {
+      "claude": {
+        "assignment": "December weekend briefing",
+        "lastActivity": "Recorded the draw checklist review",
+        "status": "connected",
+        "updatedAt": "2026-11-30T22:03:00+00:00"
+      },
+      "chatgpt": {
+        "assignment": "Player check-in layouts",
+        "lastActivity": "Prepared two variants for review",
+        "status": "connected",
+        "updatedAt": "2026-11-30T21:56:00+00:00"
+      },
+      "codex": {
+        "assignment": "AgentHQ review build",
+        "lastActivity": "Prepared the review handoff",
+        "status": "not connected",
+        "updatedAt": "2026-11-30T21:42:00+00:00"
+      }
+    }
+  }
+}
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const missing = "Not connected";
+const sampleData = JSON.parse($("fixture").textContent);
+const collections = ["divisions", "tickets", "approvals", "commands", "feed", "decisions", "events"];
+const ais = ["claude", "chatgpt", "codex"];
+const liveData = Object.fromEntries(collections.map(key => [key, []]));
+liveData.meta = {state: {}, ais: {}};
+let data = liveData;
+let mode = "Connecting";
+let db, sample, dictation, tts;
+let eventId, divisionCode, plan, planCommand;
+let showDecided = false;
+let useList = matchMedia("(max-width: 650px)").matches;
+let aiAvailableAt = 0;
+let lastNotice;
+const narrow = matchMedia("(max-width: 650px)");
+const writes = new Set();
+const notes = new Map();
+const dateIST = new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Kolkata", year:"numeric", month:"2-digit", day:"2-digit"});
+const clockIST = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Kolkata", hour:"2-digit", minute:"2-digit", second:"2-digit"});
+const dateLabel = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Kolkata", day:"numeric", month:"short", year:"numeric"});
+const value = input => input == null || input === "" ? missing : String(input);
+const array = input => Array.isArray(input) ? input : [];
+const present = time => time != null && Number.isFinite(new Date(time).getTime());
+function age(time) {
+  if (!present(time)) return missing;
+  const minutes = Math.max(0, Math.floor((Date.now() - new Date(time)) / 60000));
+  if (minutes < 1) return "Updated just now";
+  if (minutes < 60) return "Updated " + minutes + " min ago";
+  if (minutes < 1440) return "Updated " + Math.floor(minutes / 60) + " h ago";
+  return "Updated " + Math.floor(minutes / 1440) + " d ago";
+}
+function days(date) {
+  return present(date) ? Math.round((new Date(dateIST.format(new Date(date))) - new Date(dateIST.format(Date.now()))) / 86400000) : NaN;
+}
+function countdown(date) {
+  const remaining = days(date);
+  if (!Number.isFinite(remaining)) return missing;
+  if (remaining === 0) return "Today";
+  return remaining > 0 ? remaining + (remaining === 1 ? " day left" : " days left") : Math.abs(remaining) + " d ago";
+}
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function button(text, action, className) {
+  const node = el("button", text, className);
+  node.type = "button";
+  node.addEventListener("click", action);
+  return node;
+}
+function link(label, url) {
+  if (typeof url !== "string" || !url.startsWith("https://")) return el("span", missing, "muted");
+  try { if (new URL(url).protocol !== "https:") return el("span", missing, "muted"); }
+  catch { return el("span", missing, "muted"); }
+  const node = el("a", label);
+  node.href = url;
+  node.target = "_blank";
+  node.rel = "noopener noreferrer";
+  return node;
+}
+function notify(text) {
+  $("notice").textContent = text;
+  clearTimeout(lastNotice);
+  lastNotice = setTimeout(() => { $("notice").textContent = ""; }, 6500);
+}
+function stamp(time) {
+  const node = el("span", age(time), "stamp");
+  if (present(time)) node.dataset.updated = new Date(time).toISOString();
+  return node;
+}
+function tick() {
+  $("clock").textContent = clockIST.format(Date.now()) + " IST";
+  document.querySelectorAll("[data-updated]").forEach(node => { node.textContent = age(node.dataset.updated); });
+  renderMode();
+}
+function renderMode() {
+  let badge = mode;
+  if (mode === "Connected") {
+    const sync = data.meta.state.lastSync;
+    const minutes = present(sync) ? (Date.now() - new Date(sync)) / 60000 : Infinity;
+    badge = minutes <= 5 ? "Live" : minutes > 30 ? "Stale" : "Connected";
+  }
+  const text = badge === "Sample" ? "Sample data" : badge;
+  if ($("mode").textContent !== text) $("mode").textContent = text;
+  $("mode").classList.toggle("live", badge === "Live");
+  $("mode").title = badge === "Connected" ? "Last sync was more than 5 minutes ago" : text;
+}
+function renderHealth() {
+  const state = data.meta.state;
+  $("health").replaceChildren(el("span", "Last sync · ", "chip"));
+  $("health").firstChild.append(stamp(state.lastSync));
+  for (const [label, item] of [
+    ["App", state.liveVersion], ["Freeze", typeof state.freeze === "boolean" ? (state.freeze ? "On" : "Off") : null],
+    ["Codex runs", state.codexRuns], ["Plan usage", state.planUsage]
+  ]) $("health").append(el("span", label + " · " + value(item), "chip"));
+  $("brief-text").textContent = value(state.briefing);
+  $("play").hidden = !tts || !state.briefing;
+  $("mic").hidden = !dictation;
+  $("send").disabled = mode !== "Connected" || writes.has("command");
+  $("commandStatus").textContent = mode === "Sample" ? "Sample mode · commands are read-only" :
+    mode === "Disconnected" ? "Database disconnected · commands are paused" : "";
+  renderMode();
+}
+const pending = () => data.approvals.filter(row => row.status === "pending");
+const blocked = () => data.divisions.filter(row => row.status === "blocked");
+const upcoming = () => data.events.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+const divisions = () => sampleData.divisions.map(({code}) => data.divisions.find(row => row.code === code) || {code});
+function renderBriefing() {
+  const next = upcoming().find(row => days(row.date) >= 0);
+  const updated = data.divisions.filter(row => present(row.updatedAt) && dateIST.format(new Date(row.updatedAt)) === dateIST.format(Date.now())).length;
+  $("metrics").replaceChildren();
+  for (const [count, label, tone] of [
+    [pending().length, "Awaiting your decision", "now"],
+    [blocked().length, "Blocked divisions", blocked().length ? "urgent" : ""],
+    [updated + "/25", "Divisions updated today", ""],
+    [next ? next.name : missing, next ? countdown(next.date) : "Next event", ""]
+  ]) {
+    const metric = el("div", undefined, "metric");
+    metric.append(el("strong", data === liveData && mode === "Connecting" ? "—" : count, tone), el("span", label, "stamp"));
+    $("metrics").append(metric);
+  }
+}
+function renderDeck() {
+  $("deck").replaceChildren();
+  for (const [i, name] of ["Claude", "ChatGPT", "Codex"].entries()) {
+    const row = data.meta.ais[ais[i]] || {};
+    const card = el("article");
+    card.append(el("h3", name), el("p", row.status === "connected" ? "Connected" : missing, row.status === "connected" ? "now" : "muted"),
+      el("p", value(row.assignment)), el("p", "Last confirmed activity · " + value(row.lastActivity), "muted"), stamp(row.updatedAt));
+    $("deck").append(card);
+  }
+}
+function renderAttention() {
+  const items = [
+    ...blocked().map(r => ["Blocked · " + r.code, value(r.task || r.name), () => openDivision(r.code), "urgent"]),
+    ...pending().map(r => ["Decision · " + r.code, value(r.title), () => {
+      showDecided = false;
+      renderInbox();
+      document.getElementById("approval-" + r.id)?.focus();
+    }, "now"]),
+    ...upcoming().filter(r => days(r.date) >= 0 && days(r.date) <= 7)
+      .map(r => [countdown(r.date), value(r.name), () => selectEvent(r.id), "now"])
+  ];
+  $("attention").replaceChildren(...items.map(([type, title, action, tone]) => {
+    const control = button(undefined, action);
+    control.append(el("small", type, "stamp " + tone), el("strong", title));
+    return control;
+  }));
+  if (!items.length) $("attention").append(el("p", mode === "Connected" ? "Nothing due for review." : missing, "muted"));
+}
+function selectedEvent() {
+  return data.events.find(row => row.id === eventId);
+}
+function selectEvent(id, fromTimeline = false) {
+  eventId = eventId === id ? null : id;
+  renderControl();
+  for (const node of $("timeline").querySelectorAll("button")) node.setAttribute("aria-pressed", String(node.dataset.event === eventId));
+  if (!fromTimeline) $("control-heading").scrollIntoView({block:"center"});
+}
+function svgNode(tag, attributes) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, val] of Object.entries(attributes)) node.setAttribute(key, val);
+  return node;
+}
+function renderControl() {
+  const map = $("map"), list = $("divisionList");
+  const active = selectedEvent();
+  const highlights = new Set(array(active?.divisions));
+  $("warRoom").hidden = !active;
+  $("warRoom").textContent = active ? "War Room · " + active.name : "";
+  map.hidden = useList;
+  list.hidden = !useList;
+  $("viewToggle").textContent = useList ? "Show constellation" : "Show division list";
+  const groups = new Map();
+  for (const row of divisions()) {
+    const department = row.dept || missing;
+    if (!groups.has(department)) groups.set(department, []);
+    groups.get(department).push(row);
+  }
+  const left = narrow.matches ? 1 : 3;
+  map.style.minHeight = groups.size < 3 ? "320px" : "";
+  const height = Math.ceil(groups.size / left);
+  const points = new Map();
+  const svg = svgNode("svg", {viewBox:"0 0 1000 1000", preserveAspectRatio:"none", "aria-hidden":"true"});
+  map.replaceChildren(svg);
+  list.replaceChildren();
+  for (const [i, [dept, rows]] of [...groups].entries()) {
+    const group = el("section", undefined, "group");
+    group.append(el("h3", dept));
+    list.append(group);
+    const col = i % left;
+    const line = Math.floor(i / left);
+    const width = 100 / left;
+    const band = 100 / height;
+    const label = el("span", dept, "cluster");
+    label.style.left = (col + .5) * width + "%";
+    label.style.top = (line + .26) * band + "%";
+    map.append(label);
+    for (const [j, row] of rows.entries()) {
+      const title = row.code + " · " + value(row.name);
+      const state = ["working","waiting","blocked","idle","done"].includes(row.status) ? row.status : "missing";
+      const status = state === "missing" ? missing : row.status;
+      const item = button(undefined, () => openDivision(row.code), "div-list-btn");
+      const dot = el("span", undefined, "dot");
+      dot.setAttribute("aria-hidden", "true");
+      item.append(dot, el("strong", title));
+      const detail = el("small", status + " · ");
+      detail.append(stamp(row.updatedAt));
+      item.append(detail);
+      item.dataset.status = state;
+      item.dataset.division = row.code;
+      item.setAttribute("aria-current", String(highlights.has(row.code)));
+      group.append(item);
+      const rowCount = Math.ceil(rows.length / 3);
+      const rowSize = Math.min(3, rows.length - 3 * Math.floor(j / 3));
+      const x = (col + .5 + ((j % 3) - (rowSize - 1) / 2) * .25) * width;
+      const y = (line + .63 + (Math.floor(j / 3) - (rowCount - 1) / 2) * Math.min(.25, .55 / rowCount)) * band;
+      points.set(row.code, {x, y});
+      const node = button(undefined, () => openDivision(row.code), "node");
+      node.append(el("span", row.code.slice(-2)));
+      node.dataset.status = state;
+      node.dataset.division = row.code;
+      const description = title + " · " + status + " · " + age(row.updatedAt);
+      node.title = description;
+      node.setAttribute("aria-label", description);
+      node.setAttribute("aria-current", String(highlights.has(row.code)));
+      node.style.left = x + "%";
+      node.style.top = y + "%";
+      const elapsed = present(row.updatedAt) ? Math.max(0, (Date.now() - new Date(row.updatedAt)) / 3600000) : 48;
+      const brightness = Math.max(40, 100 - elapsed * 8);
+      node.style.setProperty("--ring", "color-mix(in srgb, var(--color) " + brightness + "%, #14231b)");
+      map.append(node);
+    }
+  }
+  const rows = divisions();
+  const allEdges = new Set();
+  for (const ticket of data.tickets) {
+    const source = rows.find(row => row.code === ticket.code);
+    if (!source || !ticket.owner || !source.lead || ticket.owner === source.lead || ticket.status === "Live") continue;
+    const target = rows.find(row => row.code !== source.code && [row.code, row.name].includes(ticket.owner))
+      || rows.find(row => row.code !== source.code && row.lead === ticket.owner);
+    if (!target) continue;
+    const edge = source.code + ":" + target.code;
+    if (allEdges.has(edge)) continue;
+    allEdges.add(edge);
+    const a = points.get(source.code), b = points.get(target.code);
+    svg.append(svgNode("line", {x1:a.x*10, y1:a.y*10, x2:b.x*10, y2:b.y*10, stroke:"#82b693", "stroke-width":2, "vector-effect":"non-scaling-stroke", "stroke-dasharray":"5 5"}));
+  }
+}
+function renderTimeline() {
+  $("timeline").replaceChildren();
+  for (const row of upcoming()) {
+    const checks = data.tickets.filter(ticket => ticket.event === row.id).flatMap(ticket => array(ticket.acceptance));
+    const readiness = checks.length ? Math.round(100 * checks.filter(check => check.done === true).length / checks.length) + "% ready" : "No checks yet";
+    const control = button(undefined, () => selectEvent(row.id, true), "event");
+    control.dataset.event = row.id;
+    control.setAttribute("aria-pressed", String(eventId === row.id));
+    control.append(el("strong", value(row.name)),
+      el("span", (present(row.date) ? dateLabel.format(new Date(row.date)) : missing) + " · " + countdown(row.date), "stamp"),
+      el("span", value(row.venue)), el("span", readiness, "stamp"));
+    for (const blocker of array(row.blockers)) control.append(el("span", blocker, "urgent"));
+    $("timeline").append(control);
+  }
+  if (!data.events.length) $("timeline").append(el("p", missing, "muted"));
+}
+function detail(list, label, content) {
+  const dd = el("dd");
+  dd.append(content instanceof Node ? content : document.createTextNode(value(content)));
+  list.append(el("dt", label), dd);
+}
+function proseList(items) {
+  if (!array(items).length) return el("span", missing);
+  const list = el("ul");
+  for (const item of items) list.append(el("li", value(item)));
+  return list;
+}
+function openDivision(code) {
+  divisionCode = code;
+  renderDivision();
+  if (!$("console").open) $("console").showModal();
+}
+function renderDivision() {
+  const row = divisions().find(item => item.code === divisionCode);
+  if (!row) return;
+  $("console-title").textContent = row.code + " · " + value(row.name);
+  const list = el("dl");
+  detail(list, "Mission", row.mission);
+  detail(list, "Lead", row.lead);
+  detail(list, "Challenger", row.challenger);
+  detail(list, "Claude model", row.claudeModel);
+  detail(list, "ChatGPT model", row.chatgptModel);
+  const state = el("span", value(row.status) + " · ");
+  state.append(stamp(row.updatedAt));
+  detail(list, "Status", state);
+  detail(list, "Current task", row.task);
+  detail(list, "Last output", row.lastOutput);
+  detail(list, "Next owner", row.nextOwner);
+  const section = el("div", undefined, "stack");
+  section.append(el("h3", "Open tickets"));
+  const tickets = data.tickets.filter(item => item.code === row.code && item.status !== "Live");
+  for (const ticket of tickets) {
+    const article = el("article", undefined, "record");
+    const checks = array(ticket.acceptance).map(check => (check.done ? "Done · " : "Open · ") + value(check.text));
+    article.append(el("h3", value(ticket.title)), el("p", value(ticket.status) + " · " + value(ticket.owner)), stamp(ticket.updatedAt), proseList(checks));
+    for (const [i, url] of array(ticket.links).entries()) article.append(link("Ticket link " + (i + 1), url));
+    section.append(article);
+  }
+  if (!tickets.length) section.append(el("p", row.name ? "No open tickets." : missing, "muted"));
+  const body = $("consoleBody");
+  const ask = el("div");
+  ask.id = "divisionAsk";
+  body.replaceChildren(list, link("Open ChatGPT chat", row.chatUrl), section, ask);
+  renderAsk(ask, "Ask this division", () => ({division: divisions().find(item => item.code === divisionCode)}));
+}
+function renderInbox() {
+  $("pending").setAttribute("aria-pressed", String(!showDecided));
+  $("decided").setAttribute("aria-pressed", String(showDecided));
+  const rows = data.approvals.filter(row => showDecided ? ["approved","changes","rejected"].includes(row.status) : row.status === "pending");
+  $("inbox").replaceChildren();
+  for (const row of rows) {
+    const article = el("article", undefined, "record");
+    article.tabIndex = -1;
+    article.id = "approval-" + row.id;
+    const list = el("dl");
+    detail(list, "Agreement", proseList(row.agree));
+    detail(list, "Disagreement", proseList(row.disagree));
+    detail(list, "Decision needed", row.decision);
+    article.append(el("div", row.code + " · " + value(row.versionRef), "stamp"), el("h3", value(row.title)),
+      el("p", value(row.summary)), list, link("Open draft", row.link));
+    if (showDecided) {
+      const outcome = el("p", row.status + " · ", row.status === "approved" ? "confirmed" : "muted");
+      outcome.append(stamp(row.decidedAt));
+      article.append(outcome);
+      if (row.note) article.append(el("p", row.note));
+    } else {
+      const note = el("textarea");
+      note.id = "note-" + row.id;
+      note.rows = 2;
+      const noteKey = JSON.stringify([row.id, row.versionRef]);
+      note.value = notes.get(noteKey) || "";
+      note.addEventListener("input", () => notes.set(noteKey, note.value));
+      const label = el("label", "Optional note", "stamp");
+      label.htmlFor = note.id;
+      const actions = el("div", undefined, "actions");
+      for (const [title, status] of [["Approve", "approved"], ["Change", "changes"], ["Reject", "rejected"]]) {
+        const control = button(title, () => decide(row, title, status, note.value, noteKey), status === "approved" ? "primary" : "");
+        control.disabled = mode !== "Connected" || writes.has("approvals/" + row.id) || !row.versionRef;
+        actions.append(control);
+      }
+      note.disabled = mode !== "Connected" || writes.has("approvals/" + row.id);
+      article.append(label, note, actions);
+    }
+    $("inbox").append(article);
+  }
+  if (!rows.length) $("inbox").append(el("p", mode === "Connected" || mode === "Sample" ? (showDecided ? "No decided items." : "No pending decisions.") : missing, "muted"));
+}
+function patchRow(key, row, id = row?.id) {
+  liveData[key] = liveData[key].filter(item => item.id !== id);
+  if (row) liveData[key].push(row);
+  schedule(key);
+}
+function confirmDecision(row, title) {
+  const dialog = $("confirmDecision");
+  if (dialog.open) return Promise.resolve(false);
+  $("confirm-text").textContent = title + " “" + row.title + "” (" + row.versionRef + ")? This records your decision for Claude.";
+  dialog.returnValue = "";
+  dialog.showModal();
+  return new Promise(resolve => {
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), {once:true});
+  });
+}
+async function decide(row, title, status, note, noteKey) {
+  const path = "approvals/" + row.id;
+  if (mode !== "Connected" || !row.versionRef || writes.has(path)) return;
+  if (!await confirmDecision(row, title) || mode !== "Connected" || writes.has(path)) return;
+  const connection = db;
+  writes.add(path);
+  const focusedId = "approval-" + row.id;
+  renderInbox();
+  try {
+    const doc = connection.doc(path);
+    const latest = documentRow(await doc.get(), row.id);
+    if (!latest || latest.status !== "pending" || latest.versionRef !== row.versionRef) {
+      patchRow("approvals", latest, row.id);
+      notes.delete(noteKey);
+      notify("This draft changed, review again");
+      return;
+    }
+    if (mode !== "Connected" || db !== connection) throw new Error("Database disconnected");
+    const update = {status, note:note.trim(), decidedAt:new Date().toISOString()};
+    await doc.update(update);
+    patchRow("approvals", {...latest, ...update});
+    notes.delete(noteKey);
+    notify("Decision recorded for Claude.");
+  } catch {
+    notify("Could not record the decision. Review the draft before trying again.");
+  } finally {
+    writes.delete(path);
+    renderInbox();
+    if (document.activeElement === document.body) (document.getElementById(focusedId) || $("decided")).focus();
+  }
+}
+function brainContext() {
+  const sorted = key => data[key].slice().sort((a,b) => new Date(b.at) - new Date(a.at));
+  return {decisions:sorted("decisions"), feed:sorted("feed")};
+}
+function renderBrain() {
+  const search = $("search").value.trim().toLowerCase();
+  $("brain").replaceChildren();
+  for (const [key, rows] of Object.entries(brainContext())) {
+    $("brain").append(el("h3", key === "decisions" ? "Decision log" : "Feed"));
+    const matching = rows.filter(row => JSON.stringify(row).toLowerCase().includes(search));
+    for (const row of matching) {
+      const article = el("article", undefined, "record");
+      article.append(el("div", value(row.id) + " · " + (key === "decisions" ? value(row.by) : value(row.code)), "stamp"),
+        el("h3", value(row.title || row.text)), stamp(row.at));
+      if (row.why) article.append(el("p", row.why, "muted"));
+      for (const [i, url] of array(row.links).entries()) article.append(link("Decision link " + (i + 1), url));
+      $("brain").append(article);
+    }
+    if (!matching.length) $("brain").append(el("p", search ? "No matches." : missing, "muted"));
+  }
+}
+function errorCode(error, code) {
+  return [error?.code, error?.name, error?.message, error].some(item => item === code);
+}
+function aiFailure(error) {
+  if (errorCode(error, "not_granted")) {
+    sample = null;
+    $("askHQ").hidden = true;
+    if ($("divisionAsk")) $("divisionAsk").hidden = true;
+    return "Claude access was declined.";
+  }
+  if (errorCode(error, "rate_limited")) {
+    aiAvailableAt = Date.now() + 60000;
+    return "Claude is rate limited. Try again in one minute.";
+  }
+  return "Claude could not complete the request.";
+}
+function renderAsk(container, label, context, cite = false) {
+  container.hidden = !sample || mode !== "Connected";
+  if (container.hidden || container.firstChild) return;
+  const form = el("form", undefined, "ask-form");
+  const field = el("div", undefined, "field");
+  const input = el("input");
+  input.id = container.id + "-input";
+  input.required = true;
+  input.maxLength = 2000;
+  const caption = el("label", label);
+  caption.htmlFor = input.id;
+  field.append(caption, input);
+  const output = el("p", undefined, "muted");
+  output.setAttribute("role", "status");
+  const send = el("button", "Ask", "primary");
+  send.setAttribute("aria-label", label);
+  form.append(field, send);
+  container.append(form, output);
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!sample || mode !== "Connected" || send.disabled || !input.value.trim()) return;
+    if (Date.now() < aiAvailableAt) {
+      output.textContent = "Claude is rate limited. Try again shortly.";
+      return;
+    }
+    send.disabled = true;
+    output.textContent = "Waiting for Claude…";
+    const contextData = context();
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    if (!cite) $("console").addEventListener("close", abort, {once:true});
+    try {
+      const prompt = JSON.stringify({instructions:cite ?
+        "Use only the supplied decision and feed context. Return JSON with answer (string) and citations (array of exact source IDs used). If there is no evidence, use an empty answer." :
+        "Answer the question from the division context. State when the context is insufficient.", question:input.value.trim(), context:contextData});
+      if (cite) {
+        const result = await sample.json(prompt);
+        const ids = new Set([...contextData.decisions, ...contextData.feed].map(row => row.id));
+        const sources = [...new Set(array(result?.citations))].filter(id => ids.has(id));
+        output.textContent = sources.length && result?.answer ? result.answer + " · Sources: " + sources.join(", ") : "No sourced answer is available.";
+      } else {
+        const result = await sample(prompt, {onText:text => { output.textContent = text; }, signal:controller.signal, modelTier:"default"});
+        output.textContent = value(result?.text);
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) output.textContent = aiFailure(error);
+    } finally {
+      $("console").removeEventListener("close", abort);
+      send.disabled = false;
+    }
+  });
+}
+function renderPlan(editing = false) {
+  const host = $("plan");
+  host.replaceChildren();
+  host.hidden = !plan || mode !== "Connected";
+  if (host.hidden) return;
+  const form = el("form");
+  for (const [i, entry] of plan.entries()) {
+    const row = el("div", undefined, "plan-row");
+    if (editing) {
+      const select = el("select");
+      select.setAttribute("aria-label", "Division for step " + (i + 1));
+      for (const item of divisions()) {
+        const option = el("option", item.code + " · " + value(item.name));
+        option.value = item.code;
+        select.append(option);
+      }
+      select.value = entry.code;
+      const input = el("input");
+      input.setAttribute("aria-label", "Title for step " + (i + 1));
+      input.value = entry.title;
+      input.required = true;
+      input.maxLength = 200;
+      select.addEventListener("change", () => { entry.code = select.value; });
+      input.addEventListener("input", () => { entry.title = input.value; });
+      row.append(select, input);
+    } else row.append(el("span", entry.code, "stamp"), el("span", entry.title));
+    form.append(row);
+  }
+  const controls = el("div", undefined, "actions");
+  const save = el("button", "Save plan", "primary");
+  save.disabled = writes.has(planCommand);
+  controls.append(save, button(editing ? "Preview" : "Edit", () => {
+    renderPlan(!editing);
+    host.querySelector(editing ? "button" : "select")?.focus();
+  }));
+  form.append(controls);
+  host.append(el("h3", "Plan preview"), form);
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const path = planCommand;
+    if (mode !== "Connected" || writes.has(path) || plan.some(item => !item.title.trim())) return;
+    const saved = plan.map(({code, title}) => ({code, title:title.trim()}));
+    const connection = db;
+    writes.add(path);
+    save.disabled = true;
+    try {
+      const doc = connection.doc(path);
+      const latest = documentRow(await doc.get(), path.split("/").pop());
+      if (!latest || latest.status !== "new" || mode !== "Connected" || db !== connection) throw new Error("Command changed");
+      await doc.update({plan:saved, status:"planned"});
+      if (planCommand === path) plan = null;
+      renderPlan();
+      notify("Plan saved for Claude.");
+    } catch {
+      notify("Could not save the plan. The command may have changed.");
+    } finally {
+      writes.delete(path);
+      save.disabled = false;
+    }
+  });
+}
+$("commandForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const text = $("command").value.trim();
+  if (!text || mode !== "Connected" || writes.has("command")) return;
+  writes.add("command");
+  $("send").disabled = true;
+  const id = "cmd-" + (globalThis.crypto?.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2));
+  const path = "commands/" + id;
+  try {
+    await db.doc(path).set({id, text, createdAt:new Date().toISOString(), status:"new", plan:[]});
+    if ($("command").value.trim() === text) $("command").value = "";
+    plan = null;
+    renderPlan();
+    $("commandStatus").textContent = "Command saved for Claude.";
+    if (!sample) return;
+    if (Date.now() < aiAvailableAt) {
+      notify("Claude is rate limited. The command was saved.");
+      return;
+    }
+    try {
+      const roster = divisions().map(({code, name, mission}) => ({code, name, mission}));
+      const response = await sample.json(JSON.stringify({instructions:"Return a JSON array of steps using only the supplied division codes. Each step must contain code and title.", command:text, divisions:roster}));
+      const codes = new Set(roster.map(item => item.code));
+      const steps = array(response).filter(item => codes.has(item?.code) && typeof item.title === "string" && item.title.trim());
+      if (!steps.length) {
+        notify("No valid plan returned. The command was saved.");
+        return;
+      }
+      plan = steps.slice(0, 25).map(({code, title}) => ({code, title:title.trim().slice(0, 200)}));
+      planCommand = path;
+      renderPlan();
+    } catch (error) {
+      notify(aiFailure(error) + " The command was saved.");
+    }
+  } catch {
+    notify("Could not save the command.");
+  } finally {
+    writes.delete("command");
+    $("send").disabled = mode !== "Connected";
+  }
+});
+function refreshCapabilities() {
+  $("mic").hidden = !dictation || mode !== "Connected";
+  $("play").hidden = !tts || mode === "Sample" || !data.meta.state.briefing;
+  renderAsk($("askHQ"), "Ask HQ", brainContext, true);
+  if ($("divisionAsk")) renderAsk($("divisionAsk"), "Ask this division", () => ({division:divisions().find(row => row.code === divisionCode)}));
+}
+$("mic").addEventListener("click", async () => {
+  if (!dictation || mode !== "Connected") return;
+  $("mic").disabled = true;
+  try {
+    const result = await (typeof dictation === "function" ? dictation() : dictation.start());
+    const text = typeof result === "string" ? result : result?.text ?? result?.transcript;
+    if (typeof text === "string") {
+      $("command").value = [$("command").value.trim(), text.trim()].filter(Boolean).join(" ").slice(0, 4000);
+      $("command").focus();
+    }
+  } catch (error) {
+    if (errorCode(error, "not_granted")) dictation = null;
+    notify("Dictation is unavailable. You can still type a command.");
+  } finally {
+    $("mic").disabled = false;
+    refreshCapabilities();
+  }
+});
+$("play").addEventListener("click", async () => {
+  if (!tts) return;
+  $("play").disabled = true;
+  try {
+    const text = data.meta.state.briefing;
+    await (typeof tts === "function" ? tts(text) : tts.speak(text));
+  } catch (error) {
+    if (errorCode(error, "not_granted")) tts = null;
+    notify("Briefing playback is unavailable.");
+  } finally {
+    $("play").disabled = false;
+    refreshCapabilities();
+  }
+});
+$("viewToggle").onclick = () => { useList = !useList; renderControl(); };
+narrow.addEventListener("change", event => { useList = event.matches; renderControl(); });
+$("pending").onclick = () => { showDecided = false; renderInbox(); };
+$("decided").onclick = () => { showDecided = true; renderInbox(); };
+$("closeConsole").onclick = () => $("console").close();
+$("console").addEventListener("close", () => { divisionCode = null; });
+$("search").addEventListener("input", renderBrain);
+
+// Normalize plain documents and Firestore-shaped snapshots at the host boundary.
+function documentRow(snapshot, id) {
+  if (!snapshot || snapshot.exists === false || (typeof snapshot.exists === "function" && !snapshot.exists())) return null;
+  const row = typeof snapshot.data === "function" ? snapshot.data() : snapshot.data ?? snapshot;
+  if (!row || typeof row !== "object" || Array.isArray(row)) return null;
+  return {...row, id:id ?? snapshot.id ?? row.id};
+}
+function collectionRows(snapshot, key) {
+  const rows = Array.isArray(snapshot) ? snapshot : snapshot?.docs;
+  if (!Array.isArray(rows)) throw new Error("Invalid collection snapshot");
+  return rows.map(raw => {
+    const row = documentRow(raw);
+    if (row && key === "divisions") row.code ||= row.id;
+    return row;
+  }).filter(Boolean);
+}
+const changed = new Set();
+let scheduled = false;
+function schedule(key) {
+  changed.add(key);
+  if (scheduled) return;
+  scheduled = true;
+  queueMicrotask(() => {
+    scheduled = false;
+    const dirty = (...keys) => changed.has("*") || keys.some(name => changed.has(name));
+    if (dirty("state")) { renderHealth(); refreshCapabilities(); }
+    if (dirty("divisions", "approvals", "events")) { renderBriefing(); renderAttention(); }
+    if (dirty("ais")) renderDeck();
+    if (dirty("divisions", "tickets", "events")) renderControl();
+    if (dirty("events", "tickets")) renderTimeline();
+    if (dirty("approvals")) {
+      // Keep the optional note and keyboard position intact while a snapshot arrives.
+      const active = document.activeElement;
+      const article = active.closest("#inbox article");
+      const index = article ? [...article.querySelectorAll("textarea, button, a")].indexOf(active) : -1;
+      renderInbox();
+      if (article) {
+        const replacement = $(article.id);
+        (replacement?.querySelectorAll("textarea, button, a")[index] || replacement || $("decided")).focus();
+      }
+    }
+    if (dirty("feed", "decisions")) renderBrain();
+    if ($("console").open && dirty("divisions", "tickets")) {
+      const prior = $("divisionAsk");
+      renderDivision();
+      if (prior?.firstChild) $("divisionAsk").replaceWith(prior);
+      refreshCapabilities();
+    }
+    if (changed.has("*") && !plan) $("plan").hidden = true;
+    if (mode !== "Connected") $("plan").hidden = true;
+    else if (changed.has("*") && plan) renderPlan();
+    changed.clear();
+  });
+}
+let generation = 0;
+let retryTimer;
+let retries = 0;
+let subscriptions = [];
+const delays = [1000, 3000, 10000, 30000];
+function unsubscribe() {
+  const callbacks = subscriptions;
+  subscriptions = [];
+  for (const stop of callbacks) {
+    try { stop(); } catch { /* Host may already have closed the listener. */ }
+  }
+}
+function drop(current) {
+  if (current !== generation) return;
+  ++generation;
+  db = null;
+  unsubscribe();
+  mode = "Disconnected";
+  schedule("*");
+  clearTimeout(retryTimer);
+  if (retries < delays.length) retryTimer = setTimeout(() => { void connect(false); }, delays[retries++]);
+}
+function withTimeout(operation, duration = 10000) {
+  let timer;
+  return Promise.race([operation, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("Timed out")), duration); })])
+    .finally(() => clearTimeout(timer));
+}
+function use(name) {
+  return Promise.resolve().then(() => window.claude.use(name));
+}
+function readMeta(handle, current) {
+  const entries = [["meta/state","state"], ...ais.map(name => ["meta/ais/" + name, name])];
+  return Promise.all(entries.map(async ([path, name]) => {
+    const incoming = documentRow(await handle.doc(path).get());
+    if (current !== generation) return;
+    if (name === "state") liveData.meta.state = incoming || {};
+    else liveData.meta.ais[name] = incoming || {};
+    schedule(name === "state" ? "state" : "ais");
+  }));
+}
+function watch(handle, key, current, ready) {
+  const fail = () => drop(current);
+  const listener = snapshot => {
+    if (generation !== current) return;
+    try {
+      liveData[key] = collectionRows(snapshot, key);
+      schedule(key);
+      ready.add(key);
+      if (ready.size === collections.length) retries = 0;
+      refreshMetaSoon();
+    } catch { fail(); }
+  };
+  const unsubscribeHandle = handle.collection(key).onSnapshot(listener, fail);
+  const stop = typeof unsubscribeHandle === "function" ? unsubscribeHandle :
+    typeof unsubscribeHandle?.unsubscribe === "function" ? () => unsubscribeHandle.unsubscribe() : null;
+  if (!stop) return;
+  if (generation === current) subscriptions.push(stop);
+  else stop();
+}
+let refreshTimer;
+let refreshing = false;
+function refreshMetaSoon(delay = 1200) {
+  if (refreshTimer || refreshing || mode !== "Connected") return;
+  refreshTimer = setTimeout(async () => {
+    refreshTimer = null;
+    if (mode !== "Connected") return;
+    const current = generation;
+    refreshing = true;
+    try { await withTimeout(readMeta(db, current)); }
+    catch { drop(current); }
+    finally { refreshing = false; }
+  }, delay);
+}
+async function connect(initial) {
+  const current = ++generation;
+  let handle;
+  try {
+    handle = await withTimeout(use("db"));
+    if (!handle) throw new Error("No database");
+  } catch {
+    if (initial) {
+      data = sampleData;
+      mode = "Sample";
+      schedule("*");
+    } else drop(current);
+    return;
+  }
+  try {
+    await withTimeout(readMeta(handle, current));
+    if (generation !== current) return;
+    db = handle;
+    data = liveData;
+    mode = "Connected";
+    const ready = new Set();
+    for (const key of collections) {
+      if (current !== generation) return;
+      watch(handle, key, current, ready);
+    }
+    if (current !== generation) return;
+    schedule("*");
+  } catch {
+    drop(current);
+  }
+}
+window.addEventListener("online", () => {
+  if (mode !== "Disconnected") return;
+  clearTimeout(retryTimer);
+  retries = 0;
+  void connect(false);
+});
+window.addEventListener("offline", () => { if (mode === "Connected") drop(generation); });
+if (typeof window.claude?.use === "function") {
+  void connect(true);
+  for (const name of ["sample", "dictation", "tts"]) {
+    withTimeout(use(name)).then(capability => {
+      if (name === "sample") sample = capability;
+      if (name === "dictation") dictation = capability;
+      if (name === "tts") tts = capability;
+      refreshCapabilities();
+    }).catch(() => {});
+  }
+  setInterval(() => refreshMetaSoon(0), 30000);
+} else {
+  data = sampleData;
+  mode = "Sample";
+  schedule("*");
+}
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
