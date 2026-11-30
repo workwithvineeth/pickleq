@@ -346,6 +346,18 @@ test.describe('Sign-in pages (no account needed)', () => {
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   });
 
+  test('testers open the demo with #/demo/tester, and the phone remembers it', async ({ page }) => {
+    await page.route('https://*.supabase.co/**', route=>route.fulfill({json:null}));
+    await page.goto('#/events');
+    await page.evaluate(() => { localStorage.removeItem('pq-demo-robot'); localStorage.removeItem('pq-demo-tester'); });
+    await page.goto('#/demo/tester');
+    await expect(page.getByLabel('Your name in the demo')).toBeVisible();
+    await page.goto('#/events');
+    await page.goto('#/demo');
+    await expect(page.getByLabel('Your name in the demo')).toBeVisible();
+    await expect(page.getByText('The demo club is for RallyQ admins.')).toHaveCount(0);
+  });
+
   test('no "works offline" popup covers the sign-in form', async ({ page }) => {
     await page.goto('#/club-signin');
     await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();

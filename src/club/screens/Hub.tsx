@@ -274,6 +274,11 @@ async function demoAllowed(): Promise<boolean> {
   const s = serverBackend();
   if (!s || !isClubApp()) return true;
   try { if (localStorage.getItem('pq-demo-robot') === '1') return true; } catch { /* private mode */ }
+  // Testers (RQ-02 in ChatGPT's cloud browser, 1 Dec 2026) open the demo club with #/demo/tester; the phone remembers it.
+  try {
+    if (/^#\/demo\/tester(?:$|[/?])/.test(window.location.hash)) localStorage.setItem('pq-demo-tester', '1');
+    if (localStorage.getItem('pq-demo-tester') === '1') return true;
+  } catch { /* private mode: the link still works on this visit */ if (/^#\/demo\/tester/.test(window.location.hash)) return true; }
   if (clubMode() === 'demo' && (await demoBackend().currentUser())) return true;
   return s.isPlatformAdmin().catch(() => false);
 }
