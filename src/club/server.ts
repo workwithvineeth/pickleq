@@ -544,11 +544,11 @@ export class ServerBackend implements ClubBackend {
     return String(check(await this.sb.rpc('join_club', { code, claim, my_name: myName })));
   }
 
-  async clubBundle(clubId: string): Promise<ClubBundle> {
+  async clubBundle(clubId: string, opened = false): Promise<ClubBundle> {
     const uid = await this.uid();
     const [club, members, players, tournaments, matches, summaries] = await Promise.all([
       this.sb.from('clubs').select('*').eq('id', clubId).single(),
-      this.sb.from('club_members').select('user_id, role').eq('club_id', clubId),
+      this.sb.from('club_members').select('user_id, role, support_until').eq('club_id', clubId),
       this.sb.from('club_players').select(PLAYER_COLS).eq('club_id', clubId).order('name'),
       this.sb.from('tournaments').select('*').eq('club_id', clubId).order('start_date', { ascending: false }),
       this.sb.from('club_matches').select('*').eq('club_id', clubId),
@@ -556,6 +556,13 @@ export class ServerBackend implements ClubBackend {
     ]);
     const ms = check(members) as Row[];
     const me = ms.find((m) => m.user_id === uid);
+    // RallyQ admins run any club (Vineeth, 30 Nov 2026): opening a club they aren't in starts a logged support session
+    // (a full match day), and one that ends within 4 hours is renewed, so the desk never locks them out mid-event.
+    const ending = me?.support_until != null && Date.parse(String(me.support_until)) - Date.now() < 4 * 3600_000;
+    if ((!me || ending) && !opened && (await this.isPlatformAdmin().catch(() => false))) {
+      await this.startSupport(clubId, me ? 'RallyQ admin: renewing the support session' : 'RallyQ admin opened the club');
+      return this.clubBundle(clubId, true);
+    }
     if (!me) throw new ClubError('You are not in this club');
     const ps = (check(players) as Row[]).map(toPlayer);
     const profiles = check(await this.sb.from('profiles').select('id, display_name').in('id', ms.map((m) => String(m.user_id)))) as Row[];
