@@ -3,8 +3,9 @@ import { defaultFormatDraft, divisionToDraft, draftToDivision, scoringOf, withSc
 import { KNOCKOUT_STAGES, type Division } from '../types';
 
 describe('creation-time scoring defaults', () => {
-  it('starts as side-out, golden point, games to 11', () => {
-    expect(scoringOf(defaultFormatDraft())).toEqual({ scoring: 'sideout', golden: true, pointsTo: 11 });
+  it('starts as side-out, win by 2, games to 11, one game in every knockout round (Vineeth, 1 Dec)', () => {
+    expect(scoringOf(defaultFormatDraft())).toEqual({ scoring: 'sideout', golden: false, pointsTo: 11 });
+    for (const s of KNOCKOUT_STAGES) expect(defaultFormatDraft().stages[s].bestOf).toBe(1);
   });
   it('sets rally, win by 2 and games to 21 for pools and every knockout round', () => {
     const d = withScoring(defaultFormatDraft(), { scoring: 'rally', golden: false, pointsTo: 21 });
@@ -13,7 +14,7 @@ describe('creation-time scoring defaults', () => {
     for (const s of KNOCKOUT_STAGES) expect(d.stages[s].pointsTo).toBe(21);
   });
   it('leaves what was not changed alone (knockout golden stays off when only the games-to changes)', () => {
-    const d = withScoring(defaultFormatDraft(), { pointsTo: 15 });
+    const d = withScoring({ ...defaultFormatDraft(), golden: true }, { pointsTo: 15 });
     expect(d.golden).toBe(true);
     expect(d.koGolden).toBe(false);
     expect(d.pool.pointsTo).toBe(15);
