@@ -76,12 +76,12 @@ export const TIE_BREAK_TEXT = 'Ties are split by: 1. most wins; 2. head-to-head 
 export const DIFF_FIRST_DIVISIONS = new Set(['2148d66b-f037-4026-8c88-578ba391ef75', '3d5f2301-2523-477a-8385-994781085a36']);
 export const TIE_BREAK_TEXT_DIFF = 'Ties are split by: 1. most wins; 2. points difference (+/−); 3. points scored (PF); 4. head-to-head (wins in matches between the tied players); 5. seed.';
 /** Events whose organiser chose "points difference first" (Division.tieBreak), noted as their settings load. */
-const CHOSEN_DIFF_FIRST = new Set<string>();
+const CHOSEN_TIE_BREAK = new Map<string, 'diff' | 'h2h'>();
 /** Note each event's tie-break choice, so pool tables, knockouts and the words under them follow it. */
 export function noteTieBreaks(divisions: { id: string; tieBreak?: 'diff' | 'h2h' }[]): void {
-  for (const d of divisions) { if (d.tieBreak === 'diff') CHOSEN_DIFF_FIRST.add(d.id); else CHOSEN_DIFF_FIRST.delete(d.id); }
+  for (const d of divisions) { if (d.tieBreak) CHOSEN_TIE_BREAK.set(d.id, d.tieBreak); else CHOSEN_TIE_BREAK.delete(d.id); }
 }
-export const diffFirst = (divisionId?: string) => !!divisionId && (DIFF_FIRST_DIVISIONS.has(divisionId) || CHOSEN_DIFF_FIRST.has(divisionId));
+export const diffFirst = (divisionId?: string) => !!divisionId && (CHOSEN_TIE_BREAK.get(divisionId) ?? (DIFF_FIRST_DIVISIONS.has(divisionId) ? 'diff' : 'h2h')) === 'diff';
 /** The tie-break words for an event. */
 export const tieBreakText = (divisionId?: string) => (diffFirst(divisionId) ? TIE_BREAK_TEXT_DIFF : TIE_BREAK_TEXT);
 export const RUNNERS_UP_TEXT = 'Best runners-up are compared across pools per match played: share of matches won, then points difference per match, then points scored per match, then seed.';

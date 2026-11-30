@@ -1,3 +1,4 @@
+import type { DivisionFormat, FormatChangeResult } from './formatEditor';
 import { NOTICE_VERSION, type ConsentPurpose } from './privacy';
 import { cleanLog, cleanSession, logProblem, ratingProblem, sessionProblem, type RatingKind, type StudioRatingInput, type ClaimPreview, type FoundPlayer, type MyPlayer, type OfficialMatch, type StudioData, type StudioGoal, type StudioLog, type StudioLogInput, type StudioSession, type StudioSessionInput, type StudioSettings } from './playerStudio';
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
@@ -904,7 +905,7 @@ export class ServerBackend implements ClubBackend {
       entries: (r.entries as Row[]).map((e) => ({ id: String(e.id), divisionId: String(e.division_id), seed: n(e.seed), pool: n(e.pool), ...(e.status === 'withdrawn' ? { status: 'withdrawn' as const } : {}), names: teamNames((e.names as string[]) ?? []), duprs: ((e.duprs as (number | string | null)[] | null) ?? []).map((x) => (x === null || x === undefined || x === '' ? undefined : Number(x))) })),
       matches: (r.matches as Row[]).map((m) => ({
         id: String(m.id), divisionId: s(m.division_id), stage: m.stage as ClubMatch['stage'], pool: n(m.pool), round: n(m.round), bracketPos: n(m.bracket_pos),
-        slot: n(m.slot), court: n(m.court), entryA: s(m.entry_a), entryB: s(m.entry_b), games: ((m.games as Row[]) ?? []).map(publicScoreGame),
+        slot: n(m.slot), court: n(m.court), entryA: s(m.entry_a), entryB: s(m.entry_b), format: (m.format as Format | null) ?? undefined, games: ((m.games as Row[]) ?? []).map(publicScoreGame),
         status: m.status as ClubMatch['status'], winner: (m.winner as ClubMatch['winner']) ?? undefined,
       })),
     };
@@ -1053,9 +1054,15 @@ export class ServerBackend implements ClubBackend {
       .map((r) => ({ at: String(r.at), action: String(r.action), detail: String(r.detail ?? ''), clubId: s(r.club_id), tournamentId: s(r.tournament_id) }));
   }
 
+  async setDivisionFormat(divisionId: string, format: DivisionFormat, override = false): Promise<FormatChangeResult> {
+    return check(await this.sb.rpc('division_set_format', {
+      p_division: divisionId, p_format: formatJson(format), p_override: override,
+    })) as FormatChangeResult;
+  }
+
   async addKnockoutStage(division: Division, advance: number) {
     if (division.shape === 'ko' || division.advance > 0) throw new ClubError('This event already has knockouts');
-    check(await this.sb.from('divisions').update({ advance, format: formatJson({ ...division, shape: undefined, extra: 0 }) }).eq('id', division.id));
+    check(await this.sb.from('divisions').update({ advance }).eq('id', division.id));
   }
 
   async applyDraw(tournamentId: string, plan: DrawPlan) {

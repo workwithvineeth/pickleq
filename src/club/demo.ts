@@ -1,3 +1,4 @@
+import { changedFormats, editableFormat, formatLocks, sameDivisionFormat, unplayed, validDivisionFormat, type DivisionFormat, type FormatChangeResult } from './formatEditor';
 import { NOTICE_VERSION, type ConsentPurpose } from './privacy';
 import { formatFor, matchResult, nextStage, noteTieBreaks } from './domain/engine';
 import { newId } from '../db/ids';
@@ -25,6 +26,7 @@ interface DemoState {
   divisions: Division[];
   entries: Entry[];
   matches: ClubMatch[];
+  formatChanges?: { actor: string; at: string; divisionId: string; before: DivisionFormat; after: DivisionFormat }[];
   courtStreams?: Record<string, CourtStream[]>;
   summaries: (SharedSummary & { clubId: string })[];
   scorerLinks?: (ScorerLink & { failed: number; lockedUntil?: number })[];
@@ -375,6 +377,34 @@ export class DemoBackend implements ClubBackend {
     };
   }
 
+  async setDivisionFormat(divisionId: string, format: DivisionFormat, override = false): Promise<FormatChangeResult> {
+    this.s = this.load(this.s);
+    const admin = await this.isPlatformAdmin();
+    const div = this.s.divisions.find((d) => d.id === divisionId);
+    const user = this.s.user;
+    if (!div || !user || (!admin && !isStaff(this.role(div.clubId)))) throw new ClubError('Only the organiser or a RallyQ admin can change formats');
+    if (override && !admin) throw new ClubError('Only RallyQ admins can override a lock');
+    if (!validDivisionFormat(format)) throw new ClubError('Choose a valid match format');
+    const before = editableFormat(div);
+    const after = editableFormat({ ...format, id: divisionId, tieBreak: format.tieBreak ?? before.tieBreak });
+    const matches = this.s.matches.filter((m) => m.divisionId === divisionId);
+    const locked = formatLocks(matches);
+    const changed = changedFormats(before, after);
+    const blocked = locked.filter((stage) => stage === 'tieBreak'
+      ? before.tieBreak !== after.tieBreak : changed.includes(stage));
+    if (blocked.length && !override) throw new ClubError(blocked.includes('tieBreak')
+      ? 'The tie-break is locked because knockouts have been drawn' : 'Locked: this round has started');
+    const updated = matches.filter((m) => changed.some((stage) => stage === m.stage) && unplayed(m));
+    const at = new Date().toISOString();
+    if (!sameDivisionFormat(before, after)) {
+      Object.assign(div, after);
+      for (const match of updated) Object.assign(match, { format: formatFor(after, match.stage), updatedAt: at });
+      (this.s.formatChanges ??= []).push({ actor: user.id, at, divisionId, before, after });
+      this.save();
+    }
+    return { updated_matches: updated.length, locked_stages: locked };
+  }
+
   async updateTournament(id: string, patch: Partial<Pick<ClubTournament, 'status' | 'isPublic'>>) {
     const t = this.s.tournaments.find((x) => x.id === id);
     if (!t) throw new ClubError('Tournament not found');
@@ -397,7 +427,10 @@ export class DemoBackend implements ClubBackend {
       const ko = r.stage !== 'pool' && r.stage !== 'friendly' && r.divisionId && r.bracketPos !== undefined && r.status !== 'void';
       if (ko && this.s.matches.some((m) => m.divisionId === r.divisionId && m.stage === r.stage && m.bracketPos === r.bracketPos && m.status !== 'void')) continue;
       if (this.s.matches.some((m) => m.id === r.id)) continue;
-      this.s.matches.push({ ...r, updatedAt: now });
+      const edited = this.s.formatChanges?.some((audit) => audit.divisionId === r.divisionId);
+      const division = edited && this.s.divisions.find((d) => d.id === r.divisionId);
+      const format = division && unplayed({ ...r, updatedAt: now }) ? formatFor(division, r.stage) : r.format;
+      this.s.matches.push({ ...r, format, updatedAt: now });
     }
   }
 
@@ -942,7 +975,7 @@ export class DemoBackend implements ClubBackend {
       entries: this.s.entries.filter((e) => divs.some((d) => d.id === e.divisionId)).map((e) => ({ id: e.id, divisionId: e.divisionId, seed: e.seed, pool: e.pool, ...(e.status === 'withdrawn' ? { status: 'withdrawn' as const } : {}), names: e.playerIds.map((p) => names.get(p) ?? ''), duprs: e.playerIds.map((p) => (kindOf.get(e.divisionId) === 'singles' ? byId.get(p)?.duprSingles : byId.get(p)?.duprDoubles)) })),
       matches: this.s.matches.filter((m) => m.tournamentId === t.id).map((m) => ({
         id: m.id, divisionId: m.divisionId, stage: m.stage, pool: m.pool, round: m.round, bracketPos: m.bracketPos, slot: m.slot, court: m.court,
-        entryA: m.entryA, entryB: m.entryB, games: m.games.map(g => publicScoreGame({ ...g })), status: m.status, winner: m.winner,
+        entryA: m.entryA, entryB: m.entryB, format: m.format, games: m.games.map(g => publicScoreGame({ ...g })), status: m.status, winner: m.winner,
       })),
     };
   }
@@ -1205,7 +1238,7 @@ export class DemoBackend implements ClubBackend {
     if (!d) throw new ClubError('Event not found');
     this.need(d.clubId, isStaff, 'Only coaches and admins can change the format');
     if (d.shape === 'ko' || d.advance > 0) throw new ClubError('This event already has knockouts');
-    d.advance = advance; d.extra = 0; this.save();
+    d.advance = advance; this.save();
   }
 
   async applyDraw(tournamentId: string, plan: DrawPlan) {
