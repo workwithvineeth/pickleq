@@ -7,6 +7,7 @@ import type { ClubBackend, ListingReview, MyEntry, PublicEvent } from '../backen
 import { clubMode, inLaunchCity, LAUNCH_CITY } from '../config';
 import { demoBackend, eventsBackend, publicSourcesFor, rememberReturn, serverBackend } from '../index';
 import { blankPerson, capText, cleanEmail, entryProblem, rulesLine, upiLink } from '../registration';
+import { UpiQr } from './UpiQr';
 import { consentProblem } from '../privacy';
 import { canHost, isAdmin, PAYMENT_LABEL, REG_STATUS_LABEL, type EntryPerson, type PlayerGender, type RegistrationStatus } from '../types';
 import { DemoNote, errorText, Header, shareLink, Skeleton, Status, useLoad } from './common';
@@ -360,8 +361,6 @@ export function PersonFields({ p, onChange, label, v12 }: { p: EntryPerson; onCh
 type PayChoice = 'venue' | 'claimed' | 'unpaid';
 const PAY_CHOICES: { value: PayChoice; name: string; sub: string; short: string }[] = [
   { value: 'claimed', name: 'UPI now', sub: 'Pay the club and paste the reference', short: 'UPI now' },
-  { value: 'venue', name: 'Pay at the desk', sub: 'Cash or UPI on match day', short: 'At the desk' },
-  { value: 'unpaid', name: 'Pay later', sub: 'Agree it with the club before you play', short: 'Later' },
 ];
 const STEP_NAMES = ['Category', 'Partner', 'Pay', 'Sent'];
 
@@ -379,7 +378,7 @@ export function EnterEvent({ id, go, onBack }: { id: string; go: Go; onBack: () 
   // Your sign-in email is the natural one for your results; you can change it.
   const accountEmail = cleanEmail(state.data?.user?.email);
   useEffect(() => { if (accountEmail) setMe((m) => (m.email?.trim() ? m : { ...m, email: accountEmail })); }, [accountEmail]);
-  const [pay, setPay] = useState<PayChoice>('venue');
+  const [pay, setPay] = useState<PayChoice>('claimed');
   const [ref, setRef] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -525,7 +524,7 @@ export function EnterEvent({ id, go, onBack }: { id: string; go: Go; onBack: () 
                 <span><b>{fee > 0 ? 'Entry fee' : 'No entry fee'}</b><span className="mut" style={{ display: 'block', fontSize: 13 }}>{fee > 0 ? `Paid to ${e.club} directly. RallyQ never holds money.` : 'There is nothing to pay for this category. RallyQ never holds money.'}</span></span>
                 {fee > 0 && <span className="n acc" style={{ fontSize: 34 }}>₹{fee}</span>}
               </div>
-              {fee > 0 && (
+              {fee > 0 && PAY_CHOICES.length > 1 && (
                 <div className="grid g2" role="group" aria-label="How you’ll pay" style={{ gap: 12 }}>
                   {PAY_CHOICES.map((c) => (
                     <button key={c.value} type="button" className={c.value === pay ? 'opt on' : 'opt'} aria-pressed={c.value === pay} onClick={() => setPay(c.value)}>
@@ -536,7 +535,16 @@ export function EnterEvent({ id, go, onBack }: { id: string; go: Go; onBack: () 
               )}
               {fee > 0 && pay === 'claimed' && (
                 <>
-                  {e.upiId && <a className="btn ghost" style={{ alignSelf: 'flex-start', height: 'auto', paddingBlock: 10, textAlign: 'center' }} href={upiLink(e.upiId, e.club, fee, `${e.name}: ${d.name}`)}>Pay ₹{fee} by UPI to {e.upiId}</a>}
+                  {e.upiId && (
+                    <div className="row" style={{ flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
+                      <UpiQr link={upiLink(e.upiId, e.club, fee, `${e.name}: ${d.name}`)} label={`Scan to pay ₹${fee} to ${e.upiId}`} size={180} />
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: '1 1 200px', minWidth: 0 }}>
+                        <b>Scan with any UPI app</b>
+                        <span className="mut" style={{ fontSize: 13 }}>GPay, PhonePe, Paytm or BHIM. The amount and note are filled in. On this phone, tap the button instead.</span>
+                        <a className="btn ghost" style={{ alignSelf: 'flex-start', height: 'auto', paddingBlock: 10, textAlign: 'center', overflowWrap: 'anywhere' }} href={upiLink(e.upiId, e.club, fee, `${e.name}: ${d.name}`)}>Pay ₹{fee} by UPI to {e.upiId}</a>
+                      </div>
+                    </div>
+                  )}
                   <div className="fld">
                     <label htmlFor="utr">UPI reference number</label>
                     <input id="utr" className="inp" inputMode="numeric" maxLength={60} placeholder="e.g. 431298765012" value={ref} onChange={(x) => setRef(x.target.value)} />
@@ -635,6 +643,7 @@ export function MyEntries({ go, onBack }: { go: Go; onBack: () => void }) {
                   {(payUpi || x.results || (active && !x.drawn)) && (
                     <div className="row" style={{ flexWrap: 'wrap', gap: '8px 16px' }}>
                       {payUpi ? <a className="btn ghost sm" style={{ minHeight: 44 }} href={upiLink(x.upiId!, x.club, x.fee!, `${x.tournament}: ${x.division}`)}>Pay ₹{x.fee} by UPI</a> : null}
+                      {payUpi ? <details style={{ flex: '1 1 100%' }}><summary className="tlink" style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', cursor: 'pointer' }}>Show the UPI QR code</summary><div style={{ paddingTop: 8 }}><UpiQr link={upiLink(x.upiId!, x.club, x.fee!, `${x.tournament}: ${x.division}`)} label={`Scan to pay ₹${x.fee} to ${x.upiId}`} size={170} /></div></details> : null}
                       {x.results && <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => go('results', x.slug)}>Results</button>}
                       {x.results && x.status === 'accepted' && <button type="button" className="btn ghost sm" style={{ minHeight: 44 }} onClick={() => go('club-player-studio')}>Claim in my Studio</button>}
                       {active && !x.drawn && (confirm === x.id

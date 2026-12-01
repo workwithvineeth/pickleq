@@ -137,6 +137,12 @@ test.describe('Registration to draw (demo club on the phone)', () => {
     await page.getByRole('checkbox', { name: /I agree to RallyQ using these details/ }).check();
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(page.getByRole('heading', { name: 'Pay the club.' })).toBeVisible();
+    // UPI is the only way to pay, with a scannable QR next to the pay button.
+    await expect(page.getByRole('group', { name: 'How you’ll pay' })).toHaveCount(0);
+    await expect(page.getByText('Pay at the desk')).toHaveCount(0);
+    await expect(page.getByRole('img', { name: /Scan to pay ₹\d+ to pqdemo@upi/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Pay ₹\d+ by UPI to pqdemo@upi/ })).toHaveAttribute('href', /^upi:\/\/pay\?pa=pqdemo%40upi/);
+    await page.getByLabel('UPI reference number').fill('412398765432');
     await page.getByRole('button', { name: 'Send my entry' }).click();
     await expect(page.getByText(/Your request for Men’s Doubles 3.5 has been sent/)).toBeVisible();
 
