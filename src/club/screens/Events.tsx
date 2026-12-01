@@ -361,8 +361,6 @@ export function PersonFields({ p, onChange, label, v12 }: { p: EntryPerson; onCh
 type PayChoice = 'venue' | 'claimed' | 'unpaid';
 const PAY_CHOICES: { value: PayChoice; name: string; sub: string; short: string }[] = [
   { value: 'claimed', name: 'UPI now', sub: 'Pay the club and paste the reference', short: 'UPI now' },
-  { value: 'venue', name: 'Pay at the desk', sub: 'Cash or UPI on match day', short: 'At the desk' },
-  { value: 'unpaid', name: 'Pay later', sub: 'Agree it with the club before you play', short: 'Later' },
 ];
 const STEP_NAMES = ['Category', 'Partner', 'Pay', 'Sent'];
 
@@ -380,7 +378,7 @@ export function EnterEvent({ id, go, onBack }: { id: string; go: Go; onBack: () 
   // Your sign-in email is the natural one for your results; you can change it.
   const accountEmail = cleanEmail(state.data?.user?.email);
   useEffect(() => { if (accountEmail) setMe((m) => (m.email?.trim() ? m : { ...m, email: accountEmail })); }, [accountEmail]);
-  const [pay, setPay] = useState<PayChoice>('venue');
+  const [pay, setPay] = useState<PayChoice>('claimed');
   const [ref, setRef] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -526,7 +524,7 @@ export function EnterEvent({ id, go, onBack }: { id: string; go: Go; onBack: () 
                 <span><b>{fee > 0 ? 'Entry fee' : 'No entry fee'}</b><span className="mut" style={{ display: 'block', fontSize: 13 }}>{fee > 0 ? `Paid to ${e.club} directly. RallyQ never holds money.` : 'There is nothing to pay for this category. RallyQ never holds money.'}</span></span>
                 {fee > 0 && <span className="n acc" style={{ fontSize: 34 }}>₹{fee}</span>}
               </div>
-              {fee > 0 && (
+              {fee > 0 && PAY_CHOICES.length > 1 && (
                 <div className="grid g2" role="group" aria-label="How you’ll pay" style={{ gap: 12 }}>
                   {PAY_CHOICES.map((c) => (
                     <button key={c.value} type="button" className={c.value === pay ? 'opt on' : 'opt'} aria-pressed={c.value === pay} onClick={() => setPay(c.value)}>

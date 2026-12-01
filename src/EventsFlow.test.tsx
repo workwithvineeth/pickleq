@@ -153,8 +153,11 @@ describe('Entering a tournament', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await screen.findByRole('heading', { name: 'Pay the club.' });
     expect(screen.getByText(/RallyQ never holds money/)).toBeInTheDocument();
-    // A UPI payment needs its reference before the entry can go.
-    await user.click(within(screen.getByRole('group', { name: 'How you’ll pay' })).getByRole('button', { name: /^UPI now/ }));
+    // UPI is the only way to pay: no desk or pay-later options, and the reference is needed before the entry can go.
+    expect(screen.queryByRole('group', { name: 'How you’ll pay' })).toBeNull();
+    expect(screen.queryByText('Pay at the desk')).toBeNull();
+    expect(screen.queryByText('Pay later')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Scan to pay ₹600 to pqdemo@upi' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Send my entry' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Add the UPI reference number');
     expect(screen.getByRole('link', { name: 'Pay ₹600 by UPI to pqdemo@upi' }).getAttribute('href')).toMatch(/^upi:\/\/pay\?pa=pqdemo%40upi&.*am=600/);
