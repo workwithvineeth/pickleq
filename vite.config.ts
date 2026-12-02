@@ -26,7 +26,7 @@ export function cspFor(clubServer?: string, monitoring: string[] = []): string {
     `img-src 'self' data: blob: https://i.ytimg.com${clubServer ? ` ${clubServer}` : ''}`,
     "font-src 'self' data:",
     connectSrc(club, monitoring),
-    "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
+    `frame-src${clubServer ? " 'self'" : ""} https://www.youtube-nocookie.com https://www.youtube.com`,
     "media-src 'self' blob:",
     "worker-src 'self'",
     "manifest-src 'self'",

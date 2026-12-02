@@ -60,5 +60,19 @@ do $$begin
  begin update public.club_players set user_id='95000000-0000-4000-8000-000000000002',claimed_at=now() where id='95000000-0000-4000-8000-000000000021';raise exception 'FAIL: second owner allowed for same DUPR';exception when raise_exception then if SQLERRM like 'FAIL:%' then raise;end if;end;
  begin update public.club_players set dupr_id='OTHER951' where id='95000000-0000-4000-8000-000000000020';raise exception 'FAIL: claimed DUPR changed without verification';exception when raise_exception then if SQLERRM like 'FAIL:%' then raise;end if;end;
 end $$;
+-- Test fixture rows can exist without sample=true. The platform test-club flag still excludes their identity.
+update public.clubs set is_test=true where id='95000000-0000-4000-8000-000000000010';
+do $$begin
+ if public.studio_dupr_profile('DUP951') is null then
+  -- A second non-test roster exists, so lookup may safely refer to that original non-test identity.
+  raise exception 'FAIL: non-test alias lost its identity';
+ end if;
+ if jsonb_array_length(public.studio_search_profiles('DUP951',24))<>0 then raise exception 'FAIL: test event entered the public directory';end if;
+ if public.rallyq_public_player('95000000-0000-4000-8000-000000000020') is not null then raise exception 'FAIL: test event made a public profile';end if;
+end $$;
+update public.clubs set is_test=true where id='95000000-0000-4000-8000-000000000011';
+do $$begin
+ if public.studio_dupr_profile('DUP951') is not null then raise exception 'FAIL: test-only identity is discoverable';end if;
+end $$;
 select 'Studio identity, DUPR uniqueness and verified claims PASS';
 rollback;

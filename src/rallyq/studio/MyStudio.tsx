@@ -75,8 +75,8 @@ export function MyStudio({go,section}:{go:Go;section?:string}){
  const[shared,setShared]=useState('');
  const[card,setCard]=useState<CardRequest>();
  const saving=useRef(false);
- const initialMatch=useRef(false);
- useEffect(()=>{if(!state.data||initialMatch.current)return;const matchId=section?.startsWith('events.')?section.slice(7):undefined;if(matchId){const list=[...state.data.data.official.official].sort((a,b)=>a.playedOn.localeCompare(b.playedOn)).reverse();setUi(s=>({...s,m:Math.max(0,list.findIndex(m=>m.id===matchId)),f:'Overview'}));}initialMatch.current=true;},[state.data,section]);
+ const initialMatch=useRef<string|undefined>(undefined);
+ useEffect(()=>{const matchId=section?.startsWith('events.')?section.slice(7):undefined;if(!state.data||!matchId||initialMatch.current===matchId)return;const list=[...state.data.data.official.official].sort((a,b)=>a.playedOn.localeCompare(b.playedOn)).reverse();setUi(s=>({...s,m:Math.max(0,list.findIndex(m=>m.id===matchId)),f:'Overview'}));initialMatch.current=matchId;requestAnimationFrame(()=>document.getElementById('studio-match-overview')?.focus());},[state.data,section]);
  if(!state.data&&!state.loading)return <PlayerStudioOrWelcome section={section??''} go={go}/>;
  if(!state.data)return <div className="rq" style={{minHeight:'60vh',display:'grid',placeItems:'center',color:'#9FB4A6',padding:24,textAlign:'center'}}>{state.loading?'Loading your Player Studio…':<span>{state.error??'Sign in to open My Player Studio.'} <button type="button" className="tlink" onClick={()=>go('club-signin')}>Sign in →</button></span>}</div>;
  const{store,data}=state.data;const me=data.official.players[0];

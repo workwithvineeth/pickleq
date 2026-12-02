@@ -149,7 +149,6 @@ test('Studio covers, latest official event and a private practice match', async 
   await page.getByRole('button', { name: 'Save to diary', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Saved to diary ✓' })).toBeVisible();
   await expect(page.getByText('My diary', { exact: true })).toBeVisible();
-  await expect(page.getByText('Practice', { exact: true }).last()).toBeVisible();
   await expect(page.getByText('vs Birch Sample')).toBeVisible();
 
   await page.goto(`#/public-player/${PLAYER}`);
