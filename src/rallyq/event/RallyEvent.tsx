@@ -3,6 +3,7 @@ import {liveWinBar,winBarHtml} from '../../club/winBar';
 import {useState} from 'react';
 import {entryFeeLine} from './fee';
 import {MessageSheet,StickyEnter} from './EventExtras';
+import {EventShare} from './EventShare';
 import {callHref,contactHref} from './contact';
 export {contactHref} from './contact';
 // Owner approval is required before contact details can leave through a public link.
@@ -40,7 +41,7 @@ const R:[string,string][]=[
  ['Cedar desk on WhatsApp: [CLUB NUMBER]','{{infoContact}}'],
  ['<div class="cap">Entry</div><div style="font-weight:700">','<div class="cap">Entry fee</div><div style="font-weight:700">'],
  // One primary button that follows the event: results, live, enter, or message the organiser.
- ['<button class="btn" onClick="{{join}}">{{joinLabel}}</button>','<button class="btn" data-hero-cta onClick="{{join}}" disabled="{{joinOff}}">{{joinLabel}}</button><sc-if value="{{canMessage}}" hint-placeholder-val="{{ false }}"><button class="btn ghost" onClick="{{message}}">{{messageLabel}}</button></sc-if>'],
+ ['<button class="btn" onClick="{{join}}">{{joinLabel}}</button>','<button class="btn" data-hero-cta onClick="{{join}}" disabled="{{joinOff}}">{{joinLabel}}</button><button class="btn ghost" onClick="{{share}}">Share event</button><sc-if value="{{canMessage}}" hint-placeholder-val="{{ false }}"><button class="btn ghost" onClick="{{message}}">{{messageLabel}}</button></sc-if>'],
  // Public entries carry no status: show the column only for the per-category rows (Open / Closed).
  ['<th>Status</th>','<sc-if value="{{hasStatus}}" hint-placeholder-val="{{ true }}"><th>Status</th></sc-if>'],
  ['<td><span class="{{e.cls}}">{{e.st}}</span></td>','<sc-if value="{{hasStatus}}" hint-placeholder-val="{{ true }}"><td><span class="{{e.cls}}">{{e.st}}</span></td></sc-if>']];
@@ -107,7 +108,7 @@ export function eventValues(e:PublicEvent,d:PublicTournament|undefined,logoUrl:s
 }
 /** Public event page in the exact prototype layout. Entering still uses the existing entry form. */
 export function RallyEvent({slug,go}:{slug:string;go:Go}){
- const[tab,setTab]=useState<Tab>('Entries'),[msg,setMsg]=useState(false);
+ const[tab,setTab]=useState<Tab>('Entries'),[msg,setMsg]=useState(false),[sharing,setSharing]=useState(false);
  const state=useLoad(()=>findEvent(slug),[slug]);
  const logo=useLoad(async()=>state.data?state.data.src.publicClubLogo(slug).catch(()=>null):null,[state.data,slug]);
  const scores=usePublicScores(state.data?.event.drawn||state.data?.event.results?slug:'');
@@ -120,7 +121,8 @@ export function RallyEvent({slug,go}:{slug:string;go:Go}){
   else if(isListedUpcoming(e)&&LISTED_CONTACT_ENABLED){const wa=contactHref(e.contact);if(wa)window.open(wa,'_blank','noopener');}
   else if(MESSAGE_CLUB_ENABLED&&contactHref(e.contact))setMsg(true);};
  const primary=primaryAction(e);
- return <PrototypeScreen name="Event" className="event20" go={go} source={source} values={eventValues(e,scores.data??undefined,logo.data?.logoUrl,tab,setTab,act)}>
+ return <PrototypeScreen name="Event" className="event20" go={go} source={source} values={{...eventValues(e,scores.data??undefined,logo.data?.logoUrl,tab,setTab,act),share:()=>setSharing(true)}}>
+  {sharing&&<EventShare slug={slug} name={e.name} onClose={()=>setSharing(false)}/>}
   <StickyEnter label={primary.label} disabled={!primary.to} onClick={()=>{if(primary.to)act(primary.to);}}/>
   {MESSAGE_CLUB_ENABLED&&msg&&<MessageSheet eventName={e.name} club={e.club} href={contactHref(e.contact)!} onClose={()=>setMsg(false)}/>}
  </PrototypeScreen>;
