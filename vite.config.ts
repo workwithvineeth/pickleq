@@ -106,8 +106,10 @@ export default defineConfig(({ mode }) => {
           ...(isClubApp ? { skipWaiting: true, clientsClaim: true } : {}),
           globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
           globIgnores: ['icons/*.svg', ...otherIcons.map((x) => `icons/${x}-*`)],
-          // The live app sits at /pickleq/; never let it answer for the separate Preview app below it.
-          navigateFallbackDenylist: isLive ? [/\/preview\//] : [],
+          // Receipts are standalone documents with their own card and Story exporter, including query-string views.
+          // The main app shell must never replace them in an iframe or top-level navigation.
+          // The personal live app must also leave its separate Preview app alone.
+          navigateFallbackDenylist: [/\/receipts\//, ...(isLive ? [/\/preview\//] : [])],
           cleanupOutdatedCaches: true,
         },
       }),
