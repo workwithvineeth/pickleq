@@ -169,7 +169,7 @@ export function planDraw(t0: ClubTournament, divisions: Division[], regs: Regist
     outDivs.push(d2);
     const entries: string[][] = [];
     for (const r of accepted) {
-      const ids = r.players.map((p) => {
+      const ids = r.players.map((p,personIndex) => {
         const key = personKey(p);
         const known = byPerson.get(key);
         const duprId = p.duprId?.trim().toUpperCase() || undefined;
@@ -181,7 +181,7 @@ export function planDraw(t0: ClubTournament, divisions: Division[], regs: Regist
           if (!known.email && cleanEmail(p.email)) known.email = cleanEmail(p.email);
           return known.id;
         }
-        const pl: ClubPlayer = { id: newId(), clubId: t.clubId, name: p.name.trim(), duprSingles: div.kind === 'singles' ? p.dupr : undefined, duprDoubles: div.kind === 'doubles' ? p.dupr : undefined, duprId, ...(cleanEmail(p.email) ? { email: cleanEmail(p.email) } : {}), share: {} };
+        const pl: ClubPlayer = { id: r.studioPlayerIds?.[personIndex]??newId(), clubId: t.clubId, name: p.name.trim(), duprSingles: div.kind === 'singles' ? p.dupr : undefined, duprDoubles: div.kind === 'doubles' ? p.dupr : undefined, duprId, ...(cleanEmail(p.email) ? { email: cleanEmail(p.email) } : {}), share: {} };
         players.push(pl);
         pmap.set(pl.id, pl);
         byPerson.set(key, pl);

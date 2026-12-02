@@ -1094,6 +1094,22 @@ export class DemoBackend implements ClubBackend {
     return this.regs().filter((r) => r.tournamentId === tournamentId).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((r) => ({ ...r, players: r.players.map((p) => ({ ...p })) }));
   }
 
+  /** Same acceptance association as the server; this never links an account. */
+  private linkAcceptedStudio(r:Registration){
+    if(r.status!=='accepted')return;
+    const entry=r.entryId&&this.s.entries.find(e=>e.id===r.entryId);
+    if(entry){r.studioPlayerIds=[...entry.playerIds];return;}
+    const kind=this.s.divisions.find(d=>d.id===r.divisionId)?.kind;
+    r.studioPlayerIds=r.players.map((person,i)=>{
+      const key=person.duprId?.trim().toUpperCase();
+      const previous=this.s.players.find(p=>p.id===r.studioPlayerIds?.[i]&&p.clubId===r.clubId&&!p.sample);
+      const known=previous&&(previous.duprId?.trim().toUpperCase()||undefined)===key?previous:key?this.s.players.find(p=>p.clubId===r.clubId&&!p.sample&&p.duprId?.trim().toUpperCase()===key):undefined;
+      if(known)return known.id;
+      const player:ClubPlayer={id:newId(),clubId:r.clubId,name:person.name.trim(),duprId:key,duprSingles:kind==='singles'?person.dupr:undefined,duprDoubles:kind==='doubles'?person.dupr:undefined,email:cleanEmail(person.email),share:{}};
+      this.s.players.push(player);return player.id;
+    });
+  }
+
   async updateRegistration(id: string, patch: RegistrationPatch) {
     const r = this.regs().find((x) => x.id === id);
     if (!r) throw new ClubError('Entry not found');
@@ -1116,6 +1132,7 @@ export class DemoBackend implements ClubBackend {
     if (patch.note !== undefined) r.note = patch.note?.trim() || undefined;
     if (patch.players) r.players = patch.players.map((p) => ({ ...p, email: cleanEmail(p.email) }));
     if (patch.divisionId) r.divisionId = patch.divisionId;
+    this.linkAcceptedStudio(r);
     this.save();
   }
 
@@ -1125,7 +1142,8 @@ export class DemoBackend implements ClubBackend {
     if (!d) throw new ClubError('That event doesn’t exist');
     const problem = entryProblem(d.kind, d.rules, e.players, false);
     if (problem) throw new ClubError(problem);
-    this.regs().push({ id: newId(), tournamentId: e.tournamentId, divisionId: e.divisionId, clubId: e.clubId, source: 'offline', players: e.players.map((p) => ({ ...p, email: cleanEmail(p.email) })), status: e.status, payment: e.payment, createdAt: new Date().toISOString() });
+    const registration:Registration={ id: newId(), tournamentId: e.tournamentId, divisionId: e.divisionId, clubId: e.clubId, source: 'offline', players: e.players.map((p) => ({ ...p, email: cleanEmail(p.email) })), status: e.status, payment: e.payment, createdAt: new Date().toISOString() };
+    this.regs().push(registration);this.linkAcceptedStudio(registration);
     this.save();
   }
 
@@ -1147,6 +1165,7 @@ export class DemoBackend implements ClubBackend {
       const taken = this.regs().filter((r) => r.divisionId === d.id && (r.status === 'pending' || r.status === 'accepted')).length;
       const status = d.rules?.cap !== undefined && taken >= d.rules.cap ? 'waitlist' : x.status;
       this.regs().push({ id: newId(), tournamentId: t.id, divisionId: d.id, clubId: d.clubId, source: 'offline', players: x.players.map((p) => ({ ...p, name: p.name.trim(), phone: p.phone.trim(), email: cleanEmail(p.email) })), status, payment: x.payment, createdAt: new Date().toISOString() });
+      this.linkAcceptedStudio(this.regs().at(-1)!);
       out.added++;
       if (status === 'waitlist') out.waitlisted++;
     });
@@ -1216,7 +1235,8 @@ export class DemoBackend implements ClubBackend {
     if (t.drawnAt) throw new ClubError('The draw is already made');
     if (!isApproved(t)) throw new ClubError(NOT_APPROVED);
     const now = new Date().toISOString();
-    this.s.players.push(...plan.players);
+    const existing=new Set(this.s.players.map(p=>p.id));
+    this.s.players.push(...plan.players.filter(p=>!existing.has(p.id)));
     if (plan.timing) Object.assign(t, plan.timing);
     for (const d of plan.divisions) {
       const i = this.s.divisions.findIndex((y) => y.id === d.id);

@@ -180,6 +180,8 @@ export const REG_STATUS_LABEL: Record<RegistrationStatus, string> = { pending: '
 export const PAYMENT_LABEL: Record<Payment, string> = { unpaid: 'Not paid', venue: 'Paying at the venue', claimed: 'Paid by UPI · not checked yet', paid: 'Paid' };
 
 export interface Registration {
+  /** Verified server association; never grants account ownership. */
+  studioPlayerIds?: string[];
   id: string;
   tournamentId: string;
   divisionId: string;
