@@ -17,6 +17,9 @@ let replayMatch = null;
 let onlyPoints = false;
 let toastTimer;
 let cardObserver;
+const embeddedCard=new URLSearchParams(location.search).get('embed')==='card';
+if(embeddedCard)document.body.classList.add('embedded-card');
+const receiptProfileLink=p=>{const found=window.RECEIPT_PLAYERS?.find(x=>x.slug===p.slug);return found?`<a class="secondary" target="_top" href="../../#/public-player/${encodeURIComponent(found.playerId)}">Player profile</a>`:'';};
 
 function portraitFor(p) {
   return window.REFERENCE?.portraits?.[p.slug] || (p.name === 'Vineeth Reddy Anumula' ? window.REFERENCE?.portrait : '') || '';
@@ -345,7 +348,7 @@ function route(){
   const slug=decodeURIComponent(location.hash.slice(1));
   const p=players.find(x=>x.slug===slug);
   if(slug && slug!=='players' && !p){$('#app').innerHTML='<div class="wrap" style="padding:80px 0"><h1>Receipt not found.</h1><p style="margin:20px 0">Find your player in the tournament directory.</p><a class="primary" href="#players">All tournament receipts</a></div>';return;}
-  if(p){renderPlayer(p);window.scrollTo(0,0)}else{renderHome();if(slug==='players')requestAnimationFrame(()=>$('#players').scrollIntoView());else window.scrollTo(0,0);}
+  if(p){renderPlayer(p);const actions=$('.receipt-actions');if(actions)actions.insertAdjacentHTML('beforeend',receiptProfileLink(p));if(embeddedCard){const card=$('.living-card');$('#app').replaceChildren(card);const update=()=>window.parent.postMessage({type:'rallyq-receipt-height',player:p.slug,height:Math.ceil($('#app').getBoundingClientRect().height)+2},location.origin);new ResizeObserver(update).observe($('#app'));document.fonts.ready.then(update);}window.scrollTo(0,0)}else{renderHome();if(slug==='players')requestAnimationFrame(()=>$('#players').scrollIntoView());else window.scrollTo(0,0);}
 }
 window.addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReplay();});

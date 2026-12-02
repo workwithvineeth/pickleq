@@ -161,7 +161,7 @@ export interface OfficialMatch {
 
 export interface ClaimPreview { playerId: string; name: string; club: string; matches: number; wins: number; tournaments: { name: string; date: string }[] }
 export interface FoundPlayer extends Omit<ClaimPreview, 'playerId'> { playerId: string }
-export interface MyPlayer { playerId: string; name: string; club: string; claimedAt: string; duprSingles?: number; duprDoubles?: number }
+export interface MyPlayer { playerId: string; profileId?:string;rosterIds?:string[];name: string; club: string; claimedAt: string; duprSingles?: number; duprDoubles?: number }
 
 export type GoalKind = 'rating' | 'weekly-minutes' | 'drill-rate' | 'streak' | 'win-rate';
 export interface StudioGoal { kind: GoalKind; target: number; drill?: string; rating?: RatingKind }

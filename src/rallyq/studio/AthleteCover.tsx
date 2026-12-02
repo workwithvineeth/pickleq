@@ -39,7 +39,7 @@ export function AthleteCover({ player, onShare }: { player: PublicRallyPlayer; o
     <div className="athlete-chips">
       <span>DUPR doubles · <b>{rating(player.duprDoubles)}</b></span>
       <span>DUPR singles · <b>{rating(player.duprSingles)}</b></span>
-      <span>✓ Referee-scored</span>
+      <span>{player.official.length?'✓ Referee-scored':'Results appear after play'}</span>
     </div>
     <button type="button" className="btn studio-action studio-card-action" onClick={onShare}>Share my card</button>
     {player.liveEvents?.map(event => <LivePlayerMatch key={event.slug} {...event} />)}

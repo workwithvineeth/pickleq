@@ -126,7 +126,7 @@ const fromMatch = (m: NewMatchRow): Row => ({
 });
 
 const num = (v: unknown) => (v === null || v === undefined ? undefined : Number(v));
-const toMyPlayer = (r: Row): MyPlayer => ({ playerId: String(r.player_id), name: String(r.name), club: String(r.club), claimedAt: String(r.claimed_at ?? ''), duprSingles: num(r.dupr_singles), duprDoubles: num(r.dupr_doubles) });
+const toMyPlayer = (r: Row): MyPlayer => ({ playerId: String(r.player_id),profileId:s(r.profile_id),rosterIds:Array.isArray(r.roster_ids)?r.roster_ids.map(String):undefined,name: String(r.name), club: String(r.club), claimedAt: String(r.claimed_at ?? ''), duprSingles: num(r.dupr_singles), duprDoubles: num(r.dupr_doubles) });
 const toPreview = (r: Row): ClaimPreview => ({
   playerId: String(r.player_id), name: String(r.name), club: String(r.club ?? ''), matches: Number(r.matches ?? 0), wins: Number(r.wins ?? 0),
   tournaments: ((r.tournaments as Row[] | null) ?? []).map((t) => ({ name: String(t.name), date: String(t.date) })),
@@ -623,7 +623,7 @@ export class ServerBackend implements ClubBackend {
     if (patch.duprSingles !== undefined) row.dupr_singles = patch.duprSingles;
     if (patch.duprDoubles !== undefined) row.dupr_doubles = patch.duprDoubles;
     if (patch.duprId !== undefined) {
-      const v = patch.duprId?.trim() || null;
+      const v = patch.duprId?.trim().toUpperCase() || null;
       if (v && !/^[A-Za-z0-9-]{3,20}$/.test(v)) throw new ClubError('A DUPR ID is letters and numbers only');
       row.dupr_id = v;
     }

@@ -1,0 +1,37 @@
+name: Studio integration checks
+on:
+  push:
+    branches: [codex/tournament-receipt-live]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studio-integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build:club
+        env:
+          VITE_BASE: ./
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start isolated local database
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta,inbucket
+      - name: Check all SQL permissions and invariants
+        run: bash scripts/db-tests.sh

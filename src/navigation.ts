@@ -6,7 +6,7 @@ export type RouteName = Tab | 'receipts' | 'log' | 'backfill' | 'settings' | 'tr
   | 'club' | 'club-signin' | 'club-new' | 'club-join' | 'club-view' | 'club-player' | 'club-tournament' | 'club-tournament-new' | 'club-score' | 'club-sharing' | 'results'
   | 'club-desk' | 'club-streams' | 'club-scorers' | 'club-entries' | 'club-dupr' | 'club-results-dupr' | 'court' | 'helper' | 'desk'
   | 'event' | 'event-enter' | 'my-entries' | 'admin-listings' | 'admin-login' | 'demo' | 'admin' | 'admin-club' | 'events-post' | 'club-inbox'
-  | 'club-tournaments' | 'club-results' | 'club-player-studio' | 'club-claim' | 'live' | 'public-player' | 'club-tv' | 'club-social' | 'overlay' | 'wall' | 'data-privacy';
+  | 'club-tournaments' | 'club-results' | 'club-player-studio' | 'club-claim' | 'live' | 'public-player' | 'club-tv' | 'club-social' | 'overlay' | 'wall' | 'data-privacy' | 'players';
 export interface Route { name: RouteName; id?: string }
 
 const simple: RouteName[] = ['receipts', 'data-privacy', 'admin-login', 'demo', 'club-tournaments', 'club-results', 'my-entries', 'admin-listings', 'events-post', 'club', 'club-signin', 'club-new', 'home', 'train', 'stats', 'coach', 'tournaments', 'tournament-new', 'coach-settings', 'report', 'help', 'privacy', 'backfill', 'settings', 'trash', 'backup', 'ratings', 'goals', 'session-new'];
@@ -17,6 +17,7 @@ export const TABS: Tab[] = ['home', 'matches', 'events', 'train', 'stats', 'coac
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '');
+  if(path==='players')return{name:'players'};
   const overlay = /^overlay(?:\/([^?]*))?(?:\?|$)/.exec(path);
   if (overlay) {
     try { return overlay[1] ? { name: 'overlay', id: decodeURIComponent(overlay[1]) } : { name: 'overlay' }; }

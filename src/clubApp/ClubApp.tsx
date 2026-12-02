@@ -19,6 +19,7 @@ import {RallyEvent} from '../rallyq/event/RallyEvent';
 import {RallyTV} from '../rallyq/tv/RallyTV';
 import {TournamentReceipts} from '../rallyq/receipts/TournamentReceipts';
 import {PublicProfile} from '../rallyq/studio/PublicProfile';
+import {PlayerDirectory} from '../rallyq/studio/PlayerDirectory';
 import {RallySocial} from '../rallyq/social/RallySocial';
 import { WorkspaceNav, workspaceOf } from './Workspace';
 
@@ -106,6 +107,7 @@ function ClubAppWithShell({ route, go, back }: { route: Route; go: Go; back: () 
   if (route.name === 'live') return <><StagingStrip /><UpdatePrompt offlineNotice={false} inline /><RallyLive go={go} slug={route.id} /></>;
   if (route.name === 'receipts') return <><StagingStrip /><UpdatePrompt offlineNotice={false} inline /><TournamentReceipts go={go} /></>;
   if (route.name === 'public-player') return <><StagingStrip /><UpdatePrompt offlineNotice={false} inline /><PublicProfile playerId={route.id} go={go} /></>;
+  if (route.name === 'players') return <><StagingStrip /><UpdatePrompt offlineNotice={false} inline /><PlayerDirectory go={go}/></>;
   if (route.name === 'club-social' && route.id) return <><StagingStrip /><UpdatePrompt offlineNotice={false} inline /><RallySocial slug={route.id} go={go} /></>;
   if (route.name === 'club-tv' && !route.id) return <TvPicker go={go} />;
   if (route.name === 'club-social' && !route.id) return <><StagingStrip /><SocialPicker go={go} /></>;

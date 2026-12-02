@@ -9,6 +9,9 @@ import {holes} from '../holes';
 import {loadPublicPlayer,samplePublicPlayer,type PublicRallyPlayer} from '../private/backend';
 import {PlayerCardDialog,type CardRequest} from './PlayerCardDialog';
 import {ShellState,shellSource} from '../ShellState';
+import {receiptsForPlayers} from '../receipts/playerReceipts';
+import {EmbeddedReceiptCard} from '../receipts/EmbeddedReceiptCard';
+import './studioDashboard.css';
 const source=holes(raw,[
  ['<span class="chip">Signed in · Arjun</span>','<sc-if value="{{isSample}}" hint-placeholder-val="{{ false }}"><span class="chip">Demo profile</span><span class="mut" style="font-size:13px">Sample data for preview only.</span></sc-if>'],
 ])
@@ -42,8 +45,9 @@ export function PublicProfile({playerId,go}:{playerId?:string;go:Go}){
  const state=useLoad(async()=>playerId?loadPublicPlayer(playerId):samplePublicPlayer(),[playerId]);
  if(!state.data)return <ShellState name="Studio" source={SHELL} go={go} loading={state.loading} title="Player not found" message="This profile isn't available." linkLabel="Find players"/>;
  const p=state.data;
- const share=(matchId?:string)=>setCard({playerId,matchId,sample:!playerId});
- return <PrototypeScreen name="Studio" go={go} source={source} values={{...profileValues(p,tab,setTab,share,go),isSample:!playerId,athleteCover:<div className="athlete-wrap" style={{flex:'0 0 100%',minWidth:0}}><AthleteCover player={p} onShare={()=>share()}/></div>,recordCard:<PlayerRecord key={p.playerId} player={p}/>}}>
+ const receipt=receiptsForPlayers([p.playerId,...p.rosterIds??[],...p.official.map(m=>m.me)])[0];
+ const share=(matchId?:string)=>{if(receipt&&!matchId){document.getElementById('public-original-card')?.scrollIntoView({behavior:'smooth',block:'start'});return;}setCard({playerId,matchId,sample:!playerId});};
+ return <PrototypeScreen name="Studio" go={go} source={source} values={{...profileValues(p,tab,setTab,share,go),isSample:!playerId,athleteCover:<div className="athlete-wrap" style={{flex:'0 0 100%',minWidth:0}}><AthleteCover player={p} onShare={()=>share()}/>{p.profileId&&<div className="athlete-chips" style={{marginTop:16}}>{p.mine?<a className="btn" href="#/club-player-studio" onClick={e=>{e.preventDefault();go('club-player-studio');}}>Open My Studio</a>:!p.claimed&&<a className="btn" href={'#/club-claim/profile.'+p.profileId} onClick={e=>{e.preventDefault();go('club-claim','profile.'+p.profileId!);}}>Claim this profile</a>}<a className="tlink" href="#/players" onClick={e=>{e.preventDefault();go('players');}}>Find players</a></div>}{receipt&&<section id="public-original-card" className="public-original-card" aria-label="Original Tournament Receipt card"><div><span className="cap">Your latest Tournament Receipt</span><h2>{receipt.event}</h2><p>{receipt.club} · {receipt.date}</p><a className="btn" href={receipt.href}>Replay this tournament</a></div><EmbeddedReceiptCard receipt={receipt}/></section>}</div>,recordCard:<PlayerRecord key={p.playerId} player={p}/>}}>
   {card&&<PlayerCardDialog request={card} onClose={()=>setCard(undefined)}/>}
   {!p.official.length&&<section className="card" aria-label="Tournament results" style={{margin:'0 max(16px,2.4vw) 32px',padding:22}}><h2 style={{margin:0}}>No tournament results yet</h2><p className="mut" style={{margin:'6px 0 0'}}>Referee-scored tournament matches will appear here when results are saved.</p></section>}
  </PrototypeScreen>;

@@ -283,8 +283,10 @@ export class DemoBackend implements ClubBackend {
     if (patch.duprSingles !== undefined) p.duprSingles = patch.duprSingles ?? undefined;
     if (patch.duprDoubles !== undefined) p.duprDoubles = patch.duprDoubles ?? undefined;
     if (patch.duprId !== undefined) {
-      const v = patch.duprId?.trim() || undefined;
+      const v = patch.duprId?.trim().toUpperCase() || undefined;
       if (v && !/^[A-Za-z0-9-]{3,20}$/.test(v)) throw new ClubError('A DUPR ID is letters and numbers only');
+      if(p.userId&&v!==p.duprId?.trim().toUpperCase())throw new ClubError('This player is already claimed. Ask RallyQ to verify a DUPR ID correction.');
+      if(p.userId&&v&&this.s.players.some(x=>x.id!==p.id&&x.duprId?.trim().toUpperCase()===v&&x.userId&&x.userId!==p.userId))throw new ClubError('This DUPR ID already has a claimed Player Studio.');
       p.duprId = v;
     }
     this.save();

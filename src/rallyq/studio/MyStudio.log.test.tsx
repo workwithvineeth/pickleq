@@ -52,9 +52,9 @@ it('Drill or training is one choice that asks for minutes',async()=>{
  fireEvent.click(screen.getByRole('button',{name:'Save to diary'}));
  await waitFor(()=>expect(saved).toHaveLength(1));expect(saved[0]).toMatchObject({kind:'training',minutes:45,focusTags:['Third-shot drop']});
 });
-it('uses the court fallback when a player has no private photo',async()=>{
+it('keeps practice functional without an empty identity cover or invented official statistics',async()=>{
  await open();
- const cover=screen.getByRole('region',{name:'Private Athlete cover'});
- expect(cover.querySelector('.studio-cover-portrait')).toHaveAttribute('src',expect.stringContaining('club-night.jpg'));
- expect(cover).toHaveTextContent('My Studio · only you see this');
+ expect(screen.queryByRole('region',{name:'Private Athlete cover'})).toBeNull();
+ expect(screen.queryByText('Your numbers')).toBeNull();
+ expect(screen.getByRole('link',{name:'RallyQ: My Player Studio home'})).toHaveAttribute('href','#/club-player-studio');
 });

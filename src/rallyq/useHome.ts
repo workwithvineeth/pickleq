@@ -37,7 +37,7 @@ export function personalise(html:string,h:Home):string{
  if(!h.signedIn)return s;
  s=s.replace(/<a ([^>]*?)href="(?:Overview\.dc\.html|#clubs)"([^>]*)>For clubs<\/a>/g,'<a $1href="MyEntries.dc.html"$2>My entries</a>');
  // Signed-in organisers and admins: the RallyQ logo goes back to their dashboard (My clubs, or Admin for RallyQ admins), not the public Home.
- if(h.staff)s=s.replace(/(<a class="brand" )href="Main\.dc\.html"/g,'$1href="#/'+(h.route==='admin'?'admin':'club')+'"');
+ s=s.replace(/(<a class="brand" )href="Main\.dc\.html"/g,'$1href="#/'+(h.staff?(h.route==='admin'?'admin':'club'):'club-player-studio')+'"');
  if(!h.staff)s=s.replace(/(<nav class="mpanel"[^>]*>[\s\S]*?)<a [^>]*href="Account\.dc\.html"[^>]*>My Studio<\/a>/,'$1');
  return s;
 }

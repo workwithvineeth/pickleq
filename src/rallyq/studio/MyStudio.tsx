@@ -1,5 +1,5 @@
 import {PlayerCardDialog,type CardRequest} from './PlayerCardDialog';
-import {useRef} from 'react';
+import {useEffect,useRef,type ReactNode} from 'react';
 import {iso} from '../../domain/training';
 import {ratingHistory} from '../../club/playerStudio';
 import {courtCover} from './AthleteCover';
@@ -22,6 +22,8 @@ import {CoverEditor} from './CoverEditor';
 export const COVER_UPLOAD=true;
 import {signOutTo} from '../shell/Shell';
 import {appLink,shareLink} from '../../club/screens/common';
+import {StudioDashboard} from './StudioDashboard';
+import {studioFeatureSource} from './studioSections';
 const source=holes(raw,[
  // No public profile until the player is linked to one: never open the sample profile as if it were theirs.
  ['<a class="btn" href="Studio.dc.html" style="background:#0B2418;color:#D9F24A!important">See my public profile</a>','<sc-if value="{{hasProfile}}" hint-placeholder-val="{{ true }}"><a class="btn" href="Studio.dc.html" style="background:#0B2418;color:#D9F24A!important">See my public profile</a></sc-if>'],
@@ -55,7 +57,12 @@ const source=holes(raw,[
  .replace('<div class="disp" style="font-size:32px">Log a session</div>', '<h2 id="studio-log-heading" tabindex="-1" class="disp">Log a session</h2>{{sessionDetails}}')
  .replace('Name, for example Ravi', 'Opponent name')
  .replace('<div style="{{e.src}}">{{e.srcLabel}}</div>', '<div class="studio-diary-source"><span style="{{e.src}}">{{e.srcLabel}}</span>{{e.share}}</div>')
- .replace('<div><div class="cap">{{matchLabel}}</div>', '<div id="studio-match-overview" tabindex="-1"><div class="cap">{{matchLabel}}</div>');
+ .replace('<div><div class="cap">{{matchLabel}}</div>', '<div id="studio-match-overview" tabindex="-1"><div class="cap">{{matchLabel}}</div>')
+ .replace('<span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span>','<span>Earlier matches</span><span>Latest match</span>')
+ .replace(/<div style="background:#FFFFFF;border-radius:18px;padding:14px"><div class="between"><b>Get to DUPR 4\.75[\s\S]*?(?=<div style="background:#2B6E4B;color:#FFFFFF;border-radius:18px;padding:14px"><div class="between"><span class="cap")/,'')
+ .replace('Tournament results are always on your public profile. Practice, training, coach notes and goals stay private unless you switch them on here.','Official tournament results remain public. Practice is private. Coaching notes are always private and never included in shared cards. You can choose to share your training hours or goals below.')
+ .replace('Tournament matches, rating, ranking','Official tournament results and recorded DUPR');
+const featureSources=Object.fromEntries(['Overview','Log','Compare','Diary','Goals','Sharing'].map(feature=>[feature,studioFeatureSource(source,feature)]));
 
 /** Private My Player Studio, exactly as the prototype, on the owner's real matches, practice, goals and sharing. */
 /** Signed out the Player Studio welcome brings its own v1.2 shell; signed in (no studio data yet) it keeps the app frame. */
@@ -68,13 +75,16 @@ export function MyStudio({go,section}:{go:Go;section?:string}){
  const[shared,setShared]=useState('');
  const[card,setCard]=useState<CardRequest>();
  const saving=useRef(false);
+ const initialMatch=useRef(false);
+ useEffect(()=>{if(!state.data||initialMatch.current)return;const matchId=section?.startsWith('events.')?section.slice(7):undefined;if(matchId){const list=[...state.data.data.official.official].sort((a,b)=>a.playedOn.localeCompare(b.playedOn)).reverse();setUi(s=>({...s,m:Math.max(0,list.findIndex(m=>m.id===matchId)),f:'Overview'}));}initialMatch.current=true;},[state.data,section]);
  if(!state.data&&!state.loading)return <PlayerStudioOrWelcome section={section??''} go={go}/>;
  if(!state.data)return <div className="rq" style={{minHeight:'60vh',display:'grid',placeItems:'center',color:'#9FB4A6',padding:24,textAlign:'center'}}>{state.loading?'Loading your Player Studio…':<span>{state.error??'Sign in to open My Player Studio.'} <button type="button" className="tlink" onClick={()=>go('club-signin')}>Sign in →</button></span>}</div>;
  const{store,data}=state.data;const me=data.official.players[0];
  const share=sharing??data.sharing??PRIVATE_SHARING;
  const focus=(id:string)=>requestAnimationFrame(()=>document.getElementById(id)?.focus());
- const onLog=()=>{set({f:'Log',saved:false,error:''});focus('studio-log-heading');};
+ const onLog=()=>{go('club-player-studio','practice');};
  const onMatch=(id:string)=>{
+  if(!section?.startsWith('events')){go('club-player-studio','events.'+id);return;}
   const list=[...data.official.official].sort((a,b)=>a.playedOn.localeCompare(b.playedOn)).reverse();
   set({f:'Overview',m:Math.max(0,list.findIndex(m=>m.id===id)),g:1});
   focus('studio-match-overview');
@@ -103,7 +113,7 @@ export function MyStudio({go,section}:{go:Go;section?:string}){
  const practiceRate=practice.length?Math.round(practice.filter(p=>p==='won').length/practice.length*100):undefined;
  const field=(key:'date'|'partner'|'venue'|'count'|'wins', label:string, type='text')=>
   <label>{label}<input type={type} value={key==='date'?(ui.date||iso(new Date())):ui[key]} maxLength={120} onChange={e=>set({[key]:e.target.value,saved:false,error:''})}/></label>;
- Object.assign(values,{
+ const dashboardValues=Object.assign(values,{
   privateCover:<section className="studio-private-cover" aria-label="Private Athlete cover">
    <img className="studio-cover-backdrop" src={photo} alt=""/>
    <img className="studio-cover-portrait" src={photo} alt=""/>
@@ -145,7 +155,8 @@ export function MyStudio({go,section}:{go:Go;section?:string}){
  Object.assign(values,{shareProfile:()=>{void shareProfile();},shareProfileLabel:shared||'Share my profile',hasProfile:!!me,myTournaments:<div style={{display:'grid',gap:14}}><ClaimStudio go={go} claimed={data.official.players.length}/><MyTournaments go={go}/></div>,signOut:()=>{void signOutTo(go);}});
  // Motion board: the Studio numbers count up once when the page opens.
  const counted={...values,diary:values.diary.map(row=>({...row,share:row.share&&<button type="button" className="btn sm studio-action studio-card-action" onClick={row.share}>Share</button>})),practiceCount:<CountUp text={String(values.practiceCount)}/>,hours:<CountUp text={String(values.hours)}/>,serve:<CountUp text={String(values.serve)}/>};
- return <PrototypeScreen name="MyStudio" go={go} source={source} values={counted} hrefs={me?{Studio:'#/public-player/'+encodeURIComponent(me.playerId)}:undefined}>
+ const panels=Object.fromEntries(Object.entries(featureSources).map(([feature,panelSource])=>[feature,<PrototypeScreen key={feature} name="MyStudio" keepTitle go={go} source={panelSource} values={counted} hrefs={me?{Studio:'#/public-player/'+encodeURIComponent(me.profileId??me.playerId)}:undefined}/>])) as Record<'Overview'|'Log'|'Compare'|'Diary'|'Goals'|'Sharing',ReactNode>;
+ return <><StudioDashboard go={go} section={section} data={data} cover={dashboardValues.privateCover} latest={dashboardValues.latestEvent} panels={panels} selectedGame={dashboardValues.selectedGame} matchNavigation={dashboardValues.matchNavigation} onMatch={onMatch}/>
   {card&&<PlayerCardDialog request={card} onClose={()=>setCard(undefined)}/>}
- </PrototypeScreen>;
+ </>;
 }

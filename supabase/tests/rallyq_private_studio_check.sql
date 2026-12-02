@@ -38,7 +38,7 @@ select set_config('request.jwt.claims','{}',true);set local role anon;
 do $$declare p jsonb;begin
  begin perform 1 from public.practice_sessions;raise exception 'FAIL: anon raw practice read';exception when insufficient_privilege then null;end;
  p:=public.rallyq_public_player('90000000-0000-4000-8000-000000000004');
- if jsonb_array_length(p->'official')<>1 then raise exception 'FAIL: profile includes untracked final-score matches';end if;
+ if jsonb_array_length(p->'official')<>2 then raise exception 'FAIL: confirmed final-score match missing from the public record';end if;
  if p->>'cover_path' is not null then raise exception 'FAIL: private cover exposed';end if;
  if p->'shared'<>'{}'::jsonb then raise exception 'FAIL: private by default projection';end if;
  if p::text like '%rallyq-owner@example%' or p::text like '%Private Partner%' then raise exception 'FAIL: profile leaked contact or private identity';end if;
@@ -70,7 +70,7 @@ do $$declare p jsonb;begin
  if p->'live_events'->0->>'slug' is distinct from 'studio-sample-live'
    or p->'live_events'->0->'match_ids'->>0 is distinct from '90000000-0000-4000-8000-000000000010'
  then raise exception 'FAIL: public live tournament or match missing';end if;
- if jsonb_array_length(p->'official')<>1 then raise exception 'FAIL: live match counted in official records';end if;
+ if jsonb_array_length(p->'official')<>2 then raise exception 'FAIL: live match counted in official records';end if;
 end $$;
 reset role;
 update public.tournaments set is_public=false where id='90000000-0000-4000-8000-000000000006';
