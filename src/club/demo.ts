@@ -1103,7 +1103,7 @@ export class DemoBackend implements ClubBackend {
     r.studioPlayerIds=r.players.map((person,i)=>{
       const key=person.duprId?.trim().toUpperCase();
       const previous=this.s.players.find(p=>p.id===r.studioPlayerIds?.[i]&&p.clubId===r.clubId&&!p.sample);
-      const known=previous&&(previous.duprId?.trim().toUpperCase()||undefined)===key?previous:key?this.s.players.find(p=>p.clubId===r.clubId&&!p.sample&&p.duprId?.trim().toUpperCase()===key):undefined;
+      const known=previous&&(previous.duprId?.trim().toUpperCase()||undefined)===key&&(key||previous.name===person.name.trim())?previous:key?this.s.players.find(p=>p.clubId===r.clubId&&!p.sample&&p.duprId?.trim().toUpperCase()===key):undefined;
       if(known)return known.id;
       const player:ClubPlayer={id:newId(),clubId:r.clubId,name:person.name.trim(),duprId:key,duprSingles:kind==='singles'?person.dupr:undefined,duprDoubles:kind==='doubles'?person.dupr:undefined,email:cleanEmail(person.email),share:{}};
       this.s.players.push(player);return player.id;
