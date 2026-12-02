@@ -21,7 +21,9 @@ test('a visitor finds the original card and saves an Instagram Story without an 
 
 test.describe('receipts in the installed app',()=>{
   test.use({serviceWorkers:'allow'});
-  test('the active app cache preserves standalone card and Story documents',async({page})=>{
+  test('the active app cache preserves standalone card and Story documents',async({page,browserName})=>{
+    // Playwright's worker support is Chromium-only; the shared Story download journey still runs on WebKit.
+    test.skip(browserName!=='chromium','Playwright supports Service Workers only in Chromium.');
     await page.goto('#/receipts');
     await expect(page.getByRole('heading',{name:'Tournament Receipts',exact:true})).toBeVisible();
     await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller),{timeout:30000}).toBe(true);
