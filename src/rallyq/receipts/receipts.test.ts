@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import cardSource from '../../../public/receipts/central-november-open/original-cards.js?raw';
 import html from '../../../public/receipts/central-november-open/index.html?raw';
-import css from '../../../public/receipts/central-november-open/cards.css?raw';
 import { parseRoute } from '../../navigation';
 import { RECEIPTS, receiptForEvent, receiptHref } from './receipts';
 
@@ -27,7 +26,6 @@ describe('public tournament receipts', () => {
     expect(html).toContain('src="export-assets.js"');
     expect(html).toContain('src="vendor/html-to-image.js"');
     expect(html).not.toContain('https://fonts.googleapis.com');
-    expect(css).toContain('font-stretch:66%');
-    expect(css).toContain('grid-template-columns:repeat(auto-fill,minmax(250px,1fr))');
+    expect(cardSource).toContain('Archivo:wdth,wght@62..125');
   });
 });

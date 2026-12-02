@@ -17,7 +17,7 @@ describe('v1.2 shells',()=>{
   fireEvent.click(screen.getByRole('link',{name:'Sign in'}));expect(go).toHaveBeenCalledWith('club-signin');
   fireEvent.click(screen.getByRole('button',{name:'Menu'}));
   const menu=screen.getByRole('navigation',{name:'Menu'});expect(within(menu).getByRole('link',{name:'Sign in'})).toBeInTheDocument();
-  fireEvent.click(within(menu).getByRole('link',{name:'Player Studio'}));expect(go).toHaveBeenCalledWith('club-player-studio');
+  fireEvent.click(within(menu).getByRole('link',{name:'Tournament Receipts'}));expect(go).toHaveBeenCalledWith('receipts');
   expect(screen.queryByRole('navigation',{name:'Menu'})).toBeNull();
   const signoffs=document.querySelectorAll('.signoff');expect(signoffs[signoffs.length-1]).toHaveTextContent('Scores byRallyQ');
  });
