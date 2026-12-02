@@ -6,6 +6,8 @@ test('public event sharing works on a small phone without creating an entry',asy
  await page.goto('#/event/pq-demo-night');
  const share=page.getByRole('button',{name:'Share event',exact:true});
  await expect(share).toBeVisible();
+ await expect(page.getByText('Spots filled',{exact:true})).toHaveCount(0);
+ await expect(page.getByRole('img',{name:'Poster for PQ Demo Night'})).toBeVisible();
  await share.click();
  const dialog=page.getByRole('dialog',{name:'Share event'});
  await expect(dialog).toBeVisible();

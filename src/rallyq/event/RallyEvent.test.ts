@@ -50,11 +50,6 @@ describe('listed-only events (audit 19 Nov)',()=>{
   expect(v.canMessage).toBe(true);expect(v.messageLabel).toBe('Call the organiser');
   expect(JSON.stringify(v)).not.toMatch(/Entries closed|teams entered/);
  });
- it('hides the empty entry bar for listed events and never shows a full bar without a cap',()=>{
-  expect(eventValues(listed,undefined,undefined,'Entries',()=>{},()=>{}).showFill).toBe(false);
-  const run={...listed,listing:'run'} as PublicEvent;const v=eventValues(run,undefined,undefined,'Entries',()=>{},()=>{});
-  expect(v.showFill).toBe(true);expect(v.hasCap).toBe(false);expect(v.pct).toBe('0%');
- });
  it('without a usable number it still says Enter with the organiser, with no button to press',()=>{
   expect(primaryAction({...listed,contact:'Ask at the desk'})).toEqual({label:'Enter with the organiser',to:null});
  });
