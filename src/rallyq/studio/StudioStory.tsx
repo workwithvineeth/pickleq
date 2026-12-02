@@ -30,9 +30,8 @@ export function LatestEvent({ matches, onLog, onGoal, onMatch, goalExists, showL
     const lostFirst = match.games.length > 1 && (match.mySide === 'A' ? first.a < first.b : first.b < first.a);
     return matchWon(match) && (trailed || lostFirst);
   }).length;
-  const label = comebackWins >= 2 ? 'Comeback specialist'
-    : record.gamePoints > 0 && record.closed / record.gamePoints >= .75 ? 'Closer'
-      : evidence.some(m => m.games[0]?.[0]?.winner === m.match.mySide) ? 'Fast starter' : '';
+  const label = comebackWins ? `${comebackWins} recorded comeback ${comebackWins===1?'win':'wins'}`
+    : record.gamePoints > 0 ? `${record.closed} of ${record.gamePoints} recorded game points converted` : '';
   const leakId = missed > 0 ? leak.match.id : closest?.match.id;
   const wins = matches.filter(matchWon).length;
   const target = (Math.floor(wins / 10) + 1) * 10;

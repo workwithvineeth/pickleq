@@ -12,7 +12,7 @@ export interface PlayerGoal extends GoalInput {id:string}
 export interface SharingOptions {practice_results:boolean;practice_vs_tournament:boolean;training_hours:boolean;coach_notes:boolean;goals_badges:boolean}
 export const PRIVATE_SHARING:SharingOptions={practice_results:false,practice_vs_tournament:false,training_hours:false,coach_notes:false,goals_badges:false};
 export interface PublicRallyPlayer {playerId:string;name:string;club:string;city?:string;duprSingles?:number;duprDoubles?:number;ranking?:number;photoUrl?:string;liveEvents?:{slug:string;matchIds:string[]}[];official:OfficialMatch[];shared:{practiceResults?:PracticeSession[];trainingHours?:number;coachNotes?:string[];goalsBadges?:PlayerGoal[];practiceVsTournament?:{official:number;practice:number}}}
-export interface MyRallyStudio {ownerId:string;official:StudioData;practice:PracticeSession[];goals:PlayerGoal[];sharing:SharingOptions;/** Signed link to the player's own private cover photo, or null. */photo?:string|null}
+export interface MyRallyStudio {ownerId:string;official:StudioData;practice:PracticeSession[];goals:PlayerGoal[];sharing:SharingOptions;reflections?:Record<string,string>;/** Signed link to the player's own private cover photo, or null. */photo?:string|null}
 export interface PublicRallyPlayer {profileId?:string;rosterIds?:string[];claimed?:boolean;mine?:boolean}
 type Row=Record<string,unknown>;
 let client:SupabaseClient|undefined;

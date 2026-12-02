@@ -35,5 +35,6 @@ it('audit 21 Nov: a real player gets a court picture (never the sample person), 
   load.mockResolvedValue({ ...base, playerId: 'p1', official: [match('pool1', 'pool', true), match('fin', 'final', true), match('pool2', 'pool', false)] });
   const { container } = render(<PublicProfile playerId="p1" go={vi.fn()} />);
   expect(await screen.findByText('Champion · Sample Cup')).toBeInTheDocument();
-  expect(container.querySelector('.athlete-photo')).toHaveAttribute('src', expect.stringContaining('club-night.jpg'));
+  expect(container.querySelector('.hero-cutout')).toBeNull();
+  expect(container.querySelector('.studio-experience')).toHaveAttribute('style',expect.stringContaining('court-day.jpg'));
 });

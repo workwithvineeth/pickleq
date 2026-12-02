@@ -5,12 +5,12 @@ import { savePoster, sharePoster } from '../social/posterExport';
 import { matchCard, playerCard, renderCardPng, type CardSize } from './playerCards';
 import './playerCards.css';
 
-export interface CardRequest { playerId?: string; matchId?: string; sample?: boolean }
+export interface CardRequest { playerId?: string; matchId?: string; sample?: boolean;story?:boolean }
 
 export function PlayerCardDialog({ request, onClose }: { request: CardRequest; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [profile, setProfile] = useState<PublicRallyPlayer | null>();
-  const [size, setSize] = useState<CardSize>('Post 4:5');
+  const [size, setSize] = useState<CardSize>(request.story?'Story 9:16':'Post 4:5');
   const [displayName, setDisplayName] = useState('');
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
@@ -77,7 +77,7 @@ export function PlayerCardDialog({ request, onClose }: { request: CardRequest; o
     </header>
     {!matchId && <div className="player-card-controls" role="group" aria-label="Card size">
       <button type="button" aria-pressed={size === 'Post 4:5'} onClick={() => { setStatus(''); setSize('Post 4:5'); }}>4:5 Feed</button>
-      <button type="button" aria-pressed={size === 'Story 9:16'} onClick={() => { setStatus(''); setSize('Story 9:16'); }}>9:16 Status</button>
+      <button type="button" aria-pressed={size === 'Story 9:16'} onClick={() => { setStatus(''); setSize('Story 9:16'); }}>9:16 Instagram Story</button>
     </div>}
     {!matchId && profile === null && <label className="player-card-name">Name on card
       <input value={displayName} maxLength={80} placeholder="RallyQ player" onChange={e => { setImage(undefined); setDisplayName(e.target.value); }} />
