@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {currentTheme,subscribeTheme} from '../../theme';
-function Themed({children,className}:{children:ReactNode;className:string}){
+export function Themed({children,className}:{children:ReactNode;className:string}){
  const[day,setDay]=useState(currentTheme()==='light');
  useEffect(()=>subscribeTheme(()=>setDay(currentTheme()==='light')),[]);
  return <div className={(day?'rq day ':'rq ')+className}>{children}</div>;

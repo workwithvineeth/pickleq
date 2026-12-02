@@ -4,6 +4,8 @@ import {liveWinBar,winBarHtml} from '../../club/winBar';
 import {useState} from 'react';
 import {entryFeeLine} from './fee';
 import {MessageSheet,StickyEnter} from './EventExtras';
+import {EventShare} from './EventShare';
+import {EventPoster} from './EventPoster';
 import {callHref,contactHref} from './contact';
 export {contactHref} from './contact';
 // Owner approval is required before contact details can leave through a public link.
@@ -30,9 +32,10 @@ const R:[string,string][]=[
  ['<span class="chip">Men’s doubles</span><span class="chip">Women’s doubles</span><span class="chip">Mixed</span><span class="chip">4 courts</span>','<sc-for list="{{cats}}" as="c" hint-placeholder-count="3"><span class="chip">{{c}}</span></sc-for>'],
  ['font-weight:800;font-size:18px">CC</div>','font-weight:800;font-size:18px;overflow:hidden"><sc-if value="{{logoUrl}}" hint-placeholder-val="{{ false }}"><img src="{{logoUrl}}" alt="{{clubName}} logo" style="width:100%;height:100%;object-fit:contain"></sc-if><sc-if value="{{noLogo}}" hint-placeholder-val="{{ true }}">{{clubMark}}</sc-if></div>'],
  ['font-size:20px">Cedar at Maple Courts</div>','font-size:20px">{{hostLine}}</div>'],
- // Listed events show no entry count; the bar only shows against a real cap, so it never looks full at 0.
+ // The public event promotes entry details and the poster, without an occupancy card.
  ['<div class="card" style="padding:20px"><div class="cap">Spots filled</div><div class="row" style="align-items:baseline;margin-top:6px"><span class="n acc" style="font-size:56px">{{filled}}</span><span class="mut">of 32 teams</span></div><div class="bar" style="margin-top:12px"><i style="width:{{pct}}"></i></div></div>',
-  '<sc-if value="{{showFill}}" hint-placeholder-val="{{ true }}"><div class="card" style="padding:20px"><div class="cap">Spots filled</div><div class="row" style="align-items:baseline;margin-top:6px"><span class="n acc" style="font-size:56px">{{filled}}</span><span class="mut">{{capLabel}}</span></div><sc-if value="{{hasCap}}" hint-placeholder-val="{{ true }}"><div class="bar" style="margin-top:12px"><i style="width:{{pct}}"></i></div></sc-if></div></sc-if>'],
+  ''],
+ ['<div class="wrap ev20-body" style="padding-block:28px 64px;display:flex;flex-direction:column;gap:22px">','<div class="wrap ev20-body" style="padding-block:28px 64px;display:flex;flex-direction:column;gap:22px">{{poster}}'],
  ['[YOUR PRICE] per team','{{entryLine}}'],
  ['Pay the club directly at the venue desk. Entries close Friday, 13 November at 9 pm.','{{entryNote}}'],
  ['Final · 8:15 pm','{{finalLabel}}'],
@@ -41,7 +44,7 @@ const R:[string,string][]=[
  ['Cedar desk on WhatsApp: [CLUB NUMBER]','{{infoContact}}'],
  ['<div class="cap">Entry</div><div style="font-weight:700">','<div class="cap">Entry fee</div><div style="font-weight:700">'],
  // One primary button that follows the event: results, live, enter, or message the organiser.
- ['<button class="btn" onClick="{{join}}">{{joinLabel}}</button>','<button class="btn" data-hero-cta onClick="{{join}}" disabled="{{joinOff}}">{{joinLabel}}</button><sc-if value="{{canMessage}}" hint-placeholder-val="{{ false }}"><button class="btn ghost" onClick="{{message}}">{{messageLabel}}</button></sc-if>'],
+ ['<button class="btn" onClick="{{join}}">{{joinLabel}}</button>','<button class="btn" data-hero-cta onClick="{{join}}" disabled="{{joinOff}}">{{joinLabel}}</button><button class="btn ghost" onClick="{{share}}">Share event</button><sc-if value="{{canMessage}}" hint-placeholder-val="{{ false }}"><button class="btn ghost" onClick="{{message}}">{{messageLabel}}</button></sc-if>'],
  // Public entries carry no status: show the column only for the per-category rows (Open / Closed).
  ['<th>Status</th>','<sc-if value="{{hasStatus}}" hint-placeholder-val="{{ true }}"><th>Status</th></sc-if>'],
  ['<td><span class="{{e.cls}}">{{e.st}}</span></td>','<sc-if value="{{hasStatus}}" hint-placeholder-val="{{ true }}"><td><span class="{{e.cls}}">{{e.st}}</span></td></sc-if>']];
@@ -50,6 +53,7 @@ const SHELL=shellSource(raw);
 const SF_CARD='<span class="chip live">Live</span><span class="cap">{{m.court}}</span></div><div class="score" style="margin-top:8px"><span class="t">{{m.a}}</span><span class="n acc" style="font-size:20px">{{m.sa}}</span><span class="t">{{m.b}}</span><span class="n" style="font-size:20px">{{m.sb}}</span></div></div></sc-for>';
 const source=holes(raw,R).replace(SF_CARD,'<span class="{{m.chip}}">{{m.st}}</span><span class="cap">{{m.court}}</span></div><div class="score" style="margin-top:8px"><span class="t">{{m.a}}</span><span class="n acc" style="font-size:20px">{{m.sa}}</span><span class="t">{{m.b}}</span><span class="n" style="font-size:20px">{{m.sb}}</span></div>'+winBarHtml('m.win')+'</div></sc-for>');
 
+export {source as eventSource};
 const mark=(club:string)=>club.split(/\s+/).filter(Boolean).slice(0,3).map(w=>w[0]).join('').toUpperCase();
 type Tab='Entries'|'Pools'|'Knockout'|'Info';
 /** "Club at Venue", unless the venue already names the club ("Cedar Club, Maple Road"): then just the venue. */
@@ -83,13 +87,12 @@ export function eventValues(e:PublicEvent,d:PublicTournament|undefined,logoUrl:s
  const listed=isListedUpcoming(e),reach=listed&&LISTED_CONTACT_ENABLED;
  // Listed: the second button calls the organiser. Run on RallyQ: "Message the club" stays off until the owner approves.
  const fee=entryFeeLine(e.divisions),canMessage=reach?!!callHref(e.contact):MESSAGE_CLUB_ENABLED&&!!contactHref(e.contact);
- const taken=e.divisions.reduce((s,x)=>s+x.taken,0);
- const caps=e.divisions.map(x=>(x.rules as {maxEntries?:number}).maxEntries).filter((n):n is number=>typeof n==='number');const cap=caps.length===e.divisions.length&&caps.length?caps.reduce((a,b)=>a+b,0):0;
  const live=e.status==='live';
  const entries=d?d.entries.map((x,i)=>({no:String(i+1).padStart(2,'0'),team:x.names.join(' / '),cat:d.divisions.find(v=>v.id===x.divisionId)?.name??'',dupr:duprLineOf(d,x.id).replace(/^DUPR /,'')||'—',st:'',cls:''})):e.divisions.map((x,i)=>({no:String(i+1).padStart(2,'0'),team:x.taken+' teams entered',cat:x.name,dupr:'—',st:e.registrationOpen?'Open':'Closed',cls:e.registrationOpen?'chip ball':'chip'}));
  const primary=primaryAction(e);
  return {
-  hasStatus:!d&&!listed,showFill:!listed,hasCap:cap>0,messageLabel:reach?'Call the organiser':'Message the club',
+  hasStatus:!d&&!listed,messageLabel:reach?'Call the organiser':'Message the club',
+  poster:e.posterUrl?<EventPoster key={e.posterUrl} src={e.posterUrl} name={e.name}/>:null,
   eventName:e.name,clubName:e.club,clubMark:mark(e.club),logoUrl:logoUrl??'',noLogo:!logoUrl,
   // "Hosted by" names the club; the venue is already in the date line above (audit 19 Nov).
   hostLine:e.club,
@@ -99,7 +102,6 @@ export function eventValues(e:PublicEvent,d:PublicTournament|undefined,logoUrl:s
   tabs:(['Entries','Pools','Knockout','Info'] as Tab[]).map(n=>({name:n,cls:n===tab?'tab on':'tab',pick:()=>setTab(n)})),
   isEntries:tab==='Entries',isPools:tab==='Pools',isKo:tab==='Knockout',isInfo:tab==='Info',
   entries:listed&&!d?e.divisions.map((x,i)=>({no:String(i+1).padStart(2,'0'),team:'Enter with the organiser',cat:x.name,dupr:'—',st:'',cls:''})):entries,
-  filled:taken,capLabel:listed?'':cap?'of '+cap+' teams':'teams entered',pct:(cap?Math.min(100,Math.round(taken/cap*100)):0)+'%',
   entryLine:fee||(e.registrationOpen?'Entries open':listed?'Enter with the organiser':'Entries closed'),canMessage,message:()=>act(reach?'call':'contact'),entryNote:listed?(reach&&contactHref(e.contact)?'Enter with the organiser: message them on WhatsApp or call.':'Enter with the organiser. Ask the host club for their number.'):e.entriesClose?'Entries close '+friendlyDate(e.entriesClose.slice(0,10))+'.':e.upiId?'Pay the club by UPI after you enter.':'Pay the club at the desk.',
   join:()=>{if(primary.to)act(primary.to);},joinLabel:primary.label,joinOff:!primary.to,
   pools:d?poolTables(d):[],qf:d?koRows(d,'qf'):[],sf:d?koRows(d,'sf'):[],finalLabel:'Final',
@@ -108,7 +110,7 @@ export function eventValues(e:PublicEvent,d:PublicTournament|undefined,logoUrl:s
 }
 /** Public event page in the exact prototype layout. Entering still uses the existing entry form. */
 export function RallyEvent({slug,go}:{slug:string;go:Go}){
- const[tab,setTab]=useState<Tab>('Entries'),[msg,setMsg]=useState(false);
+ const[tab,setTab]=useState<Tab>('Entries'),[msg,setMsg]=useState(false),[sharing,setSharing]=useState(false);
  const state=useLoad(()=>findEvent(slug),[slug]);
  const logo=useLoad(async()=>state.data?state.data.src.publicClubLogo(slug).catch(()=>null):null,[state.data,slug]);
  const scores=usePublicScores(state.data?.event.drawn||state.data?.event.results?slug:'');
@@ -122,8 +124,9 @@ export function RallyEvent({slug,go}:{slug:string;go:Go}){
   else if(MESSAGE_CLUB_ENABLED&&contactHref(e.contact))setMsg(true);};
  const primary=primaryAction(e);
  const receipt=receiptForEvent(e);
- return <PrototypeScreen name="Event" className="event20" go={go} source={source} values={eventValues(e,scores.data??undefined,logo.data?.logoUrl,tab,setTab,act)}>
+ return <PrototypeScreen name="Event" className="event20" go={go} source={source} values={{...eventValues(e,scores.data??undefined,logo.data?.logoUrl,tab,setTab,act),share:()=>setSharing(true)}}>
   {receipt&&<section aria-label="Tournament Receipts" style={{margin:"0 max(16px,2.4vw) 28px"}}><a className="btn" href={receiptHref(receipt.slug)}>Find your Tournament Receipt</a></section>}
+  {sharing&&<EventShare slug={slug} name={e.name} onClose={()=>setSharing(false)}/>}
   <StickyEnter label={primary.label} disabled={!primary.to} onClick={()=>{if(primary.to)act(primary.to);}}/>
   {MESSAGE_CLUB_ENABLED&&msg&&<MessageSheet eventName={e.name} club={e.club} href={contactHref(e.contact)!} onClose={()=>setMsg(false)}/>}
  </PrototypeScreen>;
