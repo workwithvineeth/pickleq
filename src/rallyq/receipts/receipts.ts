@@ -1,5 +1,8 @@
-/** Published, read-only tournament receipts. Each edition preserves its event's card design. */
-export const RECEIPTS = [{ slug: 'central-november-open', name: 'Central November Open', club: 'Pickleball Central', date: '2026-11-28', city: 'Hyderabad', players: 42 }] as const;
+import catalogue from '../../../public/receipts/catalogue.json?raw';
+
+interface PublishedReceipt { slug: string; name: string; club: string; date: string; city: string; players: number }
+/** Real event records belong to the published catalogue, separate from fictional sample screens. */
+export const RECEIPTS: readonly PublishedReceipt[] = JSON.parse(catalogue);
 
 export function receiptHref(slug: string, player?: string, base = import.meta.env.BASE_URL) {
   return `${base}receipts/${encodeURIComponent(slug)}/${player ? '#' + encodeURIComponent(player) : ''}`;
