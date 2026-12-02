@@ -32,7 +32,7 @@ export function mainValues(state:MainState,setState:(patch:Partial<MainState>)=>
     menuOpen:state.menu,toggleMenu:()=>setState({menu:!state.menu}),
     cards:[
       {t:'Live scores',d:'Referees score on their phones. Players and families follow every court from anywhere.',to:'#/live',cta:'See live scores'},
-      {t:'Player Studio',d:'Your own profile, stats and match history, built from the games you play.',to:'#/club-player-studio',cta:'Open Player Studio'},
+      {t:'Tournament Receipts',d:'Your results, Match DNA and living player card. Find yourself and save your day.',to:'#/receipts',cta:'Find your receipt'},
       {t:'Tournament desk',d:'Entries, draw, courts and results for the organiser, all in one place.',to:'#/events',cta:'See events'}
     ],
     events:comingUp(data.events),

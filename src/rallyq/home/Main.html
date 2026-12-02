@@ -70,13 +70,13 @@ a{color:#D9F24A}a:hover{color:#F1F4EA}
 <nav class="nav hnav" aria-label="Main"><a class="{{navWhat}}" data-nav="what" href="#what">What RallyQ does</a><a class="{{navComing}}" data-nav="coming" href="#coming">Coming up</a><a class="{{navFirst}}" data-nav="first" href="#first">Our first tournament</a><a class="{{navClubs}}" data-nav="clubs" href="#clubs">For clubs</a></nav>
 <div class="right"><a class="tlink" href="Overview.dc.html" style="color:#F1F4EA!important">Sign in</a><button class="mode" aria-label="{{modeLabel}}" onClick="{{flipMode}}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{modeIcon}}"></path></svg></span></button><button class="menu" aria-label="Menu" onClick="{{toggleMenu}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div>
 </div></header>
-<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="mpanel" aria-label="Menu" style="position:relative;z-index:20"><a class="{{navWhat}}" href="#what">What RallyQ does</a><a class="{{navComing}}" href="#coming">Coming up</a><a class="{{navFirst}}" href="#first">Our first tournament</a><a class="{{navClubs}}" href="#clubs">For clubs</a><a href="Live.dc.html">Live scores</a><a href="Studio.dc.html">Player Studio</a><a href="Overview.dc.html">Sign in</a></nav></sc-if>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="mpanel" aria-label="Menu" style="position:relative;z-index:20"><a class="{{navWhat}}" href="#what">What RallyQ does</a><a class="{{navComing}}" href="#coming">Coming up</a><a class="{{navFirst}}" href="#first">Our first tournament</a><a class="{{navClubs}}" href="#clubs">For clubs</a><a href="Live.dc.html">Live scores</a><a href="#/receipts">Tournament Receipts</a><a href="Overview.dc.html">Sign in</a></nav></sc-if>
 
 <div class="wrap hbody">
 <div class="cap" style="color:#DDE7DC">Hyderabad pickleball</div>
 <h1 class="disp hh"><span class="l1">Your court.</span> <span class="l2">The main event.</span></h1>
 <p class="lede">Live scores, player profiles and match-day tools for your local tournaments.</p>
-<div class="cta"><a class="btn hbtn" href="HeroCta.dc.html">{{heroCta}} <span aria-hidden="true">→</span></a></div>
+<div class="cta"><a class="btn hbtn" href="HeroCta.dc.html">{{heroCta}} <span aria-hidden="true">→</span></a><a class="btn ghost" href="#/receipts">Find your Tournament Receipt</a></div>
 </div>
 <div class="hill"><div class="segs" role="group" aria-label="Hero photos"><sc-for list="{{segs}}" as="g" hint-placeholder-count="3"><button class="{{g.cls}}" aria-label="{{g.label}}" onClick="{{g.pick}}"><i></i></button></sc-for></div><span class="tag">Illustration</span></div>
 </section>
@@ -126,7 +126,7 @@ a{color:#D9F24A}a:hover{color:#F1F4EA}
 
 <footer class="foot"><div class="wrap between" style="flex-wrap:wrap;gap:12px">
 <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true" style="--c:#9FB4A6;--a:#D9F24A;width:22px;height:22px"><use href="#fq"></use></svg><span class="word" style="font-size:18px">RallyQ</span><span style="margin-left:8px">Your court. The main event.</span></div>
-<div class="row" style="gap:18px;flex-wrap:wrap"><a href="Event.dc.html">Events</a><a href="Live.dc.html">Live scores</a><a href="Studio.dc.html">Player Studio</a><span>Hyderabad · rallyq.in</span></div>
+<div class="row" style="gap:18px;flex-wrap:wrap"><a href="Event.dc.html">Events</a><a href="Live.dc.html">Live scores</a><a href="#/receipts">Tournament Receipts</a><span>Hyderabad · rallyq.in</span></div>
 </div></footer>
 </div>
 </x-dc>

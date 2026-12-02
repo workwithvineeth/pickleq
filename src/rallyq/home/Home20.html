@@ -163,17 +163,17 @@ a{color:#D9F24A}a:hover{color:#F1F4EA}
 
 <header class="hdr" style="position:relative;z-index:20"><div class="wrap">
 <a class="brand" href="Main.dc.html"><svg viewBox="0 0 100 100" aria-hidden="true" style="--c:#F1F4EA;--a:#D9F24A"><use href="#fq"></use></svg><span class="word" style="color:#F1F4EA">RallyQ</span></a>
-<nav class="nav hnav" aria-label="Main"><sc-if value="{{hasToday}}" hint-placeholder-val="{{ false }}"><a class="{{navWhat}}" data-nav="what" href="#what">On court today</a></sc-if><a class="{{navComing}}" data-nav="coming" href="#coming">On the calendar</a><a class="{{navFirst}}" data-nav="first" href="#first">Player Studio</a><a class="{{navClubs}}" data-nav="clubs" href="#clubs">For clubs</a></nav>
+<nav class="nav hnav" aria-label="Main"><sc-if value="{{hasToday}}" hint-placeholder-val="{{ false }}"><a class="{{navWhat}}" data-nav="what" href="#what">On court today</a></sc-if><a class="{{navComing}}" data-nav="coming" href="#coming">On the calendar</a><a class="{{navFirst}}" data-nav="first" href="#first">Tournament Receipts</a><a class="{{navClubs}}" data-nav="clubs" href="#clubs">For clubs</a></nav>
 <div class="right"><a class="tlink" href="Overview.dc.html" style="color:#F1F4EA!important">Sign in</a><button class="mode" aria-label="{{modeLabel}}" onClick="{{flipMode}}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{modeIcon}}"></path></svg></span></button><button class="menu" aria-label="Menu" onClick="{{toggleMenu}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div>
 </div></header>
-<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="mpanel" aria-label="Menu" style="position:relative;z-index:20"><sc-if value="{{hasToday}}" hint-placeholder-val="{{ false }}"><a class="{{navWhat}}" href="#what">On court today</a></sc-if><a class="{{navComing}}" href="#coming">On the calendar</a><a class="{{navFirst}}" href="#first">Player Studio</a><a class="{{navClubs}}" href="#clubs">For clubs</a><a href="Live.dc.html">Live scores</a><a href="Event.dc.html">Events</a><a href="Overview.dc.html">Sign in</a></nav></sc-if>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="mpanel" aria-label="Menu" style="position:relative;z-index:20"><sc-if value="{{hasToday}}" hint-placeholder-val="{{ false }}"><a class="{{navWhat}}" href="#what">On court today</a></sc-if><a class="{{navComing}}" href="#coming">On the calendar</a><a class="{{navFirst}}" href="#first">Tournament Receipts</a><a class="{{navClubs}}" href="#clubs">For clubs</a><a href="Live.dc.html">Live scores</a><a href="Event.dc.html">Events</a><a href="Overview.dc.html">Sign in</a></nav></sc-if>
 
 <div class="wrap hbody">
 <div style="min-width:0">
 <sc-if value="{{chip}}" hint-placeholder-val="{{ false }}"><span class="{{chipCls}}"><span class="pdot" aria-hidden="true"></span>{{chip}}</span></sc-if>
 <h1 class="disp hh"><span class="l1">Your court.</span> <span class="l2">The main event.</span></h1>
 <p class="lede">Enter club tournaments, follow every point live, and keep every result that matters. Built for Hyderabad’s pickleball clubs.</p>
-<div class="cta"><a class="btn hbtn" href="HeroCta.dc.html">{{heroCta}} <span aria-hidden="true">→</span></a></div>
+<div class="cta"><a class="btn ghost" href="#/receipts">Find your Tournament Receipt</a><a class="btn hbtn" href="HeroCta.dc.html">{{heroCta}} <span aria-hidden="true">→</span></a></div>
 </div>
 {{matchCentre}}
 </div>
@@ -204,12 +204,12 @@ a{color:#D9F24A}a:hover{color:#F1F4EA}
 
 <section class="sec hm-sec" id="first" data-section="first"><div class="wrap">
 <div class="cover20"><div class="in">
-<span class="tag">Sample player</span>
-<span class="cap" style="color:#BFD0C4">Player Studio</span>
+<span class="tag">Central November Open · 28 Nov 2026</span>
+<span class="cap" style="color:#BFD0C4">Tournament Receipts</span>
 <h2 class="disp h2" style="color:#F1F4EA">You played it.<br><span class="acc">Now you own the story.</span></h2>
 <p style="color:#BFD0C4;margin:0;max-width:460px">Every referee-scored match adds another chapter: the comeback, the run, the point you stole. Drawn from your real rallies, never guessed.</p>
-<div class="stat"><div><b>12–10</b><small>won from 4–9 down</small></div><div><b>7</b><small>points in a row</small></div><div><b>24–14</b><small>season</small></div></div>
-<div><a class="btn" href="Studio.dc.html">Open my Player Studio</a></div>
+<div class="stat"><div><b>42</b><small>player receipts</small></div><div><b>99</b><small>matches</small></div><div><b>3,077</b><small>rallies tracked</small></div></div>
+<div><a class="btn" href="#/receipts">Find your receipt</a></div>
 </div></div>
 </div></section>
 
@@ -230,7 +230,7 @@ a{color:#D9F24A}a:hover{color:#F1F4EA}
 
 <footer class="foot"><div class="wrap between" style="flex-wrap:wrap;gap:12px">
 <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true" style="--c:#9FB4A6;--a:#D9F24A;width:22px;height:22px"><use href="#fq"></use></svg><span class="word" style="font-size:18px">RallyQ</span><span style="margin-left:8px">Your court. The main event.</span></div>
-<div class="row" style="gap:18px;flex-wrap:wrap"><a href="Event.dc.html">Events</a><a href="Live.dc.html">Live scores</a><a href="Studio.dc.html">Player Studio</a><span>Hyderabad · rallyq.in</span></div>
+<div class="row" style="gap:18px;flex-wrap:wrap"><a href="Event.dc.html">Events</a><a href="Live.dc.html">Live scores</a><a href="#/receipts">Tournament Receipts</a><span>Hyderabad · rallyq.in</span></div>
 </div></footer>
 </div>
 </x-dc>

@@ -1,3 +1,4 @@
+import {receiptForEvent,receiptHref} from '../receipts/receipts';
 import {duprLineOf,teamWithDupr} from '../../club/duprText';
 import {liveWinBar,winBarHtml} from '../../club/winBar';
 import {useState} from 'react';
@@ -120,7 +121,9 @@ export function RallyEvent({slug,go}:{slug:string;go:Go}){
   else if(isListedUpcoming(e)&&LISTED_CONTACT_ENABLED){const wa=contactHref(e.contact);if(wa)window.open(wa,'_blank','noopener');}
   else if(MESSAGE_CLUB_ENABLED&&contactHref(e.contact))setMsg(true);};
  const primary=primaryAction(e);
+ const receipt=receiptForEvent(e);
  return <PrototypeScreen name="Event" className="event20" go={go} source={source} values={eventValues(e,scores.data??undefined,logo.data?.logoUrl,tab,setTab,act)}>
+  {receipt&&<section aria-label="Tournament Receipts" style={{margin:"0 max(16px,2.4vw) 28px"}}><a className="btn" href={receiptHref(receipt.slug)}>Find your Tournament Receipt</a></section>}
   <StickyEnter label={primary.label} disabled={!primary.to} onClick={()=>{if(primary.to)act(primary.to);}}/>
   {MESSAGE_CLUB_ENABLED&&msg&&<MessageSheet eventName={e.name} club={e.club} href={contactHref(e.contact)!} onClose={()=>setMsg(false)}/>}
  </PrototypeScreen>;
