@@ -21,7 +21,7 @@ test('RallyQ home: top menu scrolls to each section, clears the header and highl
  await page.route('https://*.supabase.co/**',r=>r.fulfill({json:[]}));await page.emulateMedia({reducedMotion:'reduce'});
  await page.setViewportSize({width:1280,height:800});await page.goto('#/home');
  const nav=page.getByRole('navigation',{name:'Main'});
- for(const [label,id] of [['On the calendar','coming'],['Player Studio','first'],['For clubs','clubs']]){
+ for(const [label,id] of [['On the calendar','coming'],['Tournament Receipts','first'],['For clubs','clubs']]){
   await nav.getByRole('link',{name:label}).click();
   await expect.poll(()=>page.evaluate(i=>Math.round(document.getElementById(i)!.getBoundingClientRect().top),id),{timeout:5000}).toBeLessThan(120);
   // Never hidden behind the fixed header: the section starts below it.
