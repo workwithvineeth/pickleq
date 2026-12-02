@@ -84,7 +84,7 @@ export function MyStudio({go,section}:{go:Go;section?:string}){
  const focus=(id:string)=>requestAnimationFrame(()=>document.getElementById(id)?.focus());
  const onLog=()=>{go('club-player-studio','practice');};
  const onMatch=(id:string)=>{
-  if(!section?.startsWith('events')){go('club-player-studio','events.'+id);return;}
+  if(section!=='events.'+id){go('club-player-studio','events.'+id);return;}
   const list=[...data.official.official].sort((a,b)=>a.playedOn.localeCompare(b.playedOn)).reverse();
   set({f:'Overview',m:Math.max(0,list.findIndex(m=>m.id===id)),g:1});
   focus('studio-match-overview');

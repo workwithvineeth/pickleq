@@ -4,6 +4,7 @@ import { STAGE_LABEL } from '../../club/types';
 import { canEmbedStream, useCourtStreams } from '../live/useStreams';
 import type { PublicRallyPlayer } from '../private/backend';
 import { studioMatchesOf, studioRecord, matchWon, matchKind } from './records';
+import {matchMoment} from './studioMoments';
 import './athleteCover.css';
 
 export const courtCover = import.meta.env.BASE_URL + 'rallyq/photos/desktop/club-night.jpg';
@@ -63,7 +64,7 @@ export function PlayerRecord({ player,format,onFormat }: { player: PublicRallyPl
     <dl className="athlete-tiles">
       <div><dt>Matches</dt><dd>{record.played}</dd></div>
       <div><dt>{kind === 'doubles' ? 'Doubles' : 'Singles'} win rate</dt><dd>{record.rate === undefined ? '—' : `${record.rate}%`}</dd></div>
-      <div><dt>Best run</dt><dd>{record.bestRun || '—'}</dd></div>
+      <div><dt>Best run</dt><dd>{Math.max(0,...matches.map(m=>matchMoment(m).run)) || '—'}</dd></div>
       <div><dt>DUPR</dt><dd>{rating(kind === 'doubles' ? player.duprDoubles : player.duprSingles)}</dd></div>
     </dl>
     <div className="athlete-chips"><strong>Last {form.length}</strong>{form.map(m => <span className={matchWon(m) ? 'athlete-win' : ''} key={m.id} aria-label={matchWon(m) ? 'Win' : 'Loss'}>{matchWon(m) ? 'W' : 'L'}</span>)}</div>

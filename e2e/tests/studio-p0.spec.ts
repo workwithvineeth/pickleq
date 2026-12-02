@@ -107,7 +107,7 @@ test('Studio covers, latest official event and a private practice match', async 
   await expect(account.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    const targets = await account.locator('a, button').evaluateAll(items => items.map(item => {
+    const targets = await account.locator('a, button').evaluateAll(items => items.filter(item=>item.getClientRects().length>0).map(item => {
       const target = item.getBoundingClientRect();
       const text = document.createRange();
       text.selectNodeContents(item);
