@@ -51,6 +51,13 @@ test('four Studio destinations and logo preserve player context; an ID never cla
  await expect(page.getByRole('link',{name:'View profile',exact:true})).toHaveAttribute('href',`#/public-player/${PROFILE}`);
 });
 
+test('Story returns to a public player profile and rejects external return addresses',async({page})=>{
+ await page.goto('receipts/central-november-open/?story=1&return='+encodeURIComponent('#/public-player/'+PBC)+'#akash-dhingra');
+ await expect(page.getByRole('link',{name:'Back to player profile',exact:true})).toHaveAttribute('href','../../#/public-player/'+PBC);
+ await page.goto('receipts/central-november-open/?story=1&return='+encodeURIComponent('https://example.test/redirect')+'#akash-dhingra');
+ await expect(page.getByRole('link',{name:'Back to My Studio',exact:true})).toHaveAttribute('href','../../#/club-player-studio');
+});
+
 test('the claimed PBC profile retains its original living card and exports a real Story PNG inside Studio',async({page})=>{
  await fixture(page,true);
  await page.goto('#/club-player-studio');
@@ -58,14 +65,16 @@ test('the claimed PBC profile retains its original living card and exports a rea
  await expect(iframe.getByText('Your living player card',{exact:true})).toBeVisible();
  await expect(iframe.locator('.pcard')).toHaveCount(0);
  await iframe.getByRole('button',{name:'Instagram Story',exact:true}).click();
- const save=iframe.getByRole('button',{name:'Save story image',exact:true});
+ await expect(page).toHaveURL(/receipts\/central-november-open\/\?story=1&return=%23%2Fclub-player-studio#akash-dhingra$/);
+ const save=page.getByRole('button',{name:'Save story image',exact:true});
  await expect(save).toBeEnabled();
  const downloadPromise=page.waitForEvent('download');await save.click();const download=await downloadPromise;
  expect(download.suggestedFilename()).toBe('rallyq-akash-dhingra-instagram-story.png');
  const bytes=await readFile((await download.path())!);
  expect([...bytes.subarray(0,8)]).toEqual([137,80,78,71,13,10,26,10]);
  expect([bytes.readUInt32BE(16),bytes.readUInt32BE(20)]).toEqual([1080,1920]);
- await iframe.getByRole('button',{name:'Close Instagram Story',exact:true}).click();
+ await page.getByRole('link',{name:'Back to My Studio',exact:true}).click();
+ await expect(page).toHaveURL(/#\/club-player-studio$/);
  await expect(page.getByRole('link',{name:'Open full Tournament Receipt'})).toHaveAttribute('href',/\/receipts\/central-november-open\/#akash-dhingra$/);
  for(const width of [320,390,1280]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);}
 });

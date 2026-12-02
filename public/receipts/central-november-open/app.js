@@ -226,7 +226,7 @@ function openShare(){
   $('#local-share-note').textContent=location.protocol==='file:'||['127.0.0.1','localhost'].includes(location.hostname)?'This is a local preview. Download a story to share now; receipt links will work for other people once hosted.':'';
   if(!$('#share-dialog').open)$('#share-dialog').showModal();
 }
-function bindActions(){$$('[data-share]').forEach(b=>b.addEventListener('click',openShare));$$('[data-copy]').forEach(b=>b.addEventListener('click',copyLink));$$('[data-instagram-story]').forEach(b=>b.addEventListener('click',openInstagramStory));}
+function bindActions(){$$('[data-share]').forEach(b=>b.addEventListener('click',openShare));$$('[data-copy]').forEach(b=>b.addEventListener('click',copyLink));$$('[data-instagram-story]').forEach(b=>b.addEventListener('click',embeddedCard?()=>{window.top.location.href=location.origin+location.pathname+'?story=1&return='+encodeURIComponent(window.top.location.origin===location.origin?window.top.location.hash:'#/club-player-studio')+'#'+activePlayer.slug;}:openInstagramStory));}
 $('#close-share').addEventListener('click',()=>$('#share-dialog').close());
 $('#share-dialog').addEventListener('click',e=>{if(e.target===$('#share-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
 $('#dialog-copy').addEventListener('click',copyLink);
@@ -352,5 +352,5 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReplay();});
-if(players.length)route();else $('#app').innerHTML='<div class="wrap" style="padding:80px 0"><h1>Tournament Receipt</h1><p>The reference results have not loaded. Please refresh the page.</p></div>';
+if(players.length){route();if(new URLSearchParams(location.search).get('story')==='1'&&activePlayer){const back=document.createElement('a');back.className='secondary';const requested=new URLSearchParams(location.search).get('return')||'#/club-player-studio';const safeReturn=/^#\/(?:club-player-studio(?:\/[^?#]*)?|public-player\/[a-zA-Z0-9-]+)$/.test(requested)?requested:'#/club-player-studio';back.href='../../'+safeReturn;back.textContent=safeReturn.startsWith('#/public-player/')?'Back to player profile':'Back to My Studio';$('#story-dialog .actions').append(back);void openInstagramStory();}}else $('#app').innerHTML='<div class="wrap" style="padding:80px 0"><h1>Tournament Receipt</h1><p>The reference results have not loaded. Please refresh the page.</p></div>';
 
