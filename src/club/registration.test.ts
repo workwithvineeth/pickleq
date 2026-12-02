@@ -47,6 +47,7 @@ describe('Entry rules (same as the club server)', () => {
   });
   it('checks DUPR IDs', () => {
     expect(entryProblem('singles', {}, [{ ...P('A', '9800000001', 'm', 30), duprId: 'x' }], true)).toMatch(/DUPR ID/);
+    expect(entryProblem('doubles',{},[{...P('A','9800000001','m',30),duprId:' abc123 '},{...P('B','9800000002','m',30),duprId:'ABC123'}],true)).toBe('Each player in this entry needs their own DUPR ID.');
   });
 });
 

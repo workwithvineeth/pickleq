@@ -14,8 +14,8 @@ import {friendlyDate} from '../../club/dates';
 import './studioDashboard.css';
 
 const frame='<x-dc><div class="{{rqCls}}">{{content}}</div></x-dc>';
-interface Props{go:Go;section?:string;data:MyRallyStudio;cover:ReactNode;latest:ReactNode;panels:Record<'Overview'|'Log'|'Compare'|'Diary'|'Goals'|'Sharing',ReactNode>;selectedGame:ReactNode;matchNavigation:ReactNode;onMatch:(id:string)=>void}
-export function StudioDashboard({go,section,data,cover,latest,panels,selectedGame,matchNavigation,onMatch}:Props){
+interface Props{go:Go;section?:string;data:MyRallyStudio;cover:ReactNode;latest:ReactNode;panels:Record<'Overview'|'Log'|'Compare'|'Diary'|'Goals'|'Sharing',ReactNode>;selectedGame:ReactNode;matchNavigation:ReactNode;onMatch:(id:string)=>void;onShareMatch:(id:string,playerId:string)=>void}
+export function StudioDashboard({go,section,data,cover,latest,panels,selectedGame,matchNavigation,onMatch,onShareMatch}:Props){
  const current=studioSection(section),me=data.official.players[0],official=data.official.official;
  const receipt=receiptsForPlayers([...data.official.players.flatMap(p=>p.rosterIds??[p.playerId]),...official.map(m=>m.me)])[0];
  const publicId=me?.profileId??me?.playerId;
@@ -25,7 +25,7 @@ export function StudioDashboard({go,section,data,cover,latest,panels,selectedGam
  const home=()=>go('club-player-studio');
  const content=<div className="studio-dashboard">
   <header className="studio-top"><a className="brand" href="#/club-player-studio" aria-label="RallyQ: My Player Studio home" onClick={e=>{e.preventDefault();home();}}><QMark size={28}/><span className="word">RallyQ</span></a><span className="studio-private-label">My Studio · private</span>
-   <div className="studio-account"><ModeButton/><a {...link('club-player-studio','profile')}>Account & DUPR</a><button type="button" className="tlink" onClick={()=>void signOutTo(go)}>Sign out</button></div>
+   <nav className="studio-account" aria-label="Studio account"><ModeButton/><a {...link('club-player-studio','profile')}>Account & DUPR</a><button type="button" className="tlink" onClick={()=>void signOutTo(go)}>Sign out</button></nav>
   </header>
   <nav className="studio-main-tabs" aria-label="Player Studio">
    {(['home','events','practice','club'] as const).map(tab=><a key={tab} {...link('club-player-studio',tab==='home'?undefined:tab)} aria-current={current===tab?'page':undefined}>{tab[0].toUpperCase()+tab.slice(1)}</a>)}
@@ -43,7 +43,7 @@ export function StudioDashboard({go,section,data,cover,latest,panels,selectedGam
     <div className="studio-section-heading"><span className="cap">Before, during and after</span><h1>My events</h1><p>Upcoming entries and the official record of your completed matchdays.</p></div><MyTournaments go={go}/>
     {receipt&&<section className="card studio-receipt-link"><div><span className="cap">Your Tournament Receipt</span><h2>{receipt.event}</h2><p>{friendlyDate(receipt.date)} · {receipt.club}</p></div><a className="btn" href={receipt.href}>Open my Receipt</a></section>}
     {events.length>0?<section className="card"><h2>Completed tournaments</h2><div className="studio-event-list">{events.map(event=><article key={event.matches[0].tournamentId}><div><h3>{event.name}</h3><p>{friendlyDate(event.date)} · {event.record.wins} wins · {event.record.played-event.record.wins} losses</p></div><button className="btn ghost" type="button" onClick={()=>onMatch(event.matches[0].id)}>Review matches</button></article>)}</div></section>:<StudioProfileFinder go={go}/>}
-    {official.length>0&&<section className="studio-match-review" id="studio-match-overview" tabIndex={-1} aria-label="Match review"><div className="card"><h2>Match overview</h2>{selectedGame}{matchNavigation}<div className="studio-match-picker">{official.map(m=><button className="tab" type="button" key={m.id} onClick={()=>onMatch(m.id)}>{m.tournament} · {m.stage} · {m.games.map(g=>m.mySide==='A'?`${g.a}–${g.b}`:`${g.b}–${g.a}`).join(' / ')}</button>)}</div></div>{panels.Overview}</section>}
+    {official.length>0&&<section className="studio-match-review" id="studio-match-overview" tabIndex={-1} aria-label="Match review"><div className="card"><h2>Match overview</h2>{selectedGame}{matchNavigation}<div className="studio-match-picker">{official.map(m=><button className="tab" type="button" key={m.id} onClick={()=>onMatch(m.id)}>{m.tournament} · {m.stage} · {m.games.map(g=>m.mySide==='A'?`${g.a}–${g.b}`:`${g.b}–${g.a}`).join(' / ')}</button>)}</div></div>{panels.Overview}<div className="studio-match-shares">{official.map(m=><button type="button" className="btn ghost" key={m.id} onClick={()=>onShareMatch(m.id,m.me)}>Share {m.tournament} · {m.stage} result</button>)}</div></section>}
    </>}
    {current==='practice'&&<>
     <div className="studio-section-heading"><span className="cap">Self-logged · only you</span><h1>Practice</h1><p>Log a session, revisit your diary and keep your next goal in view.</p></div>

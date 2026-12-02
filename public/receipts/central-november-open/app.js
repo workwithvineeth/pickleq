@@ -217,7 +217,7 @@ function bindMotion(){
 }
 
 function notify(text){clearTimeout(toastTimer);$('#toast').textContent=text;$('#toast').classList.add('show');toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3200);}
-function receiptURL(){return location.href.split('#')[0]+'#'+activePlayer.slug;}
+function receiptURL(){return location.origin+location.pathname+'#'+activePlayer.slug;}
 async function copyLink(){try{await navigator.clipboard.writeText(receiptURL());notify('Receipt link copied')}catch{openShare();$('#share-url').select();notify('Select and copy your receipt link');}}
 function openShare(){
   if(!activePlayer)return;

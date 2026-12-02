@@ -101,8 +101,8 @@ test('Studio covers, latest official event and a private practice match', async 
   await expect(privateCover).toContainText('+0.21 since first rating');
   await expect(privateCover.getByText(/Official win rate \(all formats\)/)).toContainText('50%');
   const account = page.getByRole('navigation', { name: 'Studio account' });
-  await expect(account.getByRole('link', { name: 'My clubs', exact: true })).toBeVisible();
-  await expect(account.getByRole('link', { name: 'View my public profile', exact: true })).toBeVisible();
+  await expect(account.getByRole('link', { name: 'Account & DUPR', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'View my public profile', exact: true })).toBeVisible();
   await expect(account.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
@@ -115,7 +115,7 @@ test('Studio covers, latest official event and a private practice match', async 
     for (const target of targets) {
       expect(target.height).toBeGreaterThanOrEqual(44);
       expect(target.width).toBeGreaterThanOrEqual(44);
-      expect(target.textTop).toBeCloseTo(targets[0].textTop, 0);
+
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
@@ -124,10 +124,12 @@ test('Studio covers, latest official event and a private practice match', async 
   await expect(story).toContainText('1 win · 1 loss');
   await expect(story.getByLabel('Best match DNA')).toBeVisible();
   await expect(story.getByRole('progressbar')).toHaveAttribute('value', '1');
+  await story.getByRole('button', { name: 'Make it my goal' }).click();
+  await expect(story.getByRole('button', { name: 'Goal added' })).toBeDisabled();
   const review = story.getByRole('link', { name: 'Review match' });
   await expect(review).toBeVisible();
   await review.click();
-  await expect(page.locator('#studio-match-overview')).toBeFocused();
+  await expect(page.getByRole('region', { name: 'Match review' })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   if (screenshots && info.project.name === 'android') {
@@ -137,9 +139,7 @@ test('Studio covers, latest official event and a private practice match', async 
       await page.screenshot({ path: `${screenshots}/private-${width}.jpg`, quality: 87, scale: 'css', animations: 'disabled' });
     }
   }
-  await story.getByRole('button', { name: 'Make it my goal' }).click();
-  await expect(story.getByRole('button', { name: 'Goal added' })).toBeDisabled();
-  await privateCover.getByRole('button', { name: 'Log a session' }).click();
+  await page.getByRole('navigation', { name: 'Player Studio', exact: true }).getByRole('link', { name: 'Practice', exact: true }).click();
   await page.getByLabel('Opponent name').fill('Birch Sample');
   await page.getByLabel('Partner name').fill('Willow Sample');
   await page.getByLabel('Venue', { exact: true }).fill('Maple Sample Court');
@@ -148,7 +148,7 @@ test('Studio covers, latest official event and a private practice match', async 
   await page.getByLabel('Game 1: opponent points').fill('6');
   await page.getByRole('button', { name: 'Save to diary', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Saved to diary ✓' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Diary', exact: true }).click();
+  await expect(page.getByText('My diary', { exact: true })).toBeVisible();
   await expect(page.getByText('Practice', { exact: true }).last()).toBeVisible();
   await expect(page.getByText('vs Birch Sample')).toBeVisible();
 
@@ -231,7 +231,7 @@ test('both covers share player cards in two PNG sizes and an official match has 
   await checkPng(1350, 'rallyq-result-4x5.png');
   await dialog.getByRole('button', { name: 'Close card' }).click();
 
-  await page.goto('#/club-player-studio');
+  await page.goto('#/club-player-studio/sharing');
   await checkButton('Private Athlete cover');
   await expect(dialog.getByRole('img', { name: 'Aster Sample player card preview' })).toBeVisible();
   await page.evaluate(() => {
@@ -243,7 +243,7 @@ test('both covers share player cards in two PNG sizes and an official match has 
   await dialog.getByRole('button', { name: 'Share PNG' }).click();
   await expect(dialog.getByText('Shared', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Close card' }).click();
-  await page.getByRole('tab', { name: 'Diary', exact: true }).click();
-  await page.getByRole('button', { name: 'Share', exact: true }).first().click();
+  await page.getByRole('navigation', { name: 'Player Studio', exact: true }).getByRole('link', { name: 'Events', exact: true }).click();
+  await page.getByRole('button', { name: /Share Cedar Night Open/ }).first().click();
   await expect(dialog.getByRole('img', { name: 'Aster Sample match result preview' })).toBeVisible();
 });

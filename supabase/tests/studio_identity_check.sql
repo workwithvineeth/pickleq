@@ -20,6 +20,9 @@ do $$declare a uuid;b uuid;begin
  if(select count(*) from public.player_studio_profiles where dupr_id='DUP951')<>1 then raise exception 'FAIL: canonical ID is not unique';end if;
  if(select dupr_id from public.club_players where id='95000000-0000-4000-8000-000000000020')<>'DUP951' then raise exception 'FAIL: DUPR normalization';end if;
  begin insert into public.player_studio_profiles(dupr_id,display_name) values('DUP951','Duplicate Sample');raise exception 'FAIL: duplicate ID insert allowed';exception when unique_violation then null;end;
+ begin insert into public.registrations(tournament_id,division_id,club_id,source,players)
+  values('95000000-0000-4000-8000-000000000030','95000000-0000-4000-8000-000000000099','95000000-0000-4000-8000-000000000010','online','[{"name":"First Sample","duprId":"dup951"},{"name":"Second Sample","duprId":" DUP951 "}]');
+  raise exception 'FAIL: same DUPR used for both partners';exception when raise_exception then if SQLERRM like 'FAIL:%' then raise;end if;end;
 end $$;
 select set_config('request.jwt.claims','{}',true);
 set local role anon;

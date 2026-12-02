@@ -198,7 +198,7 @@ describe('Claim', () => {
     fireEvent.click(screen.getByLabelText('Use these results in my Stats and Coach'));
     fireEvent.click(screen.getByRole('button', { name: 'Claim my matches' }));
     await waitFor(() => expect(fixture.claimPlayer).toHaveBeenCalledWith('tok', null, false));
-    expect(go).toHaveBeenCalledWith('club-player-studio', 'matches', { replace: true });
+    expect(go).toHaveBeenCalledWith('club-player-studio', 'events', { replace: true });
   });
 
   it('explains a used or wrong link', async () => {
