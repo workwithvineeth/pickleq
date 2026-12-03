@@ -166,3 +166,20 @@ describe('Sign in with a password', () => {
     await vi.waitFor(() => expect(go).toHaveBeenCalledWith('admin', undefined, { replace: true }));
   });
 });
+
+describe('signing in to claim a profile', () => {
+  it('says it is for claiming when the player came from "Sign in to claim"', () => {
+    localStorage.setItem('pq-club-return', JSON.stringify({ h: '#/club-claim/profile.abc', t: Date.now() }));
+    render(<ClubSignIn go={vi.fn()} onBack={() => {}} />);
+    expect(screen.getByRole('heading', { name: 'Claim yourplayer profile.', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sign in to claim.', level: 2 })).toBeInTheDocument();
+    expect(screen.getByText(/email you used for your tournament entry/)).toBeInTheDocument();
+    expect(localStorage.getItem('pq-club-return')).not.toBeNull();
+    localStorage.clear();
+  });
+  it('keeps the normal welcome otherwise', () => {
+    localStorage.clear();
+    render(<ClubSignIn go={vi.fn()} onBack={() => {}} />);
+    expect(screen.getByRole('heading', { name: 'Welcome back.', level: 2 })).toBeInTheDocument();
+  });
+});

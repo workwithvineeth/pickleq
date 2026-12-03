@@ -70,6 +70,13 @@ const RETURN_KEY = 'pq-club-return';
 export function rememberReturn(hash: string | null) {
   try { if (hash) localStorage.setItem(RETURN_KEY, JSON.stringify({ h: hash, t: Date.now() })); else localStorage.removeItem(RETURN_KEY); } catch { /* private mode */ }
 }
+/** Reads the remembered screen without using it up (so the sign-in page can say what it's for). */
+export function peekReturn(): string | null {
+  try {
+    const r = JSON.parse(localStorage.getItem(RETURN_KEY) ?? 'null') as { h?: unknown; t?: unknown } | null;
+    return r && typeof r.h === 'string' && typeof r.t === 'number' && Date.now() - r.t < 30 * 60 * 1000 ? r.h : null;
+  } catch { return null; }
+}
 export function takeReturn(): string | null {
   // Only a recent request counts (30 min), so an old one never hijacks a later sign-in.
   try {

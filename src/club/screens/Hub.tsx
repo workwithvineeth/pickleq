@@ -3,7 +3,7 @@ import { Field } from '../../components/Controls';
 import type { NewMatch } from '../../db/matches';
 import type { Go } from '../../navigation';
 import { clubMode, clubServerConfig, isClubApp, setClubMode } from '../config';
-import { backend, demoBackend, serverBackend, takeReturn } from '../index';
+import { backend, demoBackend, peekReturn, serverBackend, takeReturn } from '../index';
 import { emailOk, hasSymbol, MIN_PASSWORD, passwordProblem } from '../authText';
 import { joinPhone, PhoneField, phoneProblem } from './Phone';
 import { clubMark, PageHead, PublicShell } from '../../rallyq/shell/Shell';
@@ -342,6 +342,8 @@ type SignInStep = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset' | 'where'
  * lets platform admins through to the admin dashboard. */
 export function ClubSignIn({ go, admin = false, landing = false, onSignedIn }: { go: Go; onBack: () => void; admin?: boolean; landing?: boolean; onSignedIn?: () => void }) {
   const [step, setStep] = useState<SignInStep>('signin');
+  // Came here from "Sign in to claim": say so, instead of the generic welcome.
+  const [claiming] = useState(() => !admin && /^#\/club-claim\//.test(peekReturn() ?? ''));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
@@ -495,10 +497,10 @@ export function ClubSignIn({ go, admin = false, landing = false, onSignedIn }: {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'stretch' }}>
         <section className="cglass signin-intro" aria-label={admin ? 'RallyQ admin' : 'For clubs and players'} style={{ flex: '1 1 360px', minHeight: 'min(520px, 70vh)', padding: 'clamp(22px, 4vw, 32px)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 24, borderRadius: 24, minWidth: 0 }}>
           <svg className="lines" viewBox="0 0 440 600" preserveAspectRatio="none" aria-hidden="true" style={{ inset: 24, width: 'calc(100% - 48px)', height: 'calc(100% - 48px)' }}><g><rect x="1" y="1" width="438" height="598" /><line x1="1" y1="300" x2="439" y2="300" strokeWidth="4" /><line x1="1" y1="210" x2="439" y2="210" /><line x1="1" y1="390" x2="439" y2="390" /><line x1="220" y1="1" x2="220" y2="210" /><line x1="220" y1="390" x2="220" y2="599" /></g></svg>
-          <span className="cap" style={{ color: '#F1F4EA' }}>{admin ? 'For RallyQ admins only' : 'For clubs and players'}</span>
+          <span className="cap" style={{ color: '#F1F4EA' }}>{admin ? 'For RallyQ admins only' : claiming ? 'Player Studio · Claim your profile' : 'For clubs and players'}</span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <h1 id="signin-title" className="disp" style={{ fontSize: 'clamp(40px, 5vw, 72px)', margin: 0 }}>{admin ? 'RallyQ admin' : <>Your court.<br />The main event.</>}</h1>
-            <div style={{ color: '#DDEBDF', maxWidth: 440 }}>{admin ? 'Approvals, clubs and listings. Organisers sign in on the normal sign-in page.' : 'One account. Organisers run the day, players keep their Player Studio. Referees don’t need one: they open the link from the desk.'}</div>
+            <h1 id="signin-title" className="disp" style={{ fontSize: 'clamp(40px, 5vw, 72px)', margin: 0 }}>{admin ? 'RallyQ admin' : claiming ? <>Claim your<br />player profile.</> : <>Your court.<br />The main event.</>}</h1>
+            <div style={{ color: '#DDEBDF', maxWidth: 440 }}>{admin ? 'Approvals, clubs and listings. Organisers sign in on the normal sign-in page.' : claiming ? 'Sign in, or create an account, with the email you used for your tournament entry. We check it against your original entry, or your organiser’s private claim link, before your results are linked. A name or DUPR ID alone can’t claim a profile.' : 'One account. Organisers run the day, players keep their Player Studio. Referees don’t need one: they open the link from the desk.'}</div>
           </div>
         </section>
 
@@ -508,7 +510,7 @@ export function ClubSignIn({ go, admin = false, landing = false, onSignedIn }: {
 
           {step === 'signin' && (
             <div className="form">
-              {title(admin ? 'Admin sign in.' : 'Welcome back.')}
+              {title(admin ? 'Admin sign in.' : claiming ? 'Sign in to claim.' : 'Welcome back.')}
               {googleButton}
               {emailField}
               <div className="fld">
@@ -536,7 +538,7 @@ export function ClubSignIn({ go, admin = false, landing = false, onSignedIn }: {
           )}
           {step === 'signup' && (
             <div className="form">
-              {title('Start on RallyQ.')}
+              {title(claiming ? 'Create an account to claim.' : 'Start on RallyQ.')}
               {googleButton}
               {emailField}
               {newPasswordFields(signUp)}
