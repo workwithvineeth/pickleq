@@ -1,0 +1,810 @@
+{
+  "divisions": [
+    {
+      "code": "RQ-01",
+      "name": "Chief of Staff",
+      "dept": "Strategy",
+      "mission": "Coordinate RallyQ’s chief of staff work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "working",
+      "task": "Reviewing the December weekend brief",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T22:03:00+00:00"
+    },
+    {
+      "code": "RQ-02",
+      "name": "Product & UX",
+      "dept": "Strategy",
+      "mission": "Coordinate RallyQ’s product & ux work and record the next decision.",
+      "lead": "ChatGPT",
+      "challenger": "Claude",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "working",
+      "task": "Comparing player check-in layouts",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T21:56:00+00:00"
+    },
+    {
+      "code": "RQ-03",
+      "name": "Research",
+      "dept": "Strategy",
+      "mission": "Coordinate RallyQ’s research work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T20:56:00+00:00"
+    },
+    {
+      "code": "RQ-04",
+      "name": "Tournament Operations",
+      "dept": "Competition",
+      "mission": "Coordinate RallyQ’s tournament operations work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "done",
+      "task": "Checking BigShots draw readiness",
+      "lastOutput": "Checklist reviewed",
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T21:42:00+00:00"
+    },
+    {
+      "code": "RQ-05",
+      "name": "Formats & Rules",
+      "dept": "Competition",
+      "mission": "Coordinate RallyQ’s formats & rules work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T20:30:00+00:00"
+    },
+    {
+      "code": "RQ-06",
+      "name": "Officiating",
+      "dept": "Competition",
+      "mission": "Coordinate RallyQ’s officiating work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T20:17:00+00:00"
+    },
+    {
+      "code": "RQ-07",
+      "name": "Player Experience",
+      "dept": "Community",
+      "mission": "Coordinate RallyQ’s player experience work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T20:04:00+00:00"
+    },
+    {
+      "code": "RQ-08",
+      "name": "Community",
+      "dept": "Community",
+      "mission": "Coordinate RallyQ’s community work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "waiting",
+      "task": "Waiting for a venue staffing decision",
+      "lastOutput": null,
+      "nextOwner": "Vineeth",
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T21:44:00+00:00"
+    },
+    {
+      "code": "RQ-09",
+      "name": "Club Relations",
+      "dept": "Community",
+      "mission": "Coordinate RallyQ’s club relations work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T19:38:00+00:00"
+    },
+    {
+      "code": "RQ-10",
+      "name": "Venue Operations",
+      "dept": "Event Operations",
+      "mission": "Coordinate RallyQ’s venue operations work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "blocked",
+      "task": "Waiting on the final court allocation",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T22:00:00+00:00"
+    },
+    {
+      "code": "RQ-11",
+      "name": "Event Production",
+      "dept": "Event Operations",
+      "mission": "Coordinate RallyQ’s event production work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T19:12:00+00:00"
+    },
+    {
+      "code": "RQ-12",
+      "name": "Registration",
+      "dept": "Event Operations",
+      "mission": "Coordinate RallyQ’s registration work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T18:59:00+00:00"
+    },
+    {
+      "code": "RQ-13",
+      "name": "Partnerships",
+      "dept": "Growth",
+      "mission": "Coordinate RallyQ’s partnerships work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T18:46:00+00:00"
+    },
+    {
+      "code": "RQ-14",
+      "name": "Marketing",
+      "dept": "Growth",
+      "mission": "Coordinate RallyQ’s marketing work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T18:33:00+00:00"
+    },
+    {
+      "code": "RQ-15",
+      "name": "Sales",
+      "dept": "Growth",
+      "mission": "Coordinate RallyQ’s sales work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T18:20:00+00:00"
+    },
+    {
+      "code": "RQ-16",
+      "name": "Brand & Design",
+      "dept": "Studio",
+      "mission": "Coordinate RallyQ’s brand & design work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T18:07:00+00:00"
+    },
+    {
+      "code": "RQ-17",
+      "name": "Content",
+      "dept": "Studio",
+      "mission": "Coordinate RallyQ’s content work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T17:54:00+00:00"
+    },
+    {
+      "code": "RQ-18",
+      "name": "Broadcast",
+      "dept": "Studio",
+      "mission": "Coordinate RallyQ’s broadcast work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T17:41:00+00:00"
+    },
+    {
+      "code": "RQ-19",
+      "name": "Engineering",
+      "dept": "Technology",
+      "mission": "Coordinate RallyQ’s engineering work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "working",
+      "task": "Reviewing event-day reliability",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T21:57:00+00:00"
+    },
+    {
+      "code": "RQ-20",
+      "name": "Quality Assurance",
+      "dept": "Technology",
+      "mission": "Coordinate RallyQ’s quality assurance work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T17:15:00+00:00"
+    },
+    {
+      "code": "RQ-21",
+      "name": "Data & Analytics",
+      "dept": "Technology",
+      "mission": "Coordinate RallyQ’s data & analytics work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T17:02:00+00:00"
+    },
+    {
+      "code": "RQ-22",
+      "name": "Finance",
+      "dept": "Business",
+      "mission": "Coordinate RallyQ’s finance work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T16:49:00+00:00"
+    },
+    {
+      "code": "RQ-23",
+      "name": "Legal & Compliance",
+      "dept": "Business",
+      "mission": "Coordinate RallyQ’s legal & compliance work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T16:36:00+00:00"
+    },
+    {
+      "code": "RQ-24",
+      "name": "Knowledge Management",
+      "dept": "Agent Operations",
+      "mission": "Coordinate RallyQ’s knowledge management work and record the next decision.",
+      "lead": "Claude",
+      "challenger": "ChatGPT",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "idle",
+      "task": "No assignment queued",
+      "lastOutput": null,
+      "nextOwner": null,
+      "chatUrl": null,
+      "updatedAt": "2026-11-30T16:23:00+00:00"
+    },
+    {
+      "code": "RQ-25",
+      "name": "AgentHQ Build",
+      "dept": "Agent Operations",
+      "mission": "Coordinate RallyQ’s agenthq build work and record the next decision.",
+      "lead": "ChatGPT",
+      "challenger": "Claude",
+      "claudeModel": "Default",
+      "chatgptModel": "Default",
+      "status": "working",
+      "task": "Preparing the AgentHQ handoff",
+      "lastOutput": null,
+      "nextOwner": "Codex",
+      "chatUrl": "https://example.com/chats/agenthq",
+      "updatedAt": "2026-11-30T21:45:00+00:00"
+    }
+  ],
+  "tickets": [
+    {
+      "id": "T-01",
+      "code": "RQ-04",
+      "title": "Verify event-day handoff",
+      "status": "In progress",
+      "owner": "ChatGPT",
+      "event": "event-1",
+      "acceptance": [
+        {
+          "text": "Draw reviewed",
+          "done": true
+        },
+        {
+          "text": "Court count verified",
+          "done": false
+        }
+      ],
+      "links": [
+        "https://example.com/tickets/1"
+      ],
+      "updatedAt": "2026-11-30T21:55:00+00:00"
+    },
+    {
+      "id": "T-02",
+      "code": "RQ-10",
+      "title": "Review the court map",
+      "status": "In review",
+      "owner": "Claude",
+      "event": "event-1",
+      "acceptance": [
+        {
+          "text": "Map proofed",
+          "done": true
+        },
+        {
+          "text": "Backup layout recorded",
+          "done": true
+        }
+      ],
+      "links": [
+        "https://example.com/tickets/2"
+      ],
+      "updatedAt": "2026-11-30T21:40:00+00:00"
+    },
+    {
+      "id": "T-03",
+      "code": "RQ-08",
+      "title": "Confirm desk coverage",
+      "status": "Ready for go",
+      "owner": "Claude",
+      "event": "event-2",
+      "acceptance": [
+        {
+          "text": "Roster drafted",
+          "done": true
+        },
+        {
+          "text": "Backup confirmed",
+          "done": false
+        }
+      ],
+      "links": [
+        "https://example.com/tickets/3"
+      ],
+      "updatedAt": "2026-11-30T21:25:00+00:00"
+    },
+    {
+      "id": "T-04",
+      "code": "RQ-06",
+      "title": "Review referee briefing",
+      "status": "Live",
+      "owner": "Claude",
+      "event": "event-3",
+      "acceptance": [
+        {
+          "text": "Brief acknowledged",
+          "done": true
+        }
+      ],
+      "links": [
+        "https://example.com/tickets/4"
+      ],
+      "updatedAt": "2026-11-30T21:10:00+00:00"
+    },
+    {
+      "id": "T-05",
+      "code": "RQ-12",
+      "title": "Draft a check-in checklist",
+      "status": "Approved",
+      "owner": "ChatGPT",
+      "event": "event-4",
+      "acceptance": [
+        {
+          "text": "Checklist reviewed",
+          "done": false
+        }
+      ],
+      "links": [
+        "https://example.com/tickets/5"
+      ],
+      "updatedAt": "2026-11-30T20:55:00+00:00"
+    },
+    {
+      "id": "T-06",
+      "code": "RQ-05",
+      "title": "Explore station signage",
+      "status": "Idea",
+      "owner": "Claude",
+      "event": "event-5",
+      "acceptance": [],
+      "links": [
+        "https://example.com/tickets/6"
+      ],
+      "updatedAt": "2026-11-30T20:40:00+00:00"
+    }
+  ],
+  "approvals": [
+    {
+      "id": "A-01",
+      "code": "RQ-10",
+      "title": "Confirm the BigShots court map",
+      "summary": "Review for confirm the BigShots court map.",
+      "agree": [
+        "Both layouts preserve the warm-up court."
+      ],
+      "disagree": [
+        "The second layout needs a longer walk to check-in."
+      ],
+      "decision": "Approve the four-court layout or ask for a revision.",
+      "versionRef": "draft-1.v2",
+      "link": "https://example.com/drafts/1",
+      "status": "pending",
+      "note": "",
+      "decidedAt": null
+    },
+    {
+      "id": "A-02",
+      "code": "RQ-08",
+      "title": "Approve the community night desk plan",
+      "summary": "Review for approve the community night desk plan.",
+      "agree": [
+        "A dedicated desk gives new players a clear starting point."
+      ],
+      "disagree": [
+        "One volunteer slot remains open."
+      ],
+      "decision": "Confirm the plan with a named backup.",
+      "versionRef": "draft-2.v2",
+      "link": "https://example.com/drafts/2",
+      "status": "pending",
+      "note": "",
+      "decidedAt": null
+    },
+    {
+      "id": "A-03",
+      "code": "RQ-02",
+      "title": "Choose the player check-in layout",
+      "summary": "Review for choose the player check-in layout.",
+      "agree": [
+        "Both designs surface the player’s next step."
+      ],
+      "disagree": [
+        "The compact version hides the venue map."
+      ],
+      "decision": "Choose the compact or expanded layout.",
+      "versionRef": "draft-3.v2",
+      "link": "https://example.com/drafts/3",
+      "status": "pending",
+      "note": "",
+      "decidedAt": null
+    },
+    {
+      "id": "A-04",
+      "code": "RQ-04",
+      "title": "Confirm the Founders Cup format",
+      "summary": "Review for confirm the Founders Cup format.",
+      "agree": [
+        "The format fits available court time."
+      ],
+      "disagree": [
+        "The warm-up window is short."
+      ],
+      "decision": "Confirm the proposed format.",
+      "versionRef": "draft-4.v2",
+      "link": "https://example.com/drafts/4",
+      "status": "approved",
+      "note": "Recorded in the sample decision inbox.",
+      "decidedAt": "2026-11-30T19:30:00+00:00"
+    },
+    {
+      "id": "A-05",
+      "code": "RQ-18",
+      "title": "Revise the broadcast checklist",
+      "summary": "Review for revise the broadcast checklist.",
+      "agree": [
+        "The rundown has a clear order."
+      ],
+      "disagree": [
+        "The handover lacks an owner."
+      ],
+      "decision": "Assign a handover owner.",
+      "versionRef": "draft-5.v2",
+      "link": "https://example.com/drafts/5",
+      "status": "changes",
+      "note": "Recorded in the sample decision inbox.",
+      "decidedAt": "2026-11-30T18:50:00+00:00"
+    },
+    {
+      "id": "A-06",
+      "code": "RQ-12",
+      "title": "Decline duplicate desk signage",
+      "summary": "Review for decline duplicate desk signage.",
+      "agree": [
+        "The current sign covers both queues."
+      ],
+      "disagree": [
+        "A second sign could add clutter."
+      ],
+      "decision": "Keep a single sign.",
+      "versionRef": "draft-6.v2",
+      "link": "https://example.com/drafts/6",
+      "status": "rejected",
+      "note": "Recorded in the sample decision inbox.",
+      "decidedAt": "2026-11-30T18:10:00+00:00"
+    }
+  ],
+  "commands": [
+    {
+      "id": "C-01",
+      "text": "Review BigShots court allocation",
+      "createdAt": "2026-11-30T20:40:00+00:00",
+      "status": "new",
+      "plan": []
+    },
+    {
+      "id": "C-02",
+      "text": "Draft a readiness check for BigShots",
+      "createdAt": "2026-11-30T19:50:00+00:00",
+      "status": "planned",
+      "plan": [
+        {
+          "code": "RQ-04",
+          "title": "Review event readiness"
+        }
+      ]
+    },
+    {
+      "id": "C-03",
+      "text": "Prepare player arrival notes",
+      "createdAt": "2026-11-30T19:00:00+00:00",
+      "status": "saved",
+      "plan": [
+        {
+          "code": "RQ-07",
+          "title": "Draft player arrival notes"
+        }
+      ]
+    },
+    {
+      "id": "C-04",
+      "text": "Check the Founders Cup briefing",
+      "createdAt": "2026-11-30T18:10:00+00:00",
+      "status": "done",
+      "plan": [
+        {
+          "code": "RQ-06",
+          "title": "Review referee briefing"
+        }
+      ]
+    }
+  ],
+  "feed": [
+    {
+      "id": "F-01",
+      "code": "RQ-04",
+      "text": "Reviewed the BigShots draw checklist.",
+      "at": "2026-11-30T22:03:00+00:00"
+    },
+    {
+      "id": "F-02",
+      "code": "RQ-10",
+      "text": "Flagged the outstanding court allocation.",
+      "at": "2026-11-30T21:44:00+00:00"
+    },
+    {
+      "id": "F-03",
+      "code": "RQ-06",
+      "text": "Recorded referee acknowledgement for Founders Cup.",
+      "at": "2026-11-30T21:25:00+00:00"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-01",
+      "title": "Founders Cup format confirmed",
+      "why": "The proposed format fits the available court time.",
+      "by": "Vineeth",
+      "at": "2026-11-30T19:10:00+00:00",
+      "links": [
+        "https://example.com/decisions/01"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "event-1",
+      "name": "BigShots",
+      "date": "2026-12-05",
+      "venue": "BigShots Courts",
+      "readiness": 0.75,
+      "blockers": [
+        "Final court allocation"
+      ],
+      "divisions": [
+        "RQ-04",
+        "RQ-10",
+        "RQ-18",
+        "RQ-25"
+      ]
+    },
+    {
+      "id": "event-2",
+      "name": "Central Community Night",
+      "date": "2026-12-06",
+      "venue": "Central Courts",
+      "readiness": 0.5,
+      "blockers": [
+        "Volunteer desk coverage"
+      ],
+      "divisions": [
+        "RQ-08",
+        "RQ-09",
+        "RQ-11"
+      ]
+    },
+    {
+      "id": "event-3",
+      "name": "Founders Cup",
+      "date": "2026-12-13",
+      "venue": "Founders Arena",
+      "readiness": 1,
+      "blockers": [],
+      "divisions": [
+        "RQ-04",
+        "RQ-06",
+        "RQ-13"
+      ]
+    },
+    {
+      "id": "event-4",
+      "name": "Central December Open",
+      "date": "2026-12-20",
+      "venue": "Central Courts",
+      "readiness": 0,
+      "blockers": [],
+      "divisions": [
+        "RQ-04",
+        "RQ-05",
+        "RQ-12"
+      ]
+    },
+    {
+      "id": "event-5",
+      "name": "Leap Open",
+      "date": "2027-01-26",
+      "venue": "Leap Courts",
+      "readiness": null,
+      "blockers": [],
+      "divisions": [
+        "RQ-05",
+        "RQ-07",
+        "RQ-21"
+      ]
+    }
+  ],
+  "meta": {
+    "state": {
+      "briefing": "BigShots is next on the calendar. The draw checklist is reviewed, and the final court allocation is the remaining blocker. Community Night needs a backup for the volunteer desk.",
+      "lastSync": "2026-11-30T22:07:00+00:00",
+      "liveVersion": "v1.0.4",
+      "freeze": false,
+      "codexRuns": 2,
+      "planUsage": "6 / 12"
+    },
+    "ais": {
+      "claude": {
+        "assignment": "December weekend briefing",
+        "lastActivity": "Recorded the draw checklist review",
+        "status": "connected",
+        "updatedAt": "2026-11-30T22:03:00+00:00"
+      },
+      "chatgpt": {
+        "assignment": "Player check-in layouts",
+        "lastActivity": "Prepared two variants for review",
+        "status": "connected",
+        "updatedAt": "2026-11-30T21:56:00+00:00"
+      },
+      "codex": {
+        "assignment": "AgentHQ review build",
+        "lastActivity": "Prepared the review handoff",
+        "status": "not connected",
+        "updatedAt": "2026-11-30T21:42:00+00:00"
+      }
+    }
+  }
+}
