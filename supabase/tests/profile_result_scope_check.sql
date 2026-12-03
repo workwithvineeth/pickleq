@@ -44,6 +44,12 @@ do $$declare p jsonb;begin
  if not(p->>'mine')::boolean or jsonb_array_length(p->'official')<>1 then raise exception 'FAIL: claim altered profile result scope';end if;
 end $$;
 reset role;
+-- The original verifier can be from a different club than the selected result edition.
+update public.player_studio_profiles set result_tournament_id='98000000-0000-4000-8000-000000000031' where dupr_id='SCOPE980';
+do $$declare p jsonb;begin
+ p:=public.studio_match_summary('98000000-0000-4000-8000-000000000020');
+ if(p->>'matches')::int<>1 or(p->>'wins')::int<>1 then raise exception 'FAIL: preview lost scoped results from another linked roster';end if;
+end $$;
 do $$begin
  if(select count(*) from public.club_matches where tournament_id in ('98000000-0000-4000-8000-000000000030','98000000-0000-4000-8000-000000000031'))<>4 then raise exception 'FAIL: presentation scope changed tournament records';end if;
 end $$;
