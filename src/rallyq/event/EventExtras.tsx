@@ -6,14 +6,14 @@ export function Themed({children,className}:{children:ReactNode;className:string
  return <div className={(day?'rq day ':'rq ')+className}>{children}</div>;
 }
 /** Phone-only bar pinned to the bottom with the event's one action (Enter, then Live scores, then See results). It appears once the button at the top of the page has scrolled away. */
-export function StickyEnter({label,disabled,onClick}:{label:string;disabled:boolean;onClick:()=>void}){
+export function StickyEnter({label,disabled,onClick,href}:{label:string;disabled:boolean;onClick:()=>void;href?:string}){
  const[show,setShow]=useState(false),probe=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const target=document.querySelector('[data-hero-cta]');
   if(!target||typeof IntersectionObserver==='undefined')return;
   const io=new IntersectionObserver(([en])=>setShow(!en.isIntersecting));io.observe(target);return()=>io.disconnect();
  },[]);
- return <Themed className="rq-sticky"><div ref={probe} className="rq-sticky-bar" hidden={!show}><button type="button" className="btn" disabled={disabled} onClick={onClick}>{label}</button></div></Themed>;
+ return <Themed className="rq-sticky"><div ref={probe} className="rq-sticky-bar" hidden={!show}>{href&&!disabled?<a className="btn" href={href}>{label}</a>:<button type="button" className="btn" disabled={disabled} onClick={onClick}>{label}</button>}</div></Themed>;
 }
 /** "Message the club": a short note that opens WhatsApp or email from the visitor's own phone. The club's number or address is never printed on the page. */
 export function MessageSheet({eventName,club,href,onClose}:{eventName:string;club:string;href:string;onClose:()=>void}){

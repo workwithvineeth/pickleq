@@ -29,6 +29,7 @@ insert into public.divisions (id, tournament_id, club_id, name, kind, format, po
 insert into public.club_players (id, club_id, name) values
   (pg_temp.id('asha'), pg_temp.id('club'), 'Asha Rao'), (pg_temp.id('bina'), pg_temp.id('club'), 'Bina Shah'),
   (pg_temp.id('chet'), pg_temp.id('club'), 'Chet Iyer');
+update public.club_players set dupr_id=case name when 'Asha Rao' then 'M3ASHA' when 'Bina Shah' then 'M3BINA' else 'M3CHET' end where club_id=pg_temp.id('club') and name in ('Asha Rao','Bina Shah','Chet Iyer');
 insert into public.club_players (id, club_id, name, sample) values (pg_temp.id('sam'), pg_temp.id('club'), 'Sample Sam', true);
 insert into public.entries (id, division_id, club_id, player_ids) values
   (pg_temp.id('ea'), pg_temp.id('d'), pg_temp.id('club'), array[pg_temp.id('asha')]),
@@ -67,7 +68,7 @@ do $$ declare j jsonb; tok text; begin
   if jsonb_array_length(public.studio_official_history()) <> 0 then raise exception 'FAIL: history before claiming'; end if;
 
   -- Claim. The claimant is linked but is not a club member and can't read the roster.
-  j := public.studio_claim(tok, null, false);
+  j := public.studio_claim(tok, null, false,'M3ASHA','Asha Rao');
   if (select user_id from public.club_players where id = pg_temp.id('asha')) is distinct from null then raise exception 'FAIL: claimant can read the roster'; end if;
   if public.is_member(pg_temp.id('club')) then raise exception 'FAIL: claiming made a club member'; end if;
   if jsonb_array_length(public.studio_my_players()) <> 1 then raise exception 'FAIL: my players missing'; end if;
@@ -80,11 +81,11 @@ do $$ declare j jsonb; tok text; begin
 
   -- The same link can't be used again by someone else; a stranger sees no history.
   perform pg_temp.as_user('00000000-0000-4000-8000-0000000000d4');
-  begin perform public.studio_claim(tok, null, true); raise exception 'FAIL: link used twice';
-  exception when others then if sqlerrm not like 'This claim link isn%' then raise; end if; end;
+  begin perform public.studio_claim(tok, null, true,case when tok=(select v from toks where k='asha') then 'M3ASHA' else 'M3CHET' end,case when tok=(select v from toks where k='asha') then 'Asha Rao' else 'Chet Iyer' end); raise exception 'FAIL: link used twice';
+  exception when others then if sqlerrm not like 'This claim link isn%' and sqlerrm not like 'This Player Studio has already been claimed.%' then raise; end if; end;
   if jsonb_array_length(public.studio_official_history()) <> 0 then raise exception 'FAIL: stranger sees history'; end if;
   -- A stranger can't claim by player id without their own registration.
-  begin perform public.studio_claim(null, pg_temp.id('bina'), true); raise exception 'FAIL: claimed someone else by id';
+  begin perform public.studio_claim(null, pg_temp.id('bina'), true,'M3BINA','Bina Shah'); raise exception 'FAIL: claimed someone else by id';
   exception when others then if sqlerrm not like 'You can only claim yourself%' then raise; end if; end;
   begin perform public.studio_unclaim(pg_temp.id('asha')); raise exception 'FAIL: stranger unclaimed';
   exception when others then if sqlerrm not like 'That isn%' then raise; end if; end;
@@ -93,14 +94,14 @@ do $$ declare j jsonb; tok text; begin
   perform pg_temp.as_user('00000000-0000-4000-8000-0000000000d2');
   j := public.studio_found_players();
   if jsonb_array_length(j) <> 1 or j -> 0 ->> 'name' <> 'Bina Shah' or (j -> 0 ->> 'matches')::int <> 1 then raise exception 'FAIL: found players wrong: %', j; end if;
-  perform public.studio_claim(null, pg_temp.id('bina'), true);
+  perform public.studio_claim(null, pg_temp.id('bina'), true,'M3BINA','Bina Shah');
   if jsonb_array_length(public.studio_found_players()) <> 0 then raise exception 'FAIL: still listed after claiming'; end if;
   -- One account, one player per club.
   perform pg_temp.as_user('00000000-0000-4000-8000-0000000000d1');
   tok := public.studio_claim_link(pg_temp.id('chet')) ->> 'token';
   if (public.studio_claim_link(pg_temp.id('bina')) ->> 'claimed')::boolean is not true then raise exception 'FAIL: claimed player got a link'; end if;
   perform pg_temp.as_user('00000000-0000-4000-8000-0000000000d2');
-  begin perform public.studio_claim(tok, null, true); raise exception 'FAIL: two players at one club';
+  begin perform public.studio_claim(tok, null, true,case when tok=(select v from toks where k='asha') then 'M3ASHA' else 'M3CHET' end,case when tok=(select v from toks where k='asha') then 'Asha Rao' else 'Chet Iyer' end); raise exception 'FAIL: two players at one club';
   exception when others then if sqlerrm not like 'Your account is already linked%' then raise; end if; end;
 
   -- "Not me" undoes a claim.

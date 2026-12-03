@@ -4,7 +4,8 @@ import { usePublicScores } from './usePublicScores';
 import { TournamentEntrySummary } from './MatchdayHeader';
 import { PublicScoreAnnouncement } from './PublicScoreAnnouncement';
 import { isBronzeMatch, resultsChampions } from '../resultsReport';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState,type ReactNode } from 'react';
+import {PublicEntryName} from '../../rallyq/studio/PublicEntryName';
 import { Chips, Field, Segmented } from '../../components/Controls';
 import { newId } from '../../db/ids';
 import { routeHash, type Go } from '../../navigation';
@@ -515,7 +516,7 @@ type BodyData = Pick<TournamentBundle, 'divisions' | 'entries' | 'matches'> & { 
 
 /** Shared by the club's tournament view, the desk and the public results page.
  * DUPR per player shows everywhere: organiser pages load the players, the public feed carries each player's DUPR (`duprs`). */
-export function DivisionBody({ d, divisionId, view, onScore, label }: { d: BodyData; divisionId: string; view: View; onScore?: (matchId: string) => void; label: (e?: Entry) => string }) {
+export function DivisionBody({ d, divisionId, view, onScore, label, renderEntry }: { d: BodyData; divisionId: string; view: View; onScore?: (matchId: string) => void; label: (e?: Entry) => string; renderEntry?: (e?: Entry) => ReactNode }) {
   const division = d.divisions.find((x) => x.id === divisionId);
   const entries = d.entries.filter((e) => e.divisionId === divisionId);
   const emap = new Map(entries.map((e) => [e.id, e]));
@@ -524,6 +525,7 @@ export function DivisionBody({ d, divisionId, view, onScore, label }: { d: BodyD
   if (!division) return null;
   const dupr = (id?: string) => { const e = emap.get(id ?? ''); return e && pmap ? duprLine(e.playerIds, pmap, division.kind) : undefined; };
   const name = (id?: string) => label(emap.get(id ?? ''));
+  const visual=(id?:string)=>renderEntry?.(emap.get(id??''));
   const time = (m: ClubMatch) => (m.slot !== undefined ? slotTime(d.tournament.startTime, m.slot, d.tournament.slotMinutes) : undefined);
   if (view === 'schedule') {
     const sorted = [...matches].sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0) || (a.court ?? 0) - (b.court ?? 0));
@@ -571,12 +573,12 @@ export function DivisionBody({ d, divisionId, view, onScore, label }: { d: BodyD
           const inPool = entries.filter((e) => (e.pool ?? 1) === p);
           const ids = inPool.filter((e) => e.status !== 'withdrawn').map((e) => e.id);
           const out = inPool.filter((e) => e.status === 'withdrawn').map((e): StandingRow => ({ entryId: e.id, played: 0, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0, diff: 0, rank: 0 }));
-          return <PoolTable key={p} title={`Pool ${poolLetter(p)}`} rows={[...standings(ids, poolMatches, (id) => emap.get(id)?.seed ?? 99), ...out]} through={(r) => poolDone(p) && r.rank <= division.advance} best={(r) => bestIds.has(r.entryId)} label={name} dupr={pmap ? dupr : undefined} matches={poolMatches} />;
+          return <PoolTable key={p} title={`Pool ${poolLetter(p)}`} rows={[...standings(ids, poolMatches, (id) => emap.get(id)?.seed ?? 99), ...out]} through={(r) => poolDone(p) && r.rank <= division.advance} best={(r) => bestIds.has(r.entryId)} label={name} renderLabel={renderEntry?visual:undefined} dupr={pmap ? dupr : undefined} matches={poolMatches} />;
         })}
         {q && q.runnersUp.length > 0 && (
           <div className="card" style={cardPad}>
             <h3 className="disp" style={{ fontSize: 24 }}>Best {division.advance === 1 ? 'runners-up' : `${division.advance + 1}-placed`} ({q.extra} go through)</h3>
-            <PoolTable title={`Best ${division.advance === 1 ? 'runners-up' : 'next-placed'}`} bare rows={q.runnersUp.map((r, i) => ({ ...r, rank: i + 1 }))} through={(r) => allDone && r.rank <= q.extra} label={(id) => `${name(id)} (${poolLetter(emap.get(id)?.pool)})`} dupr={pmap ? dupr : undefined} />
+            <PoolTable title={`Best ${division.advance === 1 ? 'runners-up' : 'next-placed'}`} bare rows={q.runnersUp.map((r, i) => ({ ...r, rank: i + 1 }))} through={(r) => allDone && r.rank <= q.extra} label={(id) => `${name(id)} (${poolLetter(emap.get(id)?.pool)})`} renderLabel={renderEntry?visual:undefined} dupr={pmap ? dupr : undefined} />
             <p className="mut" style={small}>{RUNNERS_UP_TEXT}</p>
           </div>
         )}
@@ -637,7 +639,7 @@ export function DivisionBody({ d, divisionId, view, onScore, label }: { d: BodyD
       for (const r of rounds) { const ms = ko.filter((m) => (m.round ?? 1) === r); columns.push({ stage: ms[0].stage as KnockoutStage, cells: ms.map((m) => ({ real: m, a: '', b: '', title: '' })) }); }
     }
   }
-  const box = (m: ClubMatch, final?: boolean) => <MatchBox key={m.id} m={m} a={name(m.entryA)} b={m.entryB ? name(m.entryB) : 'Bye'} da={dupr(m.entryA)} db={dupr(m.entryB)} meta={[m.court ? `Court ${m.court}` : '', time(m) ?? ''].filter(Boolean).join(' · ')} onScore={onScore} final={final} lab={lab(m)} />;
+  const box = (m: ClubMatch, final?: boolean) => <MatchBox key={m.id} m={m} a={name(m.entryA)} b={m.entryB ? name(m.entryB) : 'Bye'} aView={visual(m.entryA)} bView={m.entryB?visual(m.entryB):undefined} da={dupr(m.entryA)} db={dupr(m.entryB)} meta={[m.court ? `Court ${m.court}` : '', time(m) ?? ''].filter(Boolean).join(' · ')} onScore={onScore} final={final} lab={lab(m)} />;
   return (
     <section className="card" aria-label="Knockouts" style={cardPad}>
       {division.advance === 0 && division.shape !== 'ko' && ko.length === 0 && <p className="mut" style={{ margin: 0 }}>This event has no knockouts.</p>}
@@ -671,7 +673,7 @@ export function DivisionBody({ d, divisionId, view, onScore, label }: { d: BodyD
       {bronze.length > 0 && (
         <section aria-label="Bronze match" style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 320 }}>
           <h3 className="cap" style={{ margin: 0 }}>Bronze match</h3>
-          {bronze.map((m) => <MatchBox key={m.id} m={m} a={name(m.entryA)} b={name(m.entryB)} da={dupr(m.entryA)} db={dupr(m.entryB)} meta="" />)}
+          {bronze.map((m) => <MatchBox key={m.id} m={m} a={name(m.entryA)} b={name(m.entryB)} aView={visual(m.entryA)} bView={visual(m.entryB)} da={dupr(m.entryA)} db={dupr(m.entryB)} meta="" />)}
         </section>
       )}
     </section>
@@ -736,7 +738,7 @@ export function KnockoutPlan({ division, pools }: { division: Division; pools: n
 }
 
 /** A pool table: # · Team (and DUPR) · P · W · L · Pts won · Pts lost · Diff · Through. Wide, so it sits in a scroll box. */
-function PoolTable({ title, rows, through, best, label, dupr, bare, matches }: { matches?: ClubMatch[]; title: string; rows: StandingRow[]; through: (r: StandingRow) => boolean; best?: (r: StandingRow) => boolean; label: (id: string) => string; dupr?: (id: string) => string | undefined; bare?: boolean }) {
+function PoolTable({ title, rows, through, best, label, dupr, bare, matches,renderLabel }: { matches?: ClubMatch[]; title: string; rows: StandingRow[]; through: (r: StandingRow) => boolean; best?: (r: StandingRow) => boolean; label: (id: string) => string; renderLabel?:(id:string)=>ReactNode; dupr?: (id: string) => string | undefined; bare?: boolean }) {
   const [expanded, setExpanded] = useState<string>();
   const num = { fontSize: 18 } as const;
   const table = (
@@ -751,7 +753,7 @@ function PoolTable({ title, rows, through, best, label, dupr, bare, matches }: {
             return (
               <Fragment key={r.entryId}><tr>
                 <td className="n" style={{ fontSize: 22 }}>{out ? '–' : r.rank}</td>
-                <td style={{ minWidth: 180 }}>{matches ? <button type="button" className="tlink" style={{ textAlign: 'left', overflowWrap: 'anywhere' }} aria-expanded={expanded === r.entryId} onClick={() => setExpanded(expanded === r.entryId ? undefined : r.entryId)}>{label(r.entryId)}</button> : <b>{label(r.entryId)}</b>}{line && <div className="mut" style={{ fontSize: 12 }}>{line}</div>}</td>
+                <td style={{ minWidth: 180 }}>{renderLabel?<>{renderLabel(r.entryId)}{matches&&<div><button type="button" className="tlink rq-pool-match-toggle" aria-expanded={expanded===r.entryId} onClick={()=>setExpanded(expanded===r.entryId?undefined:r.entryId)}>Pool matches</button></div>}</>:matches ? <button type="button" className="tlink" style={{ textAlign: 'left', overflowWrap: 'anywhere' }} aria-expanded={expanded === r.entryId} onClick={() => setExpanded(expanded === r.entryId ? undefined : r.entryId)}>{label(r.entryId)}</button> : <b>{label(r.entryId)}</b>}{line && <div className="mut" style={{ fontSize: 12 }}>{line}</div>}</td>
                 <td className="n" style={num}>{r.played}</td><td className="n acc" style={{ fontSize: 20 }}>{r.wins}</td><td className="n" style={num}>{r.losses}</td><td className="n" style={num}>{r.pointsFor}</td><td className="n" style={num}>{r.pointsAgainst}</td><td className="n" style={num}>{r.diff > 0 ? `+${r.diff}` : r.diff < 0 ? `−${-r.diff}` : 0}</td>
                 <td>{pill && <span className="st ok">{pill}</span>}{out && <span className="st off">Withdrawn</span>}</td>
               </tr>
@@ -762,7 +764,7 @@ function PoolTable({ title, rows, through, best, label, dupr, bare, matches }: {
                   const opponent = first ? match.entryB : match.entryA;
                   const score = match.games.map((game) => first ? `${game.a}–${game.b}` : `${game.b}–${game.a}`).join(', ');
                   const status = { done: 'Completed', live: 'Live', scheduled: 'Scheduled', void: 'Cancelled' }[match.status];
-                  return <p key={match.id} style={{ margin: '6px 0 0' }}>vs {opponent ? label(opponent) : 'To be decided'} · {status}{score && ` · ${score}`}</p>;
+                  return <p key={match.id} style={{ margin: '6px 0 0' }}>vs {opponent ? renderLabel?.(opponent)??label(opponent) : 'To be decided'} · {status}{score && ` · ${score}`}</p>;
                 })}
                 {!matches.some((match) => match.entryA === r.entryId || match.entryB === r.entryId) && <p style={{ margin: '6px 0 0' }}>No pool matches scheduled.</p>}
               </td></tr>}
@@ -789,12 +791,12 @@ const scoreButton = (m: ClubMatch, a: string, b: string, onScore: (id: string) =
 );
 
 /** One knockout match in the bracket. The winner turns ball-yellow only once the match is finished; the final turns gold only with a champion. */
-function MatchBox({ m, a, b, da, db, meta, onScore, final, lab }: { m: ClubMatch; a: string; b: string; da?: string; db?: string; meta: string; onScore?: (id: string) => void; final?: boolean; lab?: string }) {
+function MatchBox({ m, a, b, da, db, meta, onScore, final, lab,aView,bView }: { m: ClubMatch; a: string; b: string; da?: string; db?: string; meta: string; onScore?: (id: string) => void; final?: boolean; lab?: string; aView?:ReactNode;bView?:ReactNode }) {
   const winner = m.status === 'done' ? matchResult(m).winner ?? m.winner : undefined;
   const can = !!onScore && m.status !== 'done' && m.status !== 'void';
   const champion = !!final && m.status === 'done' && !!winner;
   const state = matchState(m, can);
-  const side = (who: 'A' | 'B', text: string, line?: string) => (
+  const side = (who: 'A' | 'B', text: ReactNode, line?: string) => (
     <div className={winner === who ? 'w' : undefined}>
       <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{text}{line && <span className="mut" style={{ display: 'block', fontSize: 12, fontWeight: 400 }}>{line}</span>}</span>
       <span className="n" style={{ whiteSpace: 'nowrap' }}>{m.games.length ? m.games.map((g) => (who === 'A' ? g.a : g.b)).join(' · ') : '–'}</span>
@@ -804,8 +806,8 @@ function MatchBox({ m, a, b, da, db, meta, onScore, final, lab }: { m: ClubMatch
     <div className={champion ? 'm champ' : 'm'} style={champion ? { boxShadow: 'inset 0 0 0 2px var(--gold)' } : final ? { boxShadow: 'inset 0 0 0 2px var(--ball)' } : undefined}>
       {lab && <div className="cap" style={{ justifyContent: 'flex-start', padding: '8px 14px 0' }}>{lab}</div>}
       {champion && <div className="cap" style={{ color: 'var(--gold)', justifyContent: 'flex-start' }}>Champion · {winner === 'A' ? a : b}</div>}
-      {side('A', a, da)}
-      {side('B', b, db)}
+      {side('A', aView??a, da)}
+      {side('B', bView??b, db)}
       {(state || meta || can) && <div style={{ alignItems: 'center', flexWrap: 'wrap', fontWeight: 400 }}><span className="row" style={{ gap: 8, flexWrap: 'wrap' }}>{state}{meta && <span className="mut" style={{ fontSize: 12 }}>{meta}</span>}</span>{can && scoreButton(m, a, b, onScore)}</div>}
     </div>
   );
@@ -840,10 +842,11 @@ export function publicPlayers(d: PublicTournament): ClubPlayer[] {
   const kind = new Map(d.divisions.map((x) => [x.id, x.kind]));
   const byName = new Map<string, ClubPlayer>();
   for (const e of d.entries) e.names.forEach((name, i) => {
-    const p = byName.get(name) ?? { id: name, clubId: '', name, share: {} as ClubPlayer['share'] } as ClubPlayer;
+    const id=e.playerIds?.[i]??name;
+    const p = byName.get(id) ?? { id, clubId: '', name, share: {} as ClubPlayer['share'] } as ClubPlayer;
     const r = e.duprs?.[i];
     if (r !== undefined) { if (kind.get(e.divisionId) === 'singles') p.duprSingles = r; else p.duprDoubles = r; }
-    byName.set(name, p);
+    byName.set(id, p);
   });
   return [...byName.values()];
 }
@@ -970,7 +973,7 @@ export function Results({ slug, go = hashGo }: { slug: string; go?: Go }) {
   const teams = d?.entries.filter((e) => (e as { status?: string }).status !== 'withdrawn').length ?? 0;
   const body: BodyData | null = d && division ? {
     divisions: d.divisions.map((x) => ({ ...x, tournamentId: '', clubId: '', sort: 0 })),
-    entries: d.entries.map((e) => ({ ...e, clubId: '', playerIds: e.names })),
+    entries: d.entries.map((e) => ({ ...e, clubId: '', playerIds: e.playerIds??e.names })),
     matches: d.matches.map((m): ClubMatch => {
       const dv = d.divisions.find((x) => x.id === m.divisionId) ?? division;
       return { ...m, clubId: '', sideA: [], sideB: [], format: formatFor(dv, m.stage), updatedAt: '' };
@@ -1007,7 +1010,7 @@ export function Results({ slug, go = hashGo }: { slug: string; go?: Go }) {
           )}
           <MyMatches d={d} go={go} />
           <Tabs<View> label="Results view" value={view} options={[{ value: 'pools', label: 'Pools' }, { value: 'knockouts', label: 'Knockouts' }, { value: 'schedule', label: 'Matches' }]} onChange={setView} />
-          {view === 'schedule' ? <GroupedMatches d={d} divisionId={division.id} /> : <DivisionBody d={body} divisionId={division.id} view={view} label={(e) => (e ? e.playerIds.map(displayPlayerName).join(' / ') : 'To be decided')} />}
+          {view === 'schedule' ? <GroupedMatches d={d} divisionId={division.id} go={go}/> : <DivisionBody d={body} divisionId={division.id} view={view} label={(e) => (e ? d.entries.find(x=>x.id===e.id)?.names.map(displayPlayerName).join(' / ')??'To be decided' : 'To be decided')} renderEntry={e=><PublicEntryName tournament={d} entryId={e?.id} go={go}/>} />}
           <p className="mut" style={{ margin: 0, fontSize: 13 }}>Live scores by <a aria-label={d.status === 'live' ? 'RallyQ: live scores. Run your club’s tournament at rallyq.in' : undefined} href="https://rallyq.in/" className="acc" style={{ fontWeight: 700 }}>RallyQ</a> · run your club’s tournament at rallyq.in</p>
         </>
       )}
@@ -1017,8 +1020,8 @@ export function Results({ slug, go = hashGo }: { slug: string; go?: Go }) {
 }
 
 /** Public results, Matches tab: each group's matches together (live first, then to play, then played), then the knockouts. */
-function GroupedMatches({ d, divisionId }: { d: PublicTournament; divisionId: string }) {
-  const names = new Map(d.entries.map((e) => [e.id, e.names.map(displayPlayerName).join(' / ')]));
+function GroupedMatches({ d, divisionId,go }: { d: PublicTournament; divisionId: string;go:Go }) {
+  const publicName=(id?:string)=><PublicEntryName tournament={d} entryId={id} go={go}/>;
   const ms = d.matches.filter((m) => m.divisionId === divisionId && m.status !== 'void');
   const order = (m: PublicMatch) => (m.status === 'live' ? 0 : m.status === 'scheduled' ? 1 : 2);
   const sort = (a: PublicMatch, b: PublicMatch) => order(a) - order(b) || (a.slot ?? 0) - (b.slot ?? 0);
@@ -1030,8 +1033,8 @@ function GroupedMatches({ d, divisionId }: { d: PublicTournament; divisionId: st
     return (
       <div key={m.id} className="res20-fixture" data-status={m.status}>
         <span className="grow">
-          <span className={w === 'A' ? 'res20-team res20-a res20-winner' : 'res20-team res20-a'} style={{ display: 'block', fontWeight: w === 'A' ? 700 : 500 }}>{names.get(m.entryA ?? '') ?? 'To be decided'}</span>
-          <span className={w === 'B' ? 'res20-team res20-b res20-winner' : 'res20-team res20-b'} style={{ display: 'block', fontWeight: w === 'B' ? 700 : 500 }}>{names.get(m.entryB ?? '') ?? 'To be decided'}</span>
+          <span className={w === 'A' ? 'res20-team res20-a res20-winner' : 'res20-team res20-a'} style={{ display: 'block', fontWeight: w === 'A' ? 700 : 500 }}>{publicName(m.entryA)}</span>
+          <span className={w === 'B' ? 'res20-team res20-b res20-winner' : 'res20-team res20-b'} style={{ display: 'block', fontWeight: w === 'B' ? 700 : 500 }}>{publicName(m.entryB)}</span>
           {m.court ? <span className="mut" style={{ fontSize: 13 }}>Court {m.court}</span> : null}
           <MatchDna d={d} m={m} all />
         </span>

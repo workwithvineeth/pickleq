@@ -16,6 +16,8 @@ import {SLIDES,useHeroSlides} from './useHeroSlides';
 const SEEN:Seen=new Map();
 import source from './Main.html?raw';
 import raw20 from './Home20.html?raw';
+import {HomeStudioPreview} from './HomeStudioPreview';
+import {NextEvent} from './NextEvent';
 /** Home with the win chance under the big court scoreboard (same bar as the Live page). */
 const source20=raw20.replace('{{board.winBar}}',winBarHtml('board.win'));
 /** One partner per line on the big scoreboard, so long names never break mid-word on a phone. */
@@ -65,7 +67,9 @@ export function RallyHome({go}:{go:Go}){
   fA:flip(SEEN,'hbA'+b.court+b.a,String(b.sa),'rqr'),fB:flip(SEEN,'hbB'+b.court+b.b,String(b.sb),'rqr'),updated:boardUpdated(scores.updatedAt,now,!!scores.error||scores.failures>=2)}:undefined;
  const evs=(values.events as Array<Record<string,unknown>>).map((e,i)=>({...e,cls:'ev p'+(i%3)}));
  const v20={
-  chip:heroChip(hero),chipCls:'hchip'+(hero?.state==='during'?'':' next'),heroCta:cta.label,
+  chip:hero?.state==='before'?'':heroChip(hero),chipCls:'hchip'+(hero?.state==='during'?'':' next'),heroCta:cta.label,
+  nextEvent:hero?.state==='before'?<NextEvent event={events.find(e=>e.slug===hero.event.slug)!}/>:undefined,
+  studioPreview:<HomeStudioPreview go={go}/>,
   matchCentre:f?<MatchCentre f={f}/>:undefined,
   ticker:tick.length?<div className="ticker" aria-hidden="true"><div className="tr">{[...tick,...tick].map((t,i)=><span key={i}>{t.live?<b>LIVE </b>:null}{t.text}</span>)}</div></div>:undefined,
   hasToday:today.length>0,today,todayCap:hero&&d?`${d.name} · ${d.club}`:'',

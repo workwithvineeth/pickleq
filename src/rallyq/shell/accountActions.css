@@ -1,0 +1,8 @@
+.rq-account-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0;font:600 14px/1.25 'DM Sans',sans-serif;color:inherit}
+.rq-account-actions .rq-account-home,.rq-account-actions .rq-sign-out{display:inline-flex!important;align-items:center;min-height:44px;color:inherit!important;background:none;border:0;border-radius:0;padding:0;font:inherit;text-decoration:none;white-space:nowrap}
+.rq-account-actions .rq-sign-out{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.rq-account-actions .rq-sign-out:disabled{opacity:.6;cursor:wait}
+.rq-account-actions .rq-account-error{flex-basis:100%;font-size:12px;font-weight:400}
+.rq-account-actions a:focus-visible,.rq-account-actions button:focus-visible{outline:2px solid #D9F24A;outline-offset:4px}
+.rq-workspace-account{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-bottom:8px}
+@media(max-width:640px){.rq-account-actions{font-size:12px;gap:10px}.rallyq-prototype .rq .hdr .wrap:has(.rq-account-actions){flex-wrap:wrap!important}.rallyq-prototype .rq .hdr .right:has(.rq-account-actions){flex-wrap:wrap;justify-content:flex-end}.rq-workspace-account{justify-content:space-between;flex-wrap:wrap}.studio-header .header-actions{flex-wrap:wrap}}

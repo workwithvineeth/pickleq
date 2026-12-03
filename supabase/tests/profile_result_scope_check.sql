@@ -38,7 +38,7 @@ set local role authenticated;
 do $$declare p jsonb;begin
  p:=public.studio_profile_claim_preview((public.studio_dupr_profile('SCOPE980')->>'profile_id')::uuid);
  if (p->>'matches')::int<>1 or(p->>'wins')::int<>1 then raise exception 'FAIL: claim preview totals ignore result scope';end if;
- perform public.studio_claim(null,'98000000-0000-4000-8000-000000000020',true);
+ perform public.studio_claim(null,'98000000-0000-4000-8000-000000000020',true,'SCOPE980','Aster Scope Sample');
  if(select count(*) from jsonb_array_elements(public.studio_official_history()) h where h->>'tournament_id' in ('98000000-0000-4000-8000-000000000030','98000000-0000-4000-8000-000000000031'))<>1 then raise exception 'FAIL: claiming restored excluded legacy/alias matches';end if;
  p:=public.rallyq_public_player('98000000-0000-4000-8000-000000000020');
  if not(p->>'mine')::boolean or jsonb_array_length(p->'official')<>1 then raise exception 'FAIL: claim altered profile result scope';end if;

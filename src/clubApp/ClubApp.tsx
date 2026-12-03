@@ -1,4 +1,7 @@
+import {AccountActions} from '../rallyq/shell/AccountActions';
+import {useHome} from '../rallyq/useHome';
 import { ThemeControls } from '../components/ThemeSwitch';
+import {ReceiptClaimStatus} from '../rallyq/receipts/ReceiptClaimStatus';
 import { useEffect, useState } from 'react';
 import { Icon, type IconName } from '../components/Icon';
 import { SocialPicker, TvPicker } from '../rallyq/tv/TvPicker';
@@ -38,20 +41,9 @@ const NO_ACCOUNT: RouteName[] = ['court', 'desk', 'helper', 'results', 'event', 
 
 /** "Signed in as … · Sign out" on every signed-in screen, so sign-out is never more than one tap away. */
 function AccountStrip({ route, go }: { route: RouteName; go: Go }) {
-  const [email, setEmail] = useState<string | null>(null);
-  useEffect(() => { let on = true; eventsBackend().currentUser().then((u) => { if (on) setEmail(u?.email ?? null); }, () => undefined); return () => { on = false; }; }, [route]);
-  if (!email || NO_ACCOUNT.includes(route)) return null;
-  async function signOut() {
-    await eventsBackend().signOut().catch(() => undefined);
-    setEmail(null);
-    go('club', undefined, { replace: true });
-  }
-  return (
-    <div className="pq-account" role="region" aria-label="Account">
-      <span className="small muted" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Signed in as {email}</span>
-      <button type="button" className="link-btn" onClick={() => void signOut()}>Sign out</button>
-    </div>
-  );
+  const home=useHome();
+  if(!home.signedIn||NO_ACCOUNT.includes(route))return null;
+  return <div className="pq-account" role="region" aria-label="Account"><AccountActions go={go} home={home}/></div>;
 }
 
 /** While a RallyQ admin is in a support session, every screen says so, with one tap to end it. */
@@ -83,6 +75,7 @@ if (/[?&](code|error_description)=/.test(window.location.search) && !window.loca
 
 export default function ClubApp() {
   const [route, go, back] = useRoute();
+  if(route.name==='claim-status')return <ReceiptClaimStatus playerId={route.id}/>;
   if (route.name === 'overlay') return <ScoreOverlay key={route.id} courtPath={route.id} />;
   if (route.name === 'wall') return <LedWall key={route.id} slug={route.id} />;
   return <ClubAppWithShell route={route} go={go} back={back} />;
@@ -116,7 +109,7 @@ function ClubAppWithShell({ route, go, back }: { route: Route; go: Go; back: () 
   // My Player Studio has its own header and feature tabs (prototype), so no old Studio side menu.
   if (route.name === 'club-player-studio' && ((route.id ?? '').includes('privacy') || (route.id !== 'profile' && !(route.id ?? '').startsWith('profile')))) return <><StagingStrip /><UpdatePrompt offlineNotice={false} inline /><MyStudio key={route.id} section={route.id} go={clubGo} /></>;
   // The Player Studio profile page (DUPR connect, Not me, download my data) has its own Studio header: no app bars on top of it (UX-08).
-  if (route.name === 'club-player-studio') return <><StagingStrip /><UpdatePrompt offlineNotice={false} inline /><div className="app pq-brand pq-studio-wrap"><PlayerStudio section={route.id ?? 'profile'} go={clubGo} /></div></>;
+  if (route.name === 'club-player-studio') return <><StagingStrip /><UpdatePrompt offlineNotice={false} inline /><div className="app pq-brand pq-studio-wrap"><AccountStrip route={name} go={clubGo}/><PlayerStudio section={route.id ?? 'profile'} go={clubGo} /></div></>;
   // v1.2 screens render bare: their own shell is the header, menu and footer. A support session still says so on top.
   if (BARE.includes(name)) return <><StagingStrip /><UpdatePrompt offlineNotice={false} inline /><SupportBanner route={name} /><ClubRoutes route={{ ...route, name }} go={clubGo} back={back} /></>;
   // Admin, club and Player Studio screens get their own workspace menu (Phase 3 prototypes 01–03).
@@ -149,5 +142,5 @@ function ClubAppWithShell({ route, go, back }: { route: Route; go: Go; back: () 
 
 /** The staging site (VITE_STAGING=on) says so on every screen, so it's never mistaken for the live site. */
 function StagingStrip() {
-  return import.meta.env.VITE_STAGING === 'on' ? <p className="pq-staging" role="note">Staging site: test data only. Nothing here is real or live.</p> : null;
+  return import.meta.env.VITE_STAGING === 'on' ? <p className="pq-staging" role="note">Staging preview · Published results and demo data. Live RallyQ is unchanged.</p> : null;
 }

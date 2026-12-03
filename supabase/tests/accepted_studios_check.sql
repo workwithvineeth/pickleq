@@ -60,7 +60,7 @@ set local role authenticated;
 do $$declare p jsonb;begin
  p:=public.studio_dupr_profile('ACCEPT-A');
  if(p->>'can_claim')::boolean then raise exception 'FAIL: new entry email can hijack existing DUPR';end if;
- begin perform public.studio_claim(null,current_setting('test.accepted_alias')::uuid,true);raise exception 'FAIL: later entry email claimed original identity';exception when raise_exception then if SQLERRM like 'FAIL:%' then raise;end if;end;
+ begin perform public.studio_claim(null,current_setting('test.accepted_alias')::uuid,true,'ACCEPT-A','Original Sample Alias');raise exception 'FAIL: later entry email claimed original identity';exception when raise_exception then if SQLERRM like 'FAIL:%' then raise;end if;end;
  p:=public.studio_dupr_profile('ACCEPT-B');
  if not(p->>'can_claim')::boolean then raise exception 'FAIL: original per-person verified email cannot claim accepted identity';end if;
  if public.studio_profile_claim_preview((p->>'profile_id')::uuid)?'error' then raise exception 'FAIL: accepted per-person claim unavailable';end if;
@@ -80,7 +80,7 @@ set local role authenticated;
 do $$declare p jsonb;begin
  p:=public.studio_dupr_profile('ACCEPT-A');
  if p is null or(p->>'can_claim')::boolean then raise exception 'FAIL: real alias discovery or missing-anchor claim safety';end if;
- begin perform public.studio_claim(null,current_setting('test.accepted_alias')::uuid,true);raise exception 'FAIL: missing original anchor allowed email claim';exception when raise_exception then if SQLERRM not like 'Original profile verification is unavailable.%' then raise;end if;end;
+ begin perform public.studio_claim(null,current_setting('test.accepted_alias')::uuid,true,'ACCEPT-A','Original Sample Alias');raise exception 'FAIL: missing original anchor allowed email claim';exception when raise_exception then if SQLERRM not like 'Original profile verification is unavailable.%' then raise;end if;end;
 end $$;
 reset role;
 select 'Accepted registration Studio association PASS';

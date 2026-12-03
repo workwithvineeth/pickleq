@@ -29,6 +29,13 @@ describe('where RallyQ opens after sign-in', () => {
 
 describe('the choice made after signing in', () => {
   beforeEach(() => localStorage.clear());
+  it('does not apply another account’s saved choice on the same phone',async()=>{
+    writeChoice('club','account-a');writeChoice('club-player-studio','account-b');
+    expect(readChoice('account-a')).toBe('club');expect(readChoice('account-b')).toBe('club-player-studio');
+    expect(await landingAfterSignIn({...b(false,[]),currentUser:async()=>({id:'account-a',email:'a@example.test'})})).toBe('club');
+    expect(await landingAfterSignIn({...b(false,[club('owner')]),currentUser:async()=>({id:'account-b',email:'b@example.test'})})).toBe('club-player-studio');
+    expect(await landingAfterSignIn({...b(false,[]),currentUser:async()=>({id:'account-c',email:'c@example.test'})})).toBe('club-player-studio');
+  });
   it('is remembered and wins over the guess from the clubs list', async () => {
     expect(readChoice()).toBeNull();
     writeChoice('club-player-studio');

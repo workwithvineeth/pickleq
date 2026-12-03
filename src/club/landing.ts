@@ -8,18 +8,19 @@ export type Landing = 'admin' | 'club' | 'club-player-studio';
 const CHOICE_KEY = 'rq-landing-choice';
 
 /** What this person picked on the "Where to?" screen after signing in (kept on this phone). */
-export function readChoice(): Landing | null {
-  try { const v = localStorage.getItem(CHOICE_KEY); return v === 'club' || v === 'club-player-studio' ? v : null; } catch { return null; }
+export function readChoice(owner?: string): Landing | null {
+  try { const v = localStorage.getItem(owner?CHOICE_KEY+':'+owner:CHOICE_KEY); return v === 'club' || v === 'club-player-studio' ? v : null; } catch { return null; }
 }
-export function writeChoice(l: Landing): void {
-  try { localStorage.setItem(CHOICE_KEY, l); } catch { /* A blocked store only means we ask again next time. */ }
+export function writeChoice(l: Landing,owner?: string): void {
+  try { localStorage.setItem(owner?CHOICE_KEY+':'+owner:CHOICE_KEY, l); } catch { /* A blocked store only means we ask again next time. */ }
 }
 
 /** Where this person opens after signing in. RallyQ admins always open the Admin dashboard (Vineeth, 30 Nov 2026);
  * everyone else goes where they picked on "Where to?", else our guess from their clubs. */
-export async function landingAfterSignIn(b: Pick<ClubBackend, 'isPlatformAdmin' | 'myClubs'>): Promise<Landing> {
+export async function landingAfterSignIn(b: Pick<ClubBackend, 'isPlatformAdmin' | 'myClubs'> & Partial<Pick<ClubBackend,'currentUser'>>): Promise<Landing> {
   if (await isAdmin(b)) return 'admin';
-  return readChoice() ?? guessLanding(b);
+  const user=await b.currentUser?.();
+  return readChoice(user?.id||user?.email) ?? guessLanding(b);
 }
 
 async function isAdmin(b: Pick<ClubBackend, 'isPlatformAdmin'>): Promise<boolean> {

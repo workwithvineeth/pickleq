@@ -2,7 +2,8 @@ import {createContext,useCallback,useContext,useEffect,useLayoutEffect,useMemo,u
 import type {Go} from '../../navigation';
 import {chooseTheme,currentTheme,subscribeTheme} from '../../theme';
 import {eventsBackend} from '../../club/index';
-import {accountLink,useHome} from '../useHome';
+import {accountLink,accountChanged,useHome,workspaceRoute} from '../useHome';
+import {AccountActions} from './AccountActions';
 import {scopedCSS} from '../PrototypeScreen';
 import raw from './v12.css?raw';
 import arenaRaw from './arena-v2.css?raw';
@@ -41,18 +42,18 @@ export type PublicTab='receipts'|'live'|'events'|'entries'|'studio'|'clubs'|null
 /** The public Home (#/home). Set on the hash directly: inside club screens `go('home')` means the club dashboard. */
 export const toHome=()=>{if(location.hash!=='#/home')location.hash='#/home';else scrollTo({top:0});};
 /** Sign out from any v1.2 page, then open the sign-in page. */
-export async function signOutTo(go:Go){await eventsBackend().signOut().catch(()=>undefined);go('club-signin',undefined,{replace:true});}
+export async function signOutTo(_go:Go){await eventsBackend().signOut();accountChanged();toHome();}
 /** Public pages: club leads in the header, RallyQ signs off small and last. */
 /** Public pages lead with the RallyQ logo alone. A club tile shows only when a page passes that club's own `host` (its event, its results). */
 export function PublicShell({go,active=null,host,right,children,footNote}:{go:Go;active?:PublicTab;host?:Host;right?:ReactNode;children:ReactNode;footNote?:string}){
  const home=useHome(),signedIn=home.signedIn,acct=accountLink(home),[menu,setMenu]=useState(false);
- const logoRoute=signedIn?(active==='studio'||!home.staff?'club-player-studio':home.route==='admin'?'admin':'club'):'home';
+ const logoRoute=workspaceRoute(home);
  // Signed out: the four public links. Signed in: My entries instead of "For clubs" (the header's account link is already My clubs or My Studio), so nothing shows twice.
- const links:[PublicTab,string,()=>void][]=signedIn?[['live','Live scores',()=>go('live')],['events','Events',()=>go('events')],['entries','My entries',()=>go('my-entries')],['receipts','Tournament Receipts',()=>go('receipts')]]:[['live','Live scores',()=>go('live')],['events','Events',()=>go('events')],['receipts','Tournament Receipts',()=>go('receipts')],['clubs','For clubs',()=>go('club-signin')]];
- const nav=(cls:string)=>links.map(([k,label,f])=><a key={k} className={cls&&k===active?'on':undefined} href="#/" aria-current={k===active?'page':undefined} onClick={e=>{e.preventDefault();setMenu(false);f()}}>{label}</a>);
- return <Frame><header className="hdr"><div className="wrap"><div className="lead"><a className="brand" href={'#/'+logoRoute} aria-label={logoRoute==='club-player-studio'?'RallyQ: My Player Studio home':logoRoute==='home'?'RallyQ home':'RallyQ: my clubs'} onClick={e=>{e.preventDefault();if(logoRoute==='home')toHome();else go(logoRoute)}}><QMark/><span className="word">RallyQ</span></a>{host&&<HostBlock host={host} onClick={()=>go('events')}/>}</div><nav className="nav" aria-label="Main">{nav('x')}</nav>
-  <div className="right">{right??<a className="tlink" href="#/" onClick={e=>{e.preventDefault();go(acct.route)}}>{acct.label}</a>}<ModeButton/><button type="button" className="menu" aria-label="Menu" aria-expanded={menu} onClick={()=>setMenu(!menu)}><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><Signoff/></div></div></header>
-  {menu&&<nav className="mpanel" aria-label="Menu"><a href="#/home" onClick={e=>{e.preventDefault();setMenu(false);toHome()}}>Home</a>{nav('')}{!right&&(!signedIn||home.staff)&&<a href="#/" onClick={e=>{e.preventDefault();setMenu(false);go(acct.route)}}>{acct.label}</a>}{signedIn&&<a href="#/" onClick={e=>{e.preventDefault();setMenu(false);void signOutTo(go)}}>Sign out</a>}</nav>}
+ const links:[PublicTab,string,Parameters<Go>[0]][]=signedIn?[['live','Live scores','live'],['events','Events','events'],['entries','My entries','my-entries'],['studio','Player Studio','club-player-studio']]:[['live','Live scores','live'],['events','Events','events'],['studio','Player Studio','club-player-studio'],['clubs','For clubs','club-signin']];
+ const nav=(cls:string)=>links.map(([k,label,to])=><a key={k} className={cls&&k===active?'on':undefined} href={'#/'+to} aria-current={k===active?'page':undefined} onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();setMenu(false);go(to)}}>{label}</a>);
+ return <Frame><header className="hdr"><div className="wrap"><div className="lead"><a className="brand" href={'#/'+logoRoute} aria-label={logoRoute==='club-player-studio'?'RallyQ: My Player Studio home':logoRoute==='home'?'RallyQ home':logoRoute==='admin'?'RallyQ: Admin dashboard':'RallyQ: my clubs'} onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();if(logoRoute==='home')toHome();else go(logoRoute)}}><QMark/><span className="word">RallyQ</span></a>{host&&<HostBlock host={host} onClick={()=>go('events')}/>}</div><nav className="nav" aria-label="Main">{nav('x')}</nav>
+  <div className="right">{right}<AccountActions go={go} home={home} showDashboard={!right||signedIn}/><ModeButton/><button type="button" className="menu" aria-label="Menu" aria-expanded={menu} onClick={()=>setMenu(!menu)}><svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><Signoff/></div></div></header>
+  {menu&&<nav className="mpanel" aria-label="Menu"><a href="#/home" onClick={e=>{e.preventDefault();setMenu(false);toHome()}}>Home</a>{nav('')}{!right&&(!signedIn||home.staff)&&<a href={'#/'+acct.route} onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();setMenu(false);go(acct.route)}}>{acct.label}</a>}{signedIn&&<a href="#/" onClick={e=>{e.preventDefault();setMenu(false);void signOutTo(go)}}>Sign out</a>}</nav>}
   <main className="wrap" style={{paddingBlock:'28px 40px',display:'flex',flexDirection:'column',gap:28}}>{children}</main>
   <div className="wrap pfoot"><span>{footNote??''} <a href="#/data-privacy" onClick={e=>{e.preventDefault();go('data-privacy')}}>Privacy</a></span><Signoff/></div></Frame>;
 }
@@ -61,6 +62,7 @@ export type OrgTab='home'|'tournaments'|'results'|'club'|'social'|'entries'|'dra
 export function OrgShell({go,active,clubName='Your club',clubId,tournament,children}:{go:Go;active:OrgTab;clubName?:string;clubId?:string;tournament?:{id:string;name:string;slug?:string|null};children:ReactNode}){
  // Each menu link carries its real address, so copy-link / open-in-new-tab land on that page (UX-06).
  const item=(k:OrgTab,label:string,to:Parameters<Go>[0],id?:string)=><a key={k} className={k===active?'on':undefined} aria-current={k===active?'page':undefined} href={'#/'+to+(id?'/'+encodeURIComponent(id):'')} onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();go(to,id)}}>{label}</a>;
+ const home=useHome();
  const t=tournament;
  const[n,setN]=useState({mode:0,head:0});
  const reg=useCallback((k:'mode'|'head')=>{setN(c=>({...c,[k]:c[k]+1}));return()=>setN(c=>({...c,[k]:c[k]-1}));},[]);
@@ -69,7 +71,7 @@ export function OrgShell({go,active,clubName='Your club',clubId,tournament,child
   <span className="cap grp">{clubShort(clubName)}</span>{item('home','Home','club')}{item('tournaments','Tournaments','club-tournaments')}{item('results','Results & DUPR','club-results')}{clubId&&item('club','Club & team','club-view',clubId)}{t?.slug&&item('social','Social studio','club-social',t.slug!)}{item('studio','My Player Studio','club-player-studio')}<a href="#/" onClick={e=>{e.preventDefault();void signOutTo(go)}}>Sign out</a>
   {t&&<><span className="cap grp">{t.name}</span>{item('entries','Entries & UPI','club-inbox',t.id)}{item('draw','Pools & knockouts','club-tournament',t.id)}{item('desk','Desk','club-desk',t.id)}{item('referees','Referees & results','club-scorers',t.id)}{t.slug&&item('tv','TV board','club-tv',t.slug!)}{item('streams','Live streams','club-streams',t.id)}</>}
   <Signoff text="Run on" onClick={()=>go('club')}/></aside>
-  <main className="main" style={{display:'flex',flexDirection:'column',gap:22}}><OrgSlot.Provider value={slot}>{n.mode===0&&n.head===0&&<div className="row" style={{justifyContent:'flex-end'}}><ModeButton auto/></div>}{children}</OrgSlot.Provider></main></div></Frame>;
+  <main className="main" style={{display:'flex',flexDirection:'column',gap:22}}><OrgSlot.Provider value={slot}><div className="rq-workspace-account"><AccountActions go={go} home={home}/></div>{n.mode===0&&n.head===0&&<div className="row" style={{justifyContent:'flex-end'}}><ModeButton auto/></div>}{children}</OrgSlot.Provider></main></div></Frame>;
 }
 /** Page heading used on every v1.2 screen. */
 export function PageHead({cap,title,sub,actions}:{cap?:ReactNode;title:ReactNode;sub?:ReactNode;actions?:ReactNode}){

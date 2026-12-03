@@ -42,7 +42,7 @@ do $$declare p jsonb;begin
  p:=public.studio_dupr_profile('DUP951');
  if (p->>'can_claim')::boolean then raise exception 'FAIL: a later entry email can claim an existing identity';end if;
  if not(public.studio_profile_claim_preview((p->>'profile_id')::uuid)?'error') then raise exception 'FAIL: DUPR lookup grants ownership';end if;
- begin perform public.studio_claim(null,'95000000-0000-4000-8000-000000000021',true);raise exception 'FAIL: duplicate entry hijacked existing profile';exception when raise_exception then if SQLERRM like 'FAIL:%' then raise;end if;end;
+ begin perform public.studio_claim(null,'95000000-0000-4000-8000-000000000021',true,'DUP951','Identity Sample Alias');raise exception 'FAIL: duplicate entry hijacked existing profile';exception when raise_exception then if SQLERRM like 'FAIL:%' then raise;end if;end;
 end $$;
 reset role;
 select set_config('request.jwt.claims','{"sub":"95000000-0000-4000-8000-000000000001","email":"studio-owner@example.test","role":"authenticated"}',true);
@@ -51,7 +51,7 @@ do $$declare p jsonb;begin
  p:=public.studio_dupr_profile('DUP951');
  if not (p->>'can_claim')::boolean then raise exception 'FAIL: verified existing entry cannot claim';end if;
  if public.studio_profile_claim_preview((p->>'profile_id')::uuid)?'error' then raise exception 'FAIL: verified claim preview';end if;
- perform public.studio_claim(null,'95000000-0000-4000-8000-000000000020',true);
+ perform public.studio_claim(null,'95000000-0000-4000-8000-000000000020',true,'DUP951','Identity Sample');
  if not(public.studio_dupr_profile('DUP951')->>'mine')::boolean then raise exception 'FAIL: claim not linked';end if;
  if(select count(*) from jsonb_array_elements(public.studio_official_history()) h where h->>'tournament_id'='95000000-0000-4000-8000-000000000030')<>1 then raise exception 'FAIL: claimed results missing or duplicated';end if;
 end $$;

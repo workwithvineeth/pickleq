@@ -10,6 +10,10 @@ function page(e:PublicEvent,act=vi.fn()){
  return render(<PrototypeScreen name="Event" source={eventSource} go={vi.fn()} values={{...eventValues(e,undefined,undefined,'Entries',()=>{},act),share:vi.fn()}}/>);
 }
 describe('public event presentation',()=>{
+ it('opens finished-event results through a real navigable address',()=>{
+  page({...event,status:'done',results:true,registrationOpen:false});
+  expect(screen.getByRole('link',{name:'See the results'})).toHaveAttribute('href','#/results/cup');
+ });
  it('shows the complete uploaded poster before the tabs, without a spots-filled card',()=>{
   const act=vi.fn();page(event,act);
   const poster=screen.getByRole('img',{name:'Poster for Sunday Cup'});

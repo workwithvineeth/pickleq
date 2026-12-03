@@ -349,10 +349,14 @@ export function ClubSignIn({ go, admin = false, landing = false, onSignedIn }: {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [choiceOwner,setChoiceOwner]=useState('');
   const b = serverBackend();
 
   async function signedIn() {
     setClubMode('server');
+    const signedInUser=await b?.currentUser?.();
+    const owner=signedInUser?.id||signedInUser?.email||email.trim().toLowerCase();
+    setChoiceOwner(owner);
     if (admin) {
       const ok = await b?.isPlatformAdmin().catch(() => false);
       if (!ok) { await b?.signOut(); setMsg({ ok: false, text: 'This account isn’t a RallyQ admin. Organisers sign in on the normal sign-in page.' }); return; }
@@ -366,7 +370,7 @@ export function ClubSignIn({ go, admin = false, landing = false, onSignedIn }: {
     // RallyQ admins skip "Where to?" and open the Admin dashboard (Vineeth, 30 Nov 2026).
     if (isClubApp() && b && await b.isPlatformAdmin().catch(() => false)) { go('admin', undefined, { replace: true }); return; }
     // RallyQ: one account for everyone. The first time on this phone we ask where to go; after that we remember it.
-    if (isClubApp() && b && !readChoice()) { setStep('where'); setMsg(null); return; }
+    if (isClubApp() && b && !readChoice(owner)) { setStep('where'); setMsg(null); return; }
     const to = isClubApp() && b ? await landingAfterSignIn(b) : 'club';
     if (to === 'admin') go('admin', undefined, { replace: true });
     else if (to === 'club-player-studio') go('club-player-studio', undefined, { replace: true });
@@ -388,7 +392,7 @@ export function ClubSignIn({ go, admin = false, landing = false, onSignedIn }: {
   }, [b]);
 
   function choose(l: Landing) {
-    writeChoice(l);
+    writeChoice(l,choiceOwner);
     if (l === 'club-player-studio') go('club-player-studio', undefined, { replace: true });
     else if (onSignedIn) onSignedIn();
     else go('club', undefined, { replace: true });
@@ -688,7 +692,8 @@ export function ClubNew({ go, onBack }: { go: Go; onBack: () => void }) {
     if (madeId) return saveContact(b, madeId);
     let id: string;
     try { id = await b.createClub(name, city, me); } catch (e) { fail(undefined, errorText(e)); setBusy(false); return; }
-    writeChoice('club');
+    const account=await b.currentUser();
+    writeChoice('club',account?.id||account?.email);
     await saveContact(b, id);
   }
   const invalid = (f: ClubField) => (err?.field === f ? { 'aria-invalid': true, 'aria-describedby': `newclub-${f}-error` } : {});

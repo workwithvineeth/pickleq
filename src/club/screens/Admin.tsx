@@ -15,14 +15,16 @@ import { friendlyDate, friendlyDateTime, friendlyTime } from '../dates';
 import { SupportOpenButton } from './Lifecycle';
 import { AdminCommandCentre } from './AdminHome';
 import { AdminPeople, DeleteForGood } from './AdminControl';
+import {StudioIdentitiesAdmin} from './StudioIdentitiesAdmin';
 
-export type AdminSection = 'overview' | 'approvals' | 'clubs' | 'tournaments' | 'results' | 'testimonials' | 'admins' | 'desk' | 'branding' | 'marketing' | 'circuit' | 'audit';
+export type AdminSection = 'overview' | 'approvals' | 'clubs' | 'tournaments' | 'results' | 'testimonials' | 'admins' | 'desk' | 'branding' | 'marketing' | 'circuit' | 'audit' | 'players';
 const SECTIONS: { id: AdminSection; label: string; title: string }[] = [
   { id: 'overview', label: 'Overview', title: 'Overview' },
   { id: 'approvals', label: 'Approvals', title: 'Tournament approvals' },
   { id: 'clubs', label: 'Clubs', title: 'Clubs' },
   { id: 'tournaments', label: 'Events', title: 'Tournaments' },
   { id: 'results', label: 'Results & DUPR', title: 'Tournament results & DUPR' },
+  { id: 'players', label: 'Player identities', title: 'Player identities & claims' },
   { id: 'testimonials', label: 'Testimonials', title: 'Testimonials' },
   { id: 'admins', label: 'Admins', title: 'RallyQ admins' },
   { id: 'branding', label: 'Club kits', title: 'Club kits' },
@@ -87,6 +89,7 @@ export function AdminDashboard({ section, go, onBack }: { section: AdminSection;
           {section === 'clubs' && <Clubs go={go} />}
           {section === 'tournaments' && <Tournaments go={go} />}
           {section === 'results' && <Tournaments go={go} resultsOnly />}
+          {section === 'players' && b.kind==='server' && <StudioIdentitiesAdmin/>}
           {section === 'approvals' && <ApprovalQueue b={b} go={go} />}
           {section === 'testimonials' && <TestimonialsAdmin b={b} />}
           {section === 'admins' && <Admins />}

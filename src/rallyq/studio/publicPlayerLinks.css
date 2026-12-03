@@ -1,0 +1,5 @@
+.rq-public-player-names{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 5px;max-width:100%;vertical-align:middle}
+.rq-public-player-names a{color:inherit!important;text-decoration:underline!important;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)!important;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:36px;overflow-wrap:anywhere;max-width:100%}
+.rq-public-player-names a:focus-visible{outline:2px solid #d9f24a;outline-offset:3px}
+.rq-public-player-names a:hover{text-decoration-color:currentColor!important}
+.rq-pool-match-toggle{display:inline-flex;align-items:center;min-height:44px;font-size:12px!important;margin-top:4px}

@@ -1,10 +1,26 @@
 import {act,fireEvent,render,screen,within} from '@testing-library/react';
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 import {OrgShell,PageHead,PublicShell,clubMark,clubShort} from './Shell';
-const {user,clubs}=vi.hoisted(()=>({user:vi.fn(),clubs:vi.fn()}));
-vi.mock('../../club/index',()=>{const backend={currentUser:user,isPlatformAdmin:async()=>false,myClubs:clubs};return{backend:()=>backend,eventsBackend:()=>backend,serverBackend:()=>backend};});
-beforeEach(()=>{document.documentElement.dataset.skin='court';document.documentElement.dataset.theme='dark';localStorage.clear();user.mockResolvedValue(null);clubs.mockResolvedValue([]);});
+const {user,clubs,admin,signOut}=vi.hoisted(()=>({user:vi.fn(),clubs:vi.fn(),admin:vi.fn(),signOut:vi.fn()}));
+vi.mock('../../club/index',()=>{const backend={currentUser:user,isPlatformAdmin:admin,myClubs:clubs,signOut};return{backend:()=>backend,eventsBackend:()=>backend,serverBackend:()=>backend};});
+beforeEach(()=>{document.documentElement.dataset.skin='court';document.documentElement.dataset.theme='dark';localStorage.clear();user.mockResolvedValue(null);clubs.mockResolvedValue([]);admin.mockResolvedValue(false);signOut.mockResolvedValue(undefined);});
 describe('v1.2 shells',()=>{
+ it('keeps admin sign out and Studio access visible in the page header without a menu',async()=>{
+  user.mockResolvedValue({email:'admin@example.test'});admin.mockResolvedValue(true);
+  const go=vi.fn();render(<PublicShell go={go}><h1>Admin dashboard</h1></PublicShell>);await act(async()=>{});
+  const header=screen.getByRole('banner');
+  expect(within(header).getByRole('button',{name:'Sign out'})).toBeVisible();
+  expect(within(header).getByRole('link',{name:'Admin dashboard'})).toHaveAttribute('href','#/admin');
+  expect(within(header).getByRole('link',{name:'My Player Studio'})).toHaveAttribute('href','#/club-player-studio');
+  fireEvent.click(within(header).getByRole('link',{name:'RallyQ: Admin dashboard'}));expect(go).toHaveBeenLastCalledWith('admin');
+  user.mockResolvedValue(null);fireEvent.click(within(header).getByRole('button',{name:'Sign out'}));await act(async()=>{});
+  expect(signOut).toHaveBeenCalledOnce();expect(location.hash).toBe('#/home');expect(screen.queryByRole('button',{name:'Sign out'})).toBeNull();
+ });
+ it('public links carry their actual destination and preserve modified-click navigation',async()=>{
+  const go=vi.fn();render(<PublicShell go={go}><p>Events</p></PublicShell>);await act(async()=>{});
+  const link=within(screen.getByRole('navigation',{name:'Main'})).getByRole('link',{name:'Events'});
+  expect(link).toHaveAttribute('href','#/events');fireEvent.click(link,{ctrlKey:true});expect(go).not.toHaveBeenCalled();
+ });
  it('public shell: club leads, nav calls go, phone menu and RallyQ last',async()=>{
   const go=vi.fn();render(<PublicShell go={go} active="events"><PageHead title="Find your next main event."/></PublicShell>);await act(async()=>{});
   expect(screen.getByRole('heading',{name:'Find your next main event.'})).toBeInTheDocument();
@@ -17,7 +33,7 @@ describe('v1.2 shells',()=>{
   fireEvent.click(screen.getByRole('link',{name:'Sign in'}));expect(go).toHaveBeenCalledWith('club-signin');
   fireEvent.click(screen.getByRole('button',{name:'Menu'}));
   const menu=screen.getByRole('navigation',{name:'Menu'});expect(within(menu).getByRole('link',{name:'Sign in'})).toBeInTheDocument();
-  fireEvent.click(within(menu).getByRole('link',{name:'Tournament Receipts'}));expect(go).toHaveBeenCalledWith('receipts');
+  fireEvent.click(within(menu).getByRole('link',{name:'Player Studio'}));expect(go).toHaveBeenCalledWith('club-player-studio');
   expect(screen.queryByRole('navigation',{name:'Menu'})).toBeNull();
   const signoffs=document.querySelectorAll('.signoff');expect(signoffs[signoffs.length-1]).toHaveTextContent('Scores byRallyQ');
  });
@@ -55,10 +71,10 @@ describe('v1.2 shells',()=>{
   expect(within(screen.getByRole('navigation',{name:'Menu'})).queryByRole('link',{name:'My Studio'})).toBeNull();
  });
  it('public shell: picking "I\u2019m a player" does not hide the My clubs link of someone who runs a club',async()=>{
-  localStorage.setItem('rq-landing-choice','club-player-studio');
+  localStorage.setItem('rq-landing-choice:a@example.test','club-player-studio');
   user.mockResolvedValue({email:'a@example.test'});clubs.mockResolvedValue([{id:'c1',name:'TPC',role:'owner'}]);const go=vi.fn();render(<PublicShell go={go}><p>x</p></PublicShell>);await act(async()=>{});
   fireEvent.click(screen.getByRole('link',{name:'My clubs'}));expect(go).toHaveBeenLastCalledWith('club');
-  fireEvent.click(screen.getByRole('link',{name:'RallyQ: my clubs'}));expect(go).toHaveBeenLastCalledWith('club');
+  fireEvent.click(screen.getByRole('link',{name:'RallyQ: My Player Studio home'}));expect(go).toHaveBeenLastCalledWith('club-player-studio');
  });
  it('mode button toggles Night/Day and remembers it',async()=>{
   render(<PublicShell go={vi.fn()}><p>x</p></PublicShell>);await act(async()=>{});

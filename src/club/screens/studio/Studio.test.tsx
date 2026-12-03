@@ -180,11 +180,11 @@ describe('Player Studio', () => {
 });
 
 describe('Claim', () => {
-  it('sends a signed-out player to sign in with an email code, then back to the claim', async () => {
+  it('sends a signed-out player to sign in, then back to the claim', async () => {
     fixture.user = null;
     const go = vi.fn();
     render(<Claim id={'b'.repeat(64)} go={go} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Sign in with email code' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in to claim' }));
     expect(fixture.remember).toHaveBeenCalledWith(`#/club-claim/${'b'.repeat(64)}`);
   });
 
@@ -193,11 +193,13 @@ describe('Claim', () => {
     const go = vi.fn();
     render(<Claim id="tok" go={go} />);
     expect(await screen.findByText('Fixture Club · 4 official matches, 3 wins')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'This is me' }));
+    fireEvent.change(screen.getByLabelText('Full player name'),{target:{value:'Fixture Me'}});
+    fireEvent.change(screen.getByLabelText('DUPR ID'),{target:{value:'ABC123'}});
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(screen.getByText(/Not your email, and not your diary/)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Use these results in my Stats and Coach'));
     fireEvent.click(screen.getByRole('button', { name: 'Claim my matches' }));
-    await waitFor(() => expect(fixture.claimPlayer).toHaveBeenCalledWith('tok', null, false));
+    await waitFor(() => expect(fixture.claimPlayer).toHaveBeenCalledWith('tok', null, false,{name:'Fixture Me',duprId:'ABC123'}));
     expect(go).toHaveBeenCalledWith('club-player-studio', 'events', { replace: true });
   });
 

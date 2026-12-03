@@ -2,6 +2,7 @@ import {fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {beforeEach,expect,it,vi} from 'vitest';
 import {MyStudio} from './MyStudio';
 const saved:unknown[]=[];
+vi.mock('../useHome',async()=>({...await vi.importActual<typeof import('../useHome')>('../useHome'),useHome:()=>({signedIn:true,route:'club-player-studio',staff:false})}));
 vi.mock('./MyTournaments',()=>({MyTournaments:()=>null}));
 vi.mock('../private/backend',async()=>{const actual=await vi.importActual<typeof import('../private/backend')>('../private/backend');
  class Store{async load(){return{ownerId:'o',official:{players:[],official:[],logs:[],sessions:[],ratings:[],settings:{}},practice:[],goals:[],sharing:actual.PRIVATE_SHARING};}async savePractice(p:unknown){saved.push(p);return 'id';}async saveSharing(){}async saveGoal(){}}

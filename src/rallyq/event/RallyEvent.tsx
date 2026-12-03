@@ -1,7 +1,8 @@
 import {receiptForEvent,receiptHref} from '../receipts/receipts';
-import {duprLineOf,teamWithDupr} from '../../club/duprText';
+import {duprLineOf} from '../../club/duprText';
 import {liveWinBar,winBarHtml} from '../../club/winBar';
-import {useState} from 'react';
+import {useState,type ReactNode} from 'react';
+import {PublicEntryName} from '../studio/PublicEntryName';
 import {entryFeeLine} from './fee';
 import {MessageSheet,StickyEnter} from './EventExtras';
 import {EventShare} from './EventShare';
@@ -44,7 +45,7 @@ const R:[string,string][]=[
  ['Cedar desk on WhatsApp: [CLUB NUMBER]','{{infoContact}}'],
  ['<div class="cap">Entry</div><div style="font-weight:700">','<div class="cap">Entry fee</div><div style="font-weight:700">'],
  // One primary button that follows the event: results, live, enter, or message the organiser.
- ['<button class="btn" onClick="{{join}}">{{joinLabel}}</button>','<button class="btn" data-hero-cta onClick="{{join}}" disabled="{{joinOff}}">{{joinLabel}}</button><button class="btn ghost" onClick="{{share}}">Share event</button><sc-if value="{{canMessage}}" hint-placeholder-val="{{ false }}"><button class="btn ghost" onClick="{{message}}">{{messageLabel}}</button></sc-if>'],
+ ['<button class="btn" onClick="{{join}}">{{joinLabel}}</button>','<sc-if value="{{joinIsLink}}" hint-placeholder-val="{{ false }}"><a class="btn" data-hero-cta href="{{joinHref}}">{{joinLabel}}</a></sc-if><sc-if value="{{joinIsButton}}" hint-placeholder-val="{{ true }}"><button class="btn" data-hero-cta onClick="{{join}}" disabled="{{joinOff}}">{{joinLabel}}</button></sc-if><button class="btn ghost" onClick="{{share}}">Share event</button><sc-if value="{{canMessage}}" hint-placeholder-val="{{ false }}"><button class="btn ghost" onClick="{{message}}">{{messageLabel}}</button></sc-if>'],
  // Public entries carry no status: show the column only for the per-category rows (Open / Closed).
  ['<th>Status</th>','<sc-if value="{{hasStatus}}" hint-placeholder-val="{{ true }}"><th>Status</th></sc-if>'],
  ['<td><span class="{{e.cls}}">{{e.st}}</span></td>','<sc-if value="{{hasStatus}}" hint-placeholder-val="{{ true }}"><td><span class="{{e.cls}}">{{e.st}}</span></td></sc-if>']];
@@ -71,24 +72,24 @@ export function primaryAction(e:Pick<PublicEvent,'status'|'registrationOpen'|'co
 async function findEvent(slug:string){let last:unknown=null;for(const src of await publicSourcesFor(slug)){try{const event=await src.publicEvent(slug);if(event)return{src,event};}catch(e){last=e;}}if(last)throw last;return null;}
 
 /** Standings per pool from finished pool matches: wins, losses, point difference. */
-export function poolTables(d:PublicTournament){
- const out:{name:string;court:string;rows:{t:string;w:number;l:number;d:string;style:string}[]}[]=[];
+export function poolTables(d:PublicTournament,go?:Go){
+ const out:{name:string;court:string;rows:{t:ReactNode;w:number;l:number;d:string;style:string}[]}[]=[];
  for(const div of d.divisions){const pools=[...new Set(d.entries.filter(e=>e.divisionId===div.id).map(e=>e.pool??1))].sort((a,b)=>a-b);
   for(const pool of pools){const ents=d.entries.filter(e=>e.divisionId===div.id&&(e.pool??1)===pool);
-   const t=new Map(ents.map(e=>[e.id,{t:teamWithDupr(d,e.id)??e.names.join(' / '),w:0,l:0,pd:0}]));
+   const t=new Map(ents.map(e=>[e.id,{t:<PublicEntryName tournament={d} entryId={e.id} go={go}/>,w:0,l:0,pd:0}]));
    for(const m of d.matches.filter(m=>m.divisionId===div.id&&m.stage==='pool'&&(m.pool??1)===pool&&m.status==='done')){const pa=m.games.reduce((s,g)=>s+g.a,0),pb=m.games.reduce((s,g)=>s+g.b,0);const A=t.get(m.entryA??''),B=t.get(m.entryB??'');if(A){A.pd+=pa-pb;if(m.winner==='A')A.w++;else if(m.winner==='B')A.l++;}if(B){B.pd+=pb-pa;if(m.winner==='B')B.w++;else if(m.winner==='A')B.l++;}}
    const rows=[...t.values()].sort((a,b)=>b.w-a.w||b.pd-a.pd).map((r,i)=>({t:r.t,w:r.w,l:r.l,d:(r.pd>0?'+':r.pd<0?'−':'')+Math.abs(r.pd),style:i<(div.advance??2)?'font-weight:700;color:#D9F24A':'color:#9FB4A6'}));
    out.push({name:(pools.length>1?'Pool '+String.fromCharCode(64+pool):div.name),court:div.name,rows});}}
  return out;
 }
-function koRows(d:PublicTournament,stage:'qf'|'sf'){return d.matches.filter(m=>m.stage===stage).map(m=>{const v=matchView(d,m);return{a:teamWithDupr(d,m.entryA)??v.a,b:teamWithDupr(d,m.entryB)??v.b,sa:v.pointsA,sb:v.pointsB,court:m.court?'Court '+m.court:'',win:liveWinBar(d,m),chip:m.status==='live'?'chip live':'chip',st:m.status==='live'?'Live':m.status==='done'?'Final':'Next',as:m.winner==='A'?'font-weight:700':'color:#9FB4A6',bs:m.winner==='B'?'font-weight:700':'color:#9FB4A6'};});}
+function koRows(d:PublicTournament,stage:'qf'|'sf',go?:Go){return d.matches.filter(m=>m.stage===stage).map(m=>{const v=matchView(d,m);return{a:<PublicEntryName tournament={d} entryId={m.entryA} go={go}/>,b:<PublicEntryName tournament={d} entryId={m.entryB} go={go}/>,sa:v.pointsA,sb:v.pointsB,court:m.court?'Court '+m.court:'',win:liveWinBar(d,m),chip:m.status==='live'?'chip live':'chip',st:m.status==='live'?'Live':m.status==='done'?'Final':'Next',as:m.winner==='A'?'font-weight:700':'color:#9FB4A6',bs:m.winner==='B'?'font-weight:700':'color:#9FB4A6'};});}
 
-export function eventValues(e:PublicEvent,d:PublicTournament|undefined,logoUrl:string|undefined,tab:Tab,setTab:(t:Tab)=>void,act:(to:EventAction)=>void){
+export function eventValues(e:PublicEvent,d:PublicTournament|undefined,logoUrl:string|undefined,tab:Tab,setTab:(t:Tab)=>void,act:(to:EventAction)=>void,go?:Go){
  const listed=isListedUpcoming(e),reach=listed&&LISTED_CONTACT_ENABLED;
  // Listed: the second button calls the organiser. Run on RallyQ: "Message the club" stays off until the owner approves.
  const fee=entryFeeLine(e.divisions),canMessage=reach?!!callHref(e.contact):MESSAGE_CLUB_ENABLED&&!!contactHref(e.contact);
  const live=e.status==='live';
- const entries=d?d.entries.map((x,i)=>({no:String(i+1).padStart(2,'0'),team:x.names.join(' / '),cat:d.divisions.find(v=>v.id===x.divisionId)?.name??'',dupr:duprLineOf(d,x.id).replace(/^DUPR /,'')||'—',st:'',cls:''})):e.divisions.map((x,i)=>({no:String(i+1).padStart(2,'0'),team:x.taken+' teams entered',cat:x.name,dupr:'—',st:e.registrationOpen?'Open':'Closed',cls:e.registrationOpen?'chip ball':'chip'}));
+ const entries=d?d.entries.map((x,i)=>({no:String(i+1).padStart(2,'0'),team:<PublicEntryName tournament={d} entryId={x.id} go={go}/>,cat:d.divisions.find(v=>v.id===x.divisionId)?.name??'',dupr:duprLineOf(d,x.id).replace(/^DUPR /,'')||'—',st:'',cls:''})):e.divisions.map((x,i)=>({no:String(i+1).padStart(2,'0'),team:x.taken+' teams entered',cat:x.name,dupr:'—',st:e.registrationOpen?'Open':'Closed',cls:e.registrationOpen?'chip ball':'chip'}));
  const primary=primaryAction(e);
  return {
   hasStatus:!d&&!listed,messageLabel:reach?'Call the organiser':'Message the club',
@@ -103,8 +104,8 @@ export function eventValues(e:PublicEvent,d:PublicTournament|undefined,logoUrl:s
   isEntries:tab==='Entries',isPools:tab==='Pools',isKo:tab==='Knockout',isInfo:tab==='Info',
   entries:listed&&!d?e.divisions.map((x,i)=>({no:String(i+1).padStart(2,'0'),team:'Enter with the organiser',cat:x.name,dupr:'—',st:'',cls:''})):entries,
   entryLine:fee||(e.registrationOpen?'Entries open':listed?'Enter with the organiser':'Entries closed'),canMessage,message:()=>act(reach?'call':'contact'),entryNote:listed?(reach&&contactHref(e.contact)?'Enter with the organiser: message them on WhatsApp or call.':'Enter with the organiser. Ask the host club for their number.'):e.entriesClose?'Entries close '+friendlyDate(e.entriesClose.slice(0,10))+'.':e.upiId?'Pay the club by UPI after you enter.':'Pay the club at the desk.',
-  join:()=>{if(primary.to)act(primary.to);},joinLabel:primary.label,joinOff:!primary.to,
-  pools:d?poolTables(d):[],qf:d?koRows(d,'qf'):[],sf:d?koRows(d,'sf'):[],finalLabel:'Final',
+  join:()=>{if(primary.to)act(primary.to);},joinLabel:primary.label,joinOff:!primary.to,joinIsLink:primary.to==='results'||primary.to==='live',joinIsButton:primary.to!=='results'&&primary.to!=='live',joinHref:primary.to==='results'?'#/results/'+encodeURIComponent(e.slug):'#/live/'+encodeURIComponent(e.slug),
+  pools:d?poolTables(d,go):[],qf:d?koRows(d,'qf',go):[],sf:d?koRows(d,'sf',go):[],finalLabel:'Final',
   infoFormat:e.about||e.divisions.map(x=>x.name).join(' · '),infoVenue:[e.venue,e.city].filter(Boolean).join(', ')||'Venue to be announced',infoContact:reach&&contactHref(e.contact)?'Use “WhatsApp the organiser” or “Call the organiser” at the top of this page.':canMessage?'Use “Message the club” at the top of this page. The club’s number stays private.':'Ask the host club at the desk.'
  };
 }
@@ -124,10 +125,10 @@ export function RallyEvent({slug,go}:{slug:string;go:Go}){
   else if(MESSAGE_CLUB_ENABLED&&contactHref(e.contact))setMsg(true);};
  const primary=primaryAction(e);
  const receipt=receiptForEvent(e);
- return <PrototypeScreen name="Event" className="event20" go={go} source={source} values={{...eventValues(e,scores.data??undefined,logo.data?.logoUrl,tab,setTab,act),share:()=>setSharing(true)}}>
+ return <PrototypeScreen name="Event" className="event20" go={go} source={source} values={{...eventValues(e,scores.data??undefined,logo.data?.logoUrl,tab,setTab,act,go),share:()=>setSharing(true)}}>
   {receipt&&<section aria-label="Tournament Receipts" style={{margin:"0 max(16px,2.4vw) 28px"}}><a className="btn" href={receiptHref(receipt.slug)}>Find your Tournament Receipt</a></section>}
   {sharing&&<EventShare slug={slug} name={e.name} onClose={()=>setSharing(false)}/>}
-  <StickyEnter label={primary.label} disabled={!primary.to} onClick={()=>{if(primary.to)act(primary.to);}}/>
+  <StickyEnter href={primary.to==='results'?'#/results/'+encodeURIComponent(slug):primary.to==='live'?'#/live/'+encodeURIComponent(slug):undefined} label={primary.label} disabled={!primary.to} onClick={()=>{if(primary.to)act(primary.to);}}/>
   {MESSAGE_CLUB_ENABLED&&msg&&<MessageSheet eventName={e.name} club={e.club} href={contactHref(e.contact)!} onClose={()=>setMsg(false)}/>}
  </PrototypeScreen>;
 }

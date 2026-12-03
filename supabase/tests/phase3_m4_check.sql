@@ -19,6 +19,7 @@ insert into ids values ('t', gen_random_uuid()), ('d', gen_random_uuid()), ('ash
 insert into public.tournaments (id, club_id, name, start_date, approval, status, entry_mode) values (pg_temp.id('t'), pg_temp.id('club'), 'Email Open', current_date - 1, 'approved', 'done', 'registration');
 insert into public.divisions (id, tournament_id, club_id, name, kind, format, pools, advance) values (pg_temp.id('d'), pg_temp.id('t'), pg_temp.id('club'), 'Singles', 'singles', '{"pointsTo":11}', 1, 0);
 insert into public.club_players (id, club_id, name) values (pg_temp.id('asha'), pg_temp.id('club'), 'Asha Rao'), (pg_temp.id('bina'), pg_temp.id('club'), 'Bina Shah'), (pg_temp.id('chet'), pg_temp.id('club'), 'Chet Iyer');
+update public.club_players set dupr_id=case name when 'Asha Rao' then 'M4ASHA' when 'Bina Shah' then 'M4BINA' else 'M4CHET' end where club_id=pg_temp.id('club') and name in ('Asha Rao','Bina Shah','Chet Iyer');
 insert into public.entries (id, division_id, club_id, player_ids) values (pg_temp.id('ea'), pg_temp.id('d'), pg_temp.id('club'), array[pg_temp.id('asha')]),
   (pg_temp.id('eb'), pg_temp.id('d'), pg_temp.id('club'), array[pg_temp.id('bina')]), (pg_temp.id('ec'), pg_temp.id('d'), pg_temp.id('club'), array[pg_temp.id('chet')]);
 insert into public.club_matches (club_id, tournament_id, division_id, stage, side_a, side_b, format, games, status, winner, played_on) values
@@ -118,12 +119,12 @@ end $$;
 do $$ declare j jsonb; n int; begin
   perform pg_temp.as_user('00000000-0000-4000-8000-0000000000e4', 'm4-stranger@example.test');
   if jsonb_array_length(public.studio_found_players()) <> 0 then raise exception 'FAIL: stranger found players'; end if;
-  begin perform public.studio_claim(null, pg_temp.id('asha'), true); raise exception 'FAIL: stranger claimed by id';
+  begin perform public.studio_claim(null, pg_temp.id('asha'), true,'M4ASHA','Asha Rao'); raise exception 'FAIL: stranger claimed by id';
   exception when others then if sqlerrm not like 'You can only claim yourself%' then raise; end if; end;
   perform pg_temp.as_user('00000000-0000-4000-8000-0000000000e3', 'Asha@Example.test');
   j := public.studio_found_players();
   if jsonb_array_length(j) <> 1 or j -> 0 ->> 'name' <> 'Asha Rao' then raise exception 'FAIL: not found by email: %', j; end if;
-  perform public.studio_claim(null, pg_temp.id('asha'), true);
+  perform public.studio_claim(null, pg_temp.id('asha'), true,'M4ASHA','Asha Rao');
   select count(*) into n from public.club_player_emails; if n <> 1 then raise exception 'FAIL: player sees % emails', n; end if;
   -- The organiser can undo that claim; it's logged.
   perform pg_temp.as_user('00000000-0000-4000-8000-0000000000e2');
