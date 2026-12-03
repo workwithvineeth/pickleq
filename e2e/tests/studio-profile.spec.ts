@@ -22,7 +22,7 @@ test('player profile shows recorded ratings and read-only cards without changing
   return r.fulfill({json});
  });
  await page.setViewportSize({width:320,height:568});await page.goto('#/club-player-studio');
- await expect(page.getByRole('heading',{name:'Alex Sample',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Alex Sample',exact:true}).first()).toBeVisible();
  await expect(page.getByRole('region',{name:'Private Athlete cover'})).toContainText('4.62');
  for(const width of [320,390,870,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);}
  expect(await page.locator('body').innerText()).not.toMatch(/Hyderabad #3|serve points|clutch rate|PaddleQ/i);

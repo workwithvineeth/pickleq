@@ -33,12 +33,13 @@ function qAt(t: number) {
   return { x, y, nx, ny };
 }
 
-export function LivingQ({ rallies, confirmed = false }: {
+export function LivingQ({ rallies, confirmed = false, total }: {
   rallies: readonly Rally[];
+  total?: number;
   confirmed?: boolean;
   winner?: Rally['winner'] | null;
 }) {
-  const n = Math.max(rallies.length, 32);
+  const n = Math.max(total ?? rallies.length, 32);
   return <svg viewBox="0 0 100 100">
     <path d={QPATH} fill="none" stroke="var(--ink)" strokeOpacity={confirmed ? .9 : .3} strokeWidth="3" />
     {rallies.map((r, i) => {

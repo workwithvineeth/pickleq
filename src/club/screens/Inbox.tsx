@@ -13,6 +13,7 @@ import { eventShareLink, PersonFields } from './Events';
 import { PosterPicker } from './Poster';
 import { ImportEntries } from './Import';
 import { AddPanel } from './AddPanel';
+import {AcceptedStudioClaims} from './AcceptedStudioClaims';
 import { DayEstimateBox, divisionToDraft, draftToDivision, FormatFields, SLOT_OPTIONS, type FormatDraft } from './Formats';
 import { friendlyDate, friendlyDateTime } from '../dates';
 
@@ -177,6 +178,7 @@ export function EntriesInbox({ id, go, onBack }: { id: string; go: Go; onBack: (
                   {fee > 0 && r.payment === 'paid' && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => setPaid(r, 'unpaid')}>Mark not paid</button>}
                   {fee > 0 && r.payment === 'claimed' && <button type="button" className="btn ghost sm" onClick={() => toggle(r, 'pay')}>Check payment</button>}
                   <button type="button" className="tlink" onClick={() => setOpen({ id: r.id, panel: 'edit' })}>Edit</button>
+                  <AcceptedStudioClaims b={b} registration={r}/>
                 </div>}
                 {panel === 'reject' && <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '6px 2px' }}>
                   <input className="inp" aria-label={`Reason for ${who(r)}`} placeholder="Reason the player will see (optional)" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />

@@ -23,6 +23,8 @@ export const digits = (phone: string) => phone.replace(/\D/g, '');
 export function entryProblem(kind: DivisionKind, rules: DivisionRules | undefined, players: EntryPerson[], needPhone: boolean): string | null {
   const need = kind === 'doubles' ? 2 : 1;
   if (players.length !== need) return need === 2 ? 'A doubles entry needs two players' : 'A singles entry is one player';
+  const ids=players.map(p=>p.duprId?.trim().toUpperCase()).filter(Boolean);
+  if(new Set(ids).size!==ids.length)return 'Each player in this entry needs their own DUPR ID.';
   const minAge = Math.max(ADULT_AGE, rules?.minAge ?? ADULT_AGE);
   const teamAvg = need === 2 && rules?.maxDupr !== undefined && rules.duprCap === 'average';
   for (const [i, p] of players.entries()) {
@@ -167,7 +169,7 @@ export function planDraw(t0: ClubTournament, divisions: Division[], regs: Regist
     outDivs.push(d2);
     const entries: string[][] = [];
     for (const r of accepted) {
-      const ids = r.players.map((p) => {
+      const ids = r.players.map((p,personIndex) => {
         const key = personKey(p);
         const known = byPerson.get(key);
         const duprId = p.duprId?.trim().toUpperCase() || undefined;
@@ -179,7 +181,7 @@ export function planDraw(t0: ClubTournament, divisions: Division[], regs: Regist
           if (!known.email && cleanEmail(p.email)) known.email = cleanEmail(p.email);
           return known.id;
         }
-        const pl: ClubPlayer = { id: newId(), clubId: t.clubId, name: p.name.trim(), duprSingles: div.kind === 'singles' ? p.dupr : undefined, duprDoubles: div.kind === 'doubles' ? p.dupr : undefined, duprId, ...(cleanEmail(p.email) ? { email: cleanEmail(p.email) } : {}), share: {} };
+        const pl: ClubPlayer = { id: r.studioPlayerIds?.[personIndex]??newId(), clubId: t.clubId, name: p.name.trim(), duprSingles: div.kind === 'singles' ? p.dupr : undefined, duprDoubles: div.kind === 'doubles' ? p.dupr : undefined, duprId, ...(cleanEmail(p.email) ? { email: cleanEmail(p.email) } : {}), share: {} };
         players.push(pl);
         pmap.set(pl.id, pl);
         byPerson.set(key, pl);

@@ -47,6 +47,7 @@ describe('Entry rules (same as the club server)', () => {
   });
   it('checks DUPR IDs', () => {
     expect(entryProblem('singles', {}, [{ ...P('A', '9800000001', 'm', 30), duprId: 'x' }], true)).toMatch(/DUPR ID/);
+    expect(entryProblem('doubles',{},[{...P('A','9800000001','m',30),duprId:' abc123 '},{...P('B','9800000002','m',30),duprId:'ABC123'}],true)).toBe('Each player in this entry needs their own DUPR ID.');
   });
 });
 
@@ -124,6 +125,9 @@ describe('Registration flow (demo backend, same rules as the server)', () => {
     const plan = planDraw(tb.tournament, tb.divisions, now, [{ divisionId: md.id, pools: 2, advance: 1 }], () => crypto.randomUUID());
     if (typeof plan === 'string') throw new Error(plan);
     expect(plan.players).toHaveLength(12);
+    const walkEntry=now.find(r=>r.players.some(p=>p.name==='Walk'))!;
+    expect(walkEntry.studioPlayerIds).toHaveLength(2);
+    expect(plan.players.find(p=>p.name==='Walk')?.id).toBe(walkEntry.studioPlayerIds?.[0]);
     // The email goes with the player to the roster (cleaned); players without one have none.
     expect(plan.players.find((p) => p.name === 'Walk')?.email).toBe('walk@example.test');
     expect(plan.players.find((p) => p.name === 'In')?.email).toBeUndefined();
@@ -132,6 +136,8 @@ describe('Registration flow (demo backend, same rules as the server)', () => {
     expect(plan.links).toHaveLength(6);
     await b.applyDraw(t.id, plan);
     const after = await b.tournamentBundle(t.id);
+    const roster=(await b.clubBundle(clubId)).players;
+    expect(new Set(roster.map(p=>p.id)).size).toBe(roster.length);
     expect(after.tournament.drawnAt).toBeTruthy();
     expect(after.tournament.registrationOpen).toBe(false);
     expect(after.matches.filter((m) => m.divisionId === md.id).every((m) => m.court && m.slot !== undefined)).toBe(true);

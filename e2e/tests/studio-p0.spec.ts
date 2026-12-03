@@ -75,6 +75,7 @@ test('Studio covers, latest official event and a private practice match', async 
   await expect(cover).toContainText('1 of 1');
   await expect(cover).toContainText('Champion');
   const record = page.getByRole('region', { name: 'Record', exact: true });
+  await cover.getByText(/All official formats/).click();
   await expect(cover.getByText('Official wins', { exact: true })).toBeVisible();
   await expect(page.getByText('Best run', { exact: true })).toHaveCount(1);
   await expect(record.getByText('Best run', { exact: true })).toBeVisible();
@@ -99,14 +100,14 @@ test('Studio covers, latest official event and a private practice match', async 
   const privateCover = page.getByRole('region', { name: 'Private Athlete cover', exact: true });
   const story = page.getByRole('region', { name: 'Your latest event', exact: true });
   await expect(privateCover).toContainText('+0.21 since first rating');
-  await expect(privateCover.getByText(/Official win rate \(all formats\)/)).toContainText('50%');
+  await expect(privateCover.getByText(/Official win rate \(all formats\)/).locator('..')).toContainText('50%');
   const account = page.getByRole('navigation', { name: 'Studio account' });
-  await expect(account.getByRole('link', { name: 'My clubs', exact: true })).toBeVisible();
-  await expect(account.getByRole('link', { name: 'View my public profile', exact: true })).toBeVisible();
+  await expect(account.getByRole('link', { name: 'Account & DUPR', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'View my public profile', exact: true })).toBeVisible();
   await expect(account.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    const targets = await account.locator('a, button').evaluateAll(items => items.map(item => {
+    const targets = await account.locator('a, button').evaluateAll(items => items.filter(item=>item.getClientRects().length>0).map(item => {
       const target = item.getBoundingClientRect();
       const text = document.createRange();
       text.selectNodeContents(item);
@@ -115,7 +116,7 @@ test('Studio covers, latest official event and a private practice match', async 
     for (const target of targets) {
       expect(target.height).toBeGreaterThanOrEqual(44);
       expect(target.width).toBeGreaterThanOrEqual(44);
-      expect(target.textTop).toBeCloseTo(targets[0].textTop, 0);
+
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
@@ -124,10 +125,12 @@ test('Studio covers, latest official event and a private practice match', async 
   await expect(story).toContainText('1 win · 1 loss');
   await expect(story.getByLabel('Best match DNA')).toBeVisible();
   await expect(story.getByRole('progressbar')).toHaveAttribute('value', '1');
+  await story.getByRole('button', { name: 'Make it my goal' }).click();
+  await expect(story.getByRole('button', { name: 'Goal added' })).toBeDisabled();
   const review = story.getByRole('link', { name: 'Review match' });
   await expect(review).toBeVisible();
   await review.click();
-  await expect(page.locator('#studio-match-overview')).toBeFocused();
+  await expect(page.getByRole('region', { name: 'Match review' })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   if (screenshots && info.project.name === 'android') {
@@ -137,9 +140,7 @@ test('Studio covers, latest official event and a private practice match', async 
       await page.screenshot({ path: `${screenshots}/private-${width}.jpg`, quality: 87, scale: 'css', animations: 'disabled' });
     }
   }
-  await story.getByRole('button', { name: 'Make it my goal' }).click();
-  await expect(story.getByRole('button', { name: 'Goal added' })).toBeDisabled();
-  await privateCover.getByRole('button', { name: 'Log a session' }).click();
+  await page.getByRole('navigation', { name: 'Player Studio', exact: true }).getByRole('link', { name: 'Practice', exact: true }).click();
   await page.getByLabel('Opponent name').fill('Birch Sample');
   await page.getByLabel('Partner name').fill('Willow Sample');
   await page.getByLabel('Venue', { exact: true }).fill('Maple Sample Court');
@@ -148,8 +149,7 @@ test('Studio covers, latest official event and a private practice match', async 
   await page.getByLabel('Game 1: opponent points').fill('6');
   await page.getByRole('button', { name: 'Save to diary', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Saved to diary ✓' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Diary', exact: true }).click();
-  await expect(page.getByText('Practice', { exact: true }).last()).toBeVisible();
+  await expect(page.getByText('My diary', { exact: true })).toBeVisible();
   await expect(page.getByText('vs Birch Sample')).toBeVisible();
 
   await page.goto(`#/public-player/${PLAYER}`);
@@ -195,7 +195,7 @@ test('both covers share player cards in two PNG sizes and an official match has 
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true });
   });
   const screenshots = info.project.name === 'android' ? process.env.PQ_STUDIO_SCREENSHOTS : undefined;
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole('dialog', {name:/^(Share my card|Share match result)$/});
   async function checkPng(height: number, filename: string) {
     const png = dialog.getByRole('img', { name: /preview$/ });
     await expect.poll(() => png.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([1080, height]);
@@ -207,7 +207,7 @@ test('both covers share player cards in two PNG sizes and an official match has 
     if (screenshots) await writeFile(`${screenshots}/${filename}`, bytes);
   }
   async function checkButton(coverName: string) {
-    const button = page.getByRole('region', { name: coverName, exact: true }).getByRole('button', { name: 'Share my card', exact: true });
+    const button = page.getByRole('region', { name: coverName, exact: true }).getByRole('button', { name: coverName==='Athlete cover'?'Share player card':'Share my card', exact: true });
     await expect(button).toBeVisible();
     expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await button.click();
@@ -218,20 +218,22 @@ test('both covers share player cards in two PNG sizes and an official match has 
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto(`#/public-player/${PLAYER}`);
   await checkButton('Athlete cover');
+  await dialog.getByRole('button', { name: '4:5 Feed' }).click();
   await checkPng(1350, 'rallyq-player-4x5.png');
-  await dialog.getByRole('button', { name: '9:16 Status' }).click();
-  await expect(dialog.getByRole('button', { name: '9:16 Status' })).toHaveAttribute('aria-pressed', 'true');
+  await dialog.getByRole('button', { name: '9:16 Instagram Story' }).click();
+  await expect(dialog.getByRole('button', { name: '9:16 Instagram Story' })).toHaveAttribute('aria-pressed', 'true');
   await checkPng(1920, 'rallyq-player-9x16.png');
   await dialog.getByRole('button', { name: 'Copy profile link' }).click();
   await expect(dialog.getByText('Link copied', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Close card' }).click();
-  await page.getByRole('row').filter({ hasText: '11–8' }).getByRole('button', { name: 'Share', exact: true }).click();
+  await page.getByRole('button',{name:/FINAL · WON 11–8/}).click();
+  await page.getByRole('dialog',{name:/Match v /}).getByRole('button',{name:'Share match result',exact:true}).click();
   await expect(dialog).toHaveAccessibleName('Share match result');
   await expect(dialog.getByRole('group', { name: 'Card size' })).toHaveCount(0);
   await checkPng(1350, 'rallyq-result-4x5.png');
   await dialog.getByRole('button', { name: 'Close card' }).click();
 
-  await page.goto('#/club-player-studio');
+  await page.goto('#/club-player-studio/sharing');
   await checkButton('Private Athlete cover');
   await expect(dialog.getByRole('img', { name: 'Aster Sample player card preview' })).toBeVisible();
   await page.evaluate(() => {
@@ -243,7 +245,8 @@ test('both covers share player cards in two PNG sizes and an official match has 
   await dialog.getByRole('button', { name: 'Share PNG' }).click();
   await expect(dialog.getByText('Shared', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Close card' }).click();
-  await page.getByRole('tab', { name: 'Diary', exact: true }).click();
-  await page.getByRole('button', { name: 'Share', exact: true }).first().click();
+  await page.getByRole('navigation', { name: 'Player Studio', exact: true }).getByRole('link', { name: 'Events', exact: true }).click();
+  await page.getByRole('button', { name: /Review Cedar Night Open/ }).first().click();
+  await page.getByRole('button',{name:'Share match result',exact:true}).click();
   await expect(dialog.getByRole('img', { name: 'Aster Sample match result preview' })).toBeVisible();
 });

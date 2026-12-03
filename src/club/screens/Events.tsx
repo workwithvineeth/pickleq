@@ -15,6 +15,7 @@ import { OrganiserCard, PosterImage } from './Poster';
 import { friendlyDate, friendlyTime } from '../dates';
 import { entryStatus } from '../../rallyq/studio/myTournamentItems';
 import { contactHref } from '../../rallyq/event/contact';
+import {DuprProfileHint} from '../../rallyq/studio/DuprProfileHint';
 
 // ---------- Helpers ----------
 
@@ -333,6 +334,7 @@ export function PersonFields({ p, onChange, label, v12 }: { p: EntryPerson; onCh
           <div className="fld"><label htmlFor={`${key}-dupr`}>DUPR rating</label><input id={`${key}-dupr`} className="inp" aria-label={`${label} DUPR rating`} placeholder="e.g. 3.42" inputMode="decimal" value={rating} onChange={(e) => onRating(e.target.value)} /></div>
           <div className="fld"><label htmlFor={`${key}-duprid`}>DUPR ID</label><input id={`${key}-duprid`} className="inp" aria-label={`${label} DUPR ID`} autoCapitalize="characters" maxLength={20} value={p.duprId ?? ''} onChange={(e) => set({ duprId: e.target.value })} /></div>
         </div>
+        <DuprProfileHint duprId={p.duprId??''} allowClaim={label==='You'}/>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-end' }}>
           <div className="fld" style={{ flex: '0 0 96px' }}><label htmlFor={`${key}-age`}>Age</label><input id={`${key}-age`} className="inp" aria-label={`${label} age`} inputMode="numeric" maxLength={3} value={p.age ?? ''} onChange={(e) => set({ age: num(e.target.value.replace(/\D/g, '')) })} /></div>
           <div className="fld" style={{ flex: '1 1 220px' }}><span className="lbl">Gender</span><Pills<PlayerGender | ''> label={`${label} gender`} value={p.gender} options={[{ value: 'm', label: 'Man' }, { value: 'f', label: 'Woman' }, { value: 'x', label: 'Other' }]} onChange={(g) => set({ gender: g })} /></div>
@@ -350,6 +352,7 @@ export function PersonFields({ p, onChange, label, v12 }: { p: EntryPerson; onCh
         <input className="input" aria-label={`${label} DUPR rating`} placeholder="DUPR rating" inputMode="decimal" value={rating} onChange={(e) => onRating(e.target.value)} />
         <input className="input" aria-label={`${label} DUPR ID`} placeholder="DUPR ID" autoCapitalize="characters" maxLength={20} value={p.duprId ?? ''} onChange={(e) => set({ duprId: e.target.value })} />
       </div>
+      <DuprProfileHint duprId={p.duprId??''} allowClaim={label==='You'}/>
       <div style={{ display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr)', gap: 8, alignItems: 'center' }}>
         <input className="input" aria-label={`${label} age`} placeholder="Age" inputMode="numeric" maxLength={3} value={p.age ?? ''} onChange={(e) => set({ age: num(e.target.value.replace(/\D/g, '')) })} />
         <Segmented<PlayerGender | ''> label={`${label} gender`} value={p.gender} options={[{ value: 'm', label: 'Man' }, { value: 'f', label: 'Woman' }, { value: 'x', label: 'Other' }]} onChange={(g) => set({ gender: g })} />

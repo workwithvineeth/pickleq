@@ -1,0 +1,7 @@
+import {useState} from 'react';
+import type {OfficialMatch} from '../../club/playerStudio';
+import {studioOpponent,studioScore} from './studioMoments';
+export function StudioReflection({match,value='',onSave}:{match:OfficialMatch;value?:string;onSave:(id:string,note:string)=>Promise<void>}){
+ const[note,setNote]=useState(value),[busy,setBusy]=useState(false),[status,setStatus]=useState('');
+ return <form className="studio-reflection" aria-label="Private match reflection" onSubmit={async e=>{e.preventDefault();if(busy)return;setBusy(true);setStatus('');try{await onSave(match.id,note.trim());setStatus('Private note saved.');}catch{setStatus('Could not save your note. Try again.');}finally{setBusy(false);}}}><span className="eyebrow">Private · only you · never shared</span><h3>What will you take into the next one?</h3><p>{studioScore(match)} v {studioOpponent(match)}. The score tells the sequence; you can add what you remember.</p><label className="field">Your reflection<textarea maxLength={1200} value={note} onChange={e=>{setNote(e.target.value);setStatus('');}} placeholder="What changed? What would you repeat?"/></label><div className="actions"><button type="submit" className="primary" disabled={busy}>{busy?'Saving…':'Keep my private note'}</button></div><p className="privacy-statement">This stays in your account. It is excluded from your public profile and every share image.</p>{status&&<p role="status">{status}</p>}</form>;
+}

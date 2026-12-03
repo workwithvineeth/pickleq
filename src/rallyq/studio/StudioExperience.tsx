@@ -1,0 +1,58 @@
+import {useEffect,useState,type CSSProperties,type ReactNode} from 'react';
+import type {OfficialMatch} from '../../club/playerStudio';
+import type {Go} from '../../navigation';
+import {friendlyDate} from '../../club/dates';
+import {PrototypeScreen} from '../PrototypeScreen';
+import {QMark,ModeButton,signOutTo} from '../shell/Shell';
+import {useHome} from '../useHome';
+import {EmbeddedReceiptCard} from '../receipts/EmbeddedReceiptCard';
+import type {PlayerReceipt} from '../receipts/playerReceipts';
+import {matchKind,matchWon,studioRecord} from './records';
+import {eventChapters,gameRallies,matchMoment,studioOpponent,studioScore,studioStage} from './studioMoments';
+import {StudioMiniDna} from './StudioReplay';
+import './plannedStudio.css';
+import './studioExperience.css';
+
+const frame='<x-dc><div class="{{rqCls}}">{{content}}</div></x-dc>';
+export function studioLink(go:Go,to:Parameters<Go>[0],id?:string){return{href:'#/'+to+(id?'/'+encodeURIComponent(id):''),onClick:(e:import('react').MouseEvent)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();go(to,id);}};}
+export function StudioExperience({go,publicView=false,profileId,tab,onTab,photo,claimed,mine,children}:{go:Go;publicView?:boolean;profileId?:string;tab:string;onTab?:(tab:string)=>void;photo?:string|null;claimed?:boolean;mine?:boolean;children:ReactNode}){
+ const home=useHome(),brandTo=publicView&&!home.signedIn?'players':'club-player-studio';
+ const tabs=publicView?[['home','Profile'],['results','Results'],['collection','Collection'],['club','Club']]:[['home','Home'],['events','Events'],['practice','Practice'],['club','Club']];
+ const content=<div className={'studio-experience'+(publicView?' public-studio':'')} style={{'--studio-night-image':`url('${import.meta.env.BASE_URL}receipts/central-november-open/assets/original-1.webp')`,'--studio-day-image':`url('${import.meta.env.BASE_URL}rallyq/court-day.jpg')`} as CSSProperties}>
+  <header className="studio-header"><a className="wordmark" {...studioLink(go,brandTo)} aria-label={brandTo==='club-player-studio'?'RallyQ: My Player Studio home':'RallyQ: player profiles'}><QMark size={32}/><span>RallyQ</span></a>
+   <nav aria-label="Player Studio">{tabs.map(([id,label])=><a key={id} {...(publicView?{href:'#/public-player/'+profileId,onClick:(e:import('react').MouseEvent)=>{e.preventDefault();onTab?.(id);}}:studioLink(go,'club-player-studio',id==='home'?undefined:id))} aria-current={id===tab?'page':undefined}>{label}</a>)}</nav>
+   <div className="header-actions" role="navigation" aria-label="Studio account"><ModeButton/>{publicView?<>{mine?<a className="secondary" {...studioLink(go,'club-player-studio')}>My Studio</a>:!claimed&&profileId?<a className="secondary" {...studioLink(go,'club-claim','profile.'+profileId)}>Claim profile</a>:<a className="secondary" {...studioLink(go,'players')}>Find players</a>}</>:<><a className="account-settings" {...studioLink(go,'club-player-studio','profile')}>Account & DUPR</a>{photo&&<a className="avatar-button" {...studioLink(go,'club-player-studio','profile')} aria-label="Player account"><img src={photo} alt=""/></a>}<button type="button" className="text-button" onClick={()=>void signOutTo(go)}>Sign out</button></>}</div>
+  </header>
+  <main className="studio-experience-main" id="player-studio-main">{children}</main>
+  <footer className="site-footer"><a className="wordmark" {...studioLink(go,brandTo)}>RallyQ</a><p>Your game. On the record.</p>{!publicView&&<a className="text-button" {...studioLink(go,'club-player-studio','sharing')}>Profile & sharing</a>}<a className="text-button" {...studioLink(go,'players')}>Find players</a><a className="text-button" {...studioLink(go,'receipts')}>Tournament Receipts</a>{publicView&&mine&&<a className="text-button" {...studioLink(go,'club-player-studio')}>Open My Studio</a>}</footer>
+ </div>;
+ return <PrototypeScreen className="studio-experience-screen" name={publicView?'Studio':'MyStudio'} source={frame} go={go} values={{content}}/>;
+}
+
+export function StudioHero({name,club,photo,matches,publicView=false,kind,rating,delta,receipt,onShare,go,children}:{name:string;club:string;photo?:string|null;matches:OfficialMatch[];publicView?:boolean;kind?:'singles'|'doubles';rating?:number;delta?:number;receipt?:PlayerReceipt;onShare:()=>void;go:Go;children?:ReactNode}){
+ const chapters=eventChapters(matches),chapter=chapters.find(c=>!kind||c.kind===kind),record=chapter?.record??studioRecord(matches),initials=name.split(/\s+/).map(w=>w[0]).slice(0,3).join('');
+ const all=studioRecord(matches);
+ const tracked=chapter?.matches.flatMap(m=>m.games.map((_g,i)=>gameRallies(m,i))).reduce((n,r)=>n+r.length,0)??0;
+ const bestPointRun=chapter?Math.max(0,...chapter.matches.map(m=>matchMoment(m).run)):0;
+ return <section aria-label={publicView?'Athlete cover':'Private Athlete cover'}>
+  <div className="identity-hero"><span className="hero-ghost" aria-hidden="true">{initials}</span>{photo&&<img className="hero-cutout" src={photo} alt={name} onError={e=>{e.currentTarget.style.visibility='hidden';}}/>}<div className="hero-grid"><div className="hero-copy"><div className="row"><span className="eyebrow">{publicView?'Player profile':'My Player Studio'}</span><span className="pill">{publicView?'Public · Official results':'Private space · Only you'}</span></div><h1><span>{name.split(/\s+/)[0]}</span>{name.includes(" ")&&<><br/>{" "}<span>{name.split(/\s+/).slice(1).join(" ")}</span></>}</h1><p>{publicView?'Your matches, your moments and your official tournament story.':'You played it. Now keep the moments, the work and the story that comes next.'}</p><div className="actions">{receipt?<a className="primary" href={receipt.href}>{publicView?'View tournament results':'Open my tournament receipt'}</a>:<a className="primary" {...studioLink(go,publicView?'events':'club-player-studio',publicView?undefined:'events')}>{publicView?'Explore events':'My tournaments'}</a>}<button type="button" className="secondary" onClick={onShare}>{publicView?'Share player card':'Share my player card'}</button></div>{record.finish==="Champion"&&<span className="pill">Champion · {chapter?.name}</span>}<div className="hero-folio">{[chapter?.name,record.finish,chapter&&friendlyDate(chapter.date)].filter(Boolean).join(' / ')||club}</div></div></div><div className="hero-stamp"><div><strong>{chapter?.club||club}</strong><small>{chapter?'Recorded tournament results':'Your player history'}</small></div></div></div>
+  <div className="page"><div className="stat-ribbon"><div><b>{record.played?`${record.wins}–${record.played-record.wins}`:'—'}</b><small>{chapter?`${chapter.kind} · ${chapter.name}`:'Official record'}</small></div><div><b>{bestPointRun||'—'}</b><small>Best scoring run · this edition</small></div><div><b>{tracked||'—'}</b><small>Recorded rallies · selected edition</small></div><div><b className="dupr">{rating===undefined?'Unrated':rating.toFixed(2)}</b><small>DUPR{kind?' '+kind:''} · recorded rating</small>{delta!==undefined&&<small>{delta>=0?'+':''}{delta.toFixed(2)} since first rating</small>}</div></div><details className="studio-total-record"><summary>All official formats · {all.wins} wins from {all.played} matches</summary><dl className="studio-total-tiles"><div><dt>Official wins</dt><dd>{all.wins}</dd></div><div><dt>Biggest comeback</dt><dd>{all.comeback?`${all.comeback.from} → ${all.comeback.to}`:'—'}</dd></div><div><dt>Game points won</dt><dd>{all.gamePoints?`${all.closed} of ${all.gamePoints}`:'—'}</dd></div><div><dt>Best finish</dt><dd>{all.finish||'—'}</dd></div><div><dt>Official win rate (all formats)</dt><dd>{all.rate===undefined?'—':all.rate+'%'}</dd></div></dl></details>{children}</div>
+ </section>;
+}
+
+export function StudioMatchList({matches,onMatch}:{matches:OfficialMatch[];onMatch:(m:OfficialMatch)=>void}){return <div className="mini-match-list">{matches.map(m=><button type="button" key={m.id} className={'mini-match'+(matchWon(m)?'':' lost')} aria-label={`${studioStage(m).toUpperCase()} · ${matchWon(m)?'WON':'LOST'} ${studioScore(m)} v ${studioOpponent(m)}`} onClick={()=>onMatch(m)}><span className="result">{studioStage(m).toUpperCase()} · {matchWon(m)?'WON':'LOST'}</span><span className="score">{studioScore(m)}</span><strong>v {studioOpponent(m)}</strong><small>{matchKind(m)==='doubles'?'Doubles':'Singles'} · {friendlyDate(m.playedOn)}</small><StudioMiniDna match={m}/></button>)}</div>;}
+
+export function StudioSeasonBook({matches,onMatch,go,publicView=false}:{matches:OfficialMatch[];onMatch:(m:OfficialMatch)=>void;go:Go;publicView?:boolean}){
+ const chapters=eventChapters(matches);
+ return <section className="section-space" aria-label="Season Book"><div className="section-title"><div><span className="eyebrow">{publicView?'Tournament collection':'Your Season Book'}</span><h2>The days<br/>you showed up.</h2></div><p>Every chapter comes from an official tournament. Singles and doubles keep their own record.</p></div><div className="book-page-grid">{chapters.map(c=><button type="button" className="book-page" key={c.id} onClick={()=>onMatch(c.matches[0])}><span className="eyebrow">Referee-confirmed · {c.kind}</span><span className="book-date">{new Date(c.date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span><h3>{c.name}</h3><p>{c.club}<br/>{c.record.wins} wins · {c.record.played-c.record.wins} losses · {c.record.finish}</p><span className="pill">Open the chapter</span></button>)}{!publicView&&<article className="book-page empty"><span className="eyebrow muted">Your next chapter</span><h3>Another day.<br/>Another story.</h3><p>Your next official tournament joins this book when results are recorded.</p><a className="secondary" {...studioLink(go,'events')}>Find an event</a></article>}</div>{chapters.length===0&&<p>No tournament results yet. Referee-scored results appear here after play.</p>}</section>;
+}
+
+export function StudioCollection({receipt,onShare}:{receipt?:PlayerReceipt;onShare:()=>void}){
+ return <section className="section-space collection-layout" id="studio-original-card" aria-label="Original Tournament Receipt card">{receipt&&<div className="collectible-shell"><EmbeddedReceiptCard receipt={receipt}/></div>}<div className="book-copy"><span className="eyebrow">The card is yours. The book grows.</span><h2>A day worth<br/>keeping.</h2><p>{receipt?`${receipt.event}. Your original living player card, photo, type and tournament edition.`:'Your player card is built from the official results available on your public profile.'}</p><div className="actions"><button type="button" className="primary" onClick={onShare}>Save my Instagram Story</button>{receipt&&<a className="secondary" href={receipt.href}>Replay full Tournament Receipt</a>}</div><p className="privacy-statement">Save the image, then add it to Instagram Stories. Personal notes and practice are excluded.</p></div></section>;
+}
+
+export function StudioMatchDialog({match,children,onClose}:{match:OfficialMatch;children:ReactNode;onClose:()=>void}){
+ const[dialog,setDialog]=useState<HTMLDialogElement|null>(null);
+ useEffect(()=>{if(dialog&&!dialog.open)dialog.showModal();},[dialog]);
+ return <dialog className="studio-match-dialog" ref={setDialog} onClose={onClose} aria-label={`Match v ${studioOpponent(match)}`}><div className="dialog-head"><div><span className="eyebrow">{match.tournament} · {studioStage(match)}</span><h2>v {studioOpponent(match)}</h2></div><button type="button" className="icon-button" aria-label="Close match" onClick={()=>dialog?.close()}>✕</button></div>{children}</dialog>;
+}

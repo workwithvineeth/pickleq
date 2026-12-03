@@ -96,10 +96,8 @@ test('Player Studio fits phone and desktop widths, with readable inputs and usab
     await expect(page.getByText('Log a session', { exact: true })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `${theme} at ${width}px`).toBeLessThanOrEqual(width);
-    const portrait = page.getByRole('region', { name: 'Private Athlete cover' });
-    await expect(portrait.getByText('My Studio · only you see this', { exact: true })).toBeVisible();
-    await expect(portrait.locator('.studio-cover-portrait')).toHaveAttribute('src', /club-night\.jpg$/);
-    expect(await portrait.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+    await expect(page.getByRole('navigation', { name: 'Player Studio', exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Private Athlete cover' })).toHaveCount(0);
     for (const button of await page.locator('.rallyq-screen-mystudio button:visible').all()) {
       expect(await button.evaluate(el => el.getBoundingClientRect().height), await button.textContent()).toBeGreaterThanOrEqual(44);
     }
@@ -114,7 +112,7 @@ test('Player Studio cover: add a private photo, crop it, enhanced or original, a
   await stubbedStudio(page);
   await page.route('**/storage/v1/object/player-photos/**', route => { uploads.push(route.request().url()); return route.fulfill({ json: { Key: 'player-photos/x/cover.jpg' } }); });
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto('#/club-player-studio');
+  await page.goto('#/club-player-studio/sharing');
   const add = page.getByLabel('Add my photo');
   await expect(add).toBeAttached();
   const tiny = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');

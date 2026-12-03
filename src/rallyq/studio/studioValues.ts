@@ -7,7 +7,7 @@ export type Scope='All'|'Tournament'|'Practice';
 export interface StudioUI extends LogDraft {f:Feature;scope:Scope;g:number;m:number;saved:boolean;error:string}
 export const INITIAL_UI:StudioUI={...EMPTY_LOG,f:'Overview',scope:'All',g:1,m:0,saved:false,error:''};
 export interface StudioInput {name:string;club:string;dupr?:number;official:OfficialMatch[];practice:PracticeSession[];goals:PlayerGoal[];sharing:SharingOptions}
-const SHARE:[keyof SharingOptions,string][]=[['training_hours','Training hours'],['coach_notes','Coach notes'],['goals_badges','Goals and badges']];
+const SHARE:[keyof SharingOptions,string][]=[['training_hours','Training hours'],['goals_badges','Goals and badges']];
 const STAGE_RANK:Record<string,number>={final:6,sf:5,qf:4,r16:3,r32:2,pool:1,friendly:0};
 const STAGE_LABEL:Record<string,string>={final:'Final',sf:'SF',qf:'QF',r16:'R16',r32:'R32',pool:'Pools',friendly:'—'};
 const pct=(a:number,b:number)=>b?Math.round(a/b*100):0;

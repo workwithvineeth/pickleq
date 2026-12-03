@@ -47,8 +47,9 @@ export function PlayerStudio({ section, go }: { section: string; go: Go }) {
           <div className="row" style={{ flexWrap: 'wrap', gap: 10 }}>
             <button type="button" className="btn" onClick={() => { rememberReturn('#/club-player-studio'); go('club-signin'); }}>Sign in to Player Studio</button>
             <button type="button" className="btn ghost" onClick={() => go('events')}>See events</button>
+            <button type="button" className="btn ghost" onClick={() => go('players')}>Find my existing profile</button>
           </div>
-          <span className="mut" style={{ fontSize: 13 }}>Your tournament results show on your public player profile. Your practice diary, goals and coach notes stay private unless you choose to share them.</span>
+          <span className="mut" style={{ fontSize: 13 }}>Your tournament results show on your public player profile. Your practice diary and coaching notes stay private. You choose whether to share training hours or goals.</span>
         </div>
         <div aria-hidden="true" style={{ flex: '1 1 280px', minHeight: 280, background: `url(${import.meta.env.BASE_URL}rallyq/cutout-player-card.webp) center bottom / contain no-repeat, radial-gradient(circle at 50% 60%, rgba(217,242,74,.18), transparent 65%)` }} />
       </section>
@@ -66,7 +67,7 @@ export function PlayerStudio({ section, go }: { section: string; go: Go }) {
       </section>}
       {d && b && <div className="pq-studio-layout">
         <nav className="pq-studio-nav" aria-label="Player Studio">
-          {STUDIO_SECTIONS.map((s) => <button key={s.id} type="button" aria-current={navId === s.id ? 'page' : undefined} onClick={() => go('club-player-studio', s.id === 'home' ? undefined : s.id)}>{s.label}</button>)}
+          {current==='profile' ? <button type="button" onClick={()=>go('club-player-studio')}>← Back to My Studio</button> : STUDIO_SECTIONS.map((s) => <button key={s.id} type="button" aria-current={navId === s.id ? 'page' : undefined} onClick={() => go('club-player-studio', s.id === 'home' ? undefined : s.id)}>{s.label}</button>)}
         </nav>
         <div className="pq-studio-body">
           {d.found.length > 0 && current === 'home' && <FoundBanner found={d.found} go={go} />}

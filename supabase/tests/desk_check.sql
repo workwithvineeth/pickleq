@@ -154,7 +154,11 @@ begin
   insert into out values (19, case when r ->> 'error' is null and r -> 'tournament' ->> 'name' = 'Desk Open' and jsonb_array_length(r -> 'matches') = 2
     and jsonb_array_length(r -> 'entries') = 4 and jsonb_array_length(r -> 'players') >= 10 and r -> 'club' ->> 'name' = 'Desk Club'
     then 'desk PIN opens this tournament''s desk' else 'FAIL desk open ' || left(s, 200) end);
-  insert into out values (20, case when s !~* '98765|98000|phone|email|user_id|invite_code|claim_code|hosting|contact|upi|updated_by|"pin"|olga@'
+  -- Accepted people now have roster identities before the draw. A name such as "Phone Person" is allowed;
+  -- private JSON field names and the actual fixture contact values are not.
+  insert into out values (20, case when s !~* '"(phone|email|user_id|invite_code|claim_code|hosting[^"]*|contact|upi[^"]*|updated_by|pin)"[[:space:]]*:'
+    and s !~* '9876501234|9876505678|98000 11111|olga@'
+    and exists(select 1 from jsonb_array_elements(r->'players') p where p->>'name'='Phone Person')
     then 'desk sees no phone numbers, emails, accounts, codes, contact or UPI' else 'FAIL desk view leaks private fields' end);
   r := public.desk_label(tok);
   insert into out values (21, case when r ->> 'club' = 'Desk Club' and r ->> 'tournament' = 'Desk Open' and public.desk_label('short') is null

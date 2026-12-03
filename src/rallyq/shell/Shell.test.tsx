@@ -17,7 +17,7 @@ describe('v1.2 shells',()=>{
   fireEvent.click(screen.getByRole('link',{name:'Sign in'}));expect(go).toHaveBeenCalledWith('club-signin');
   fireEvent.click(screen.getByRole('button',{name:'Menu'}));
   const menu=screen.getByRole('navigation',{name:'Menu'});expect(within(menu).getByRole('link',{name:'Sign in'})).toBeInTheDocument();
-  fireEvent.click(within(menu).getByRole('link',{name:'Player Studio'}));expect(go).toHaveBeenCalledWith('club-player-studio');
+  fireEvent.click(within(menu).getByRole('link',{name:'Tournament Receipts'}));expect(go).toHaveBeenCalledWith('receipts');
   expect(screen.queryByRole('navigation',{name:'Menu'})).toBeNull();
   const signoffs=document.querySelectorAll('.signoff');expect(signoffs[signoffs.length-1]).toHaveTextContent('Scores byRallyQ');
  });
@@ -32,7 +32,7 @@ describe('v1.2 shells',()=>{
  it('public shell: a signed-in player gets My Studio, and the logo opens their Player Studio',async()=>{
   user.mockResolvedValue({email:'a@example.test'});const go=vi.fn();render(<PublicShell go={go}><p>x</p></PublicShell>);await act(async()=>{});
   fireEvent.click(screen.getByRole('link',{name:'My Studio'}));expect(go).toHaveBeenLastCalledWith('club-player-studio');
-  fireEvent.click(screen.getByRole('link',{name:'RallyQ home'}));expect(location.hash).toBe('#/home');
+  fireEvent.click(screen.getByRole('link',{name:'RallyQ: My Player Studio home'}));expect(go).toHaveBeenLastCalledWith('club-player-studio');
   expect(screen.queryByRole('link',{name:'My club'})).toBeNull();
  });
  it('public shell: someone who runs a club gets My clubs, and the logo takes them back to My clubs',async()=>{

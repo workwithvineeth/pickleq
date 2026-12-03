@@ -4,12 +4,13 @@ import { STAGE_LABEL } from '../../club/types';
 import { canEmbedStream, useCourtStreams } from '../live/useStreams';
 import type { PublicRallyPlayer } from '../private/backend';
 import { studioMatchesOf, studioRecord, matchWon, matchKind } from './records';
+import {matchMoment} from './studioMoments';
 import './athleteCover.css';
 
 export const courtCover = import.meta.env.BASE_URL + 'rallyq/photos/desktop/club-night.jpg';
 const rating = (n?: number) => n === undefined ? 'Unrated' : n.toFixed(2);
 
-function LivePlayerMatch({ slug, matchIds }: NonNullable<PublicRallyPlayer['liveEvents']>[number]) {
+export function LivePlayerMatch({ slug, matchIds }: NonNullable<PublicRallyPlayer['liveEvents']>[number]) {
   const { data } = usePublicScores(slug);
   const { streams } = useCourtStreams(slug);
   const match = data?.matches.find(m => m.status === 'live' && matchIds.includes(m.id));
@@ -39,7 +40,7 @@ export function AthleteCover({ player, onShare }: { player: PublicRallyPlayer; o
     <div className="athlete-chips">
       <span>DUPR doubles · <b>{rating(player.duprDoubles)}</b></span>
       <span>DUPR singles · <b>{rating(player.duprSingles)}</b></span>
-      <span>✓ Referee-scored</span>
+      <span>{player.official.length?'✓ Referee-scored':'Results appear after play'}</span>
     </div>
     <button type="button" className="btn studio-action studio-card-action" onClick={onShare}>Share my card</button>
     {player.liveEvents?.map(event => <LivePlayerMatch key={event.slug} {...event} />)}
@@ -49,20 +50,21 @@ export function AthleteCover({ player, onShare }: { player: PublicRallyPlayer; o
   </section>;
 }
 
-export function PlayerRecord({ player }: { player: PublicRallyPlayer }) {
-  const [kind, setKind] = useState<'doubles' | 'singles'>(() => player.official.length && player.official.every(m => matchKind(m) === 'singles') ? 'singles' : 'doubles');
+export function PlayerRecord({ player,format,onFormat }: { player: PublicRallyPlayer;format?:'singles'|'doubles';onFormat?:(kind:'singles'|'doubles')=>void }) {
+  const [localKind, setKind] = useState<'doubles' | 'singles'>(() => player.official.length && player.official.every(m => matchKind(m) === 'singles') ? 'singles' : 'doubles');
+  const kind=format??localKind;
   const matches = studioMatchesOf(player.official, kind);
   const record = studioRecord(matches);
   const form = matches.slice(0, 10).reverse();
   return <section className="card athlete-record" aria-label="Record">
     <h2>Record</h2>
     <div className="athlete-chips" role="group" aria-label="Match format">
-      {(['doubles', 'singles'] as const).map(format => <button type="button" key={format} aria-pressed={format === kind} onClick={() => setKind(format)}>{format === 'doubles' ? 'Doubles' : 'Singles'}</button>)}
+      {(['doubles', 'singles'] as const).map(format => <button type="button" key={format} aria-pressed={format === kind} onClick={() => {setKind(format);onFormat?.(format);}}>{format === 'doubles' ? 'Doubles' : 'Singles'}</button>)}
     </div>
     <dl className="athlete-tiles">
       <div><dt>Matches</dt><dd>{record.played}</dd></div>
       <div><dt>{kind === 'doubles' ? 'Doubles' : 'Singles'} win rate</dt><dd>{record.rate === undefined ? '—' : `${record.rate}%`}</dd></div>
-      <div><dt>Best run</dt><dd>{record.bestRun || '—'}</dd></div>
+      <div><dt>Best run</dt><dd>{Math.max(0,...matches.map(m=>matchMoment(m).run)) || '—'}</dd></div>
       <div><dt>DUPR</dt><dd>{rating(kind === 'doubles' ? player.duprDoubles : player.duprSingles)}</dd></div>
     </dl>
     <div className="athlete-chips"><strong>Last {form.length}</strong>{form.map(m => <span className={matchWon(m) ? 'athlete-win' : ''} key={m.id} aria-label={matchWon(m) ? 'Win' : 'Loss'}>{matchWon(m) ? 'W' : 'L'}</span>)}</div>

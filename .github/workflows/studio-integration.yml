@@ -1,0 +1,74 @@
+name: Studio integration checks
+on:
+  push:
+    branches: [codex/tournament-receipt-live]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studio-integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build:club
+        env:
+          VITE_BASE: ./
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-build
+          path: dist/club
+  phone-routes:
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-build
+          path: dist/club
+      - run: npm ci
+        working-directory: e2e
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: e2e
+      - name: Serve the checked application
+        run: python3 -m http.server 4173 --directory dist/club > /tmp/studio-preview.log 2>&1 &
+      - name: Check Studio, original cards and Story downloads on Android and iPhone
+        run: npx playwright test tests/studio-integration.spec.ts tests/planned-studio.spec.ts tests/studio-log.spec.ts tests/studio-profile.spec.ts tests/studio-p0.spec.ts tests/tournament-receipts.spec.ts
+        working-directory: e2e
+        env:
+          PQ_BASE: http://127.0.0.1:4173/
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: studio-phone-results
+          path: |
+            e2e/results.json
+            e2e/test-results
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start isolated local database
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta,inbucket
+      - name: Check all SQL permissions and invariants
+        run: bash scripts/db-tests.sh

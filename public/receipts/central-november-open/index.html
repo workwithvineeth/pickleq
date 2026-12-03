@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07120c">
+  <meta name="description" content="Your Tournament Receipt. Every result, every run, every rally from the Pickleball Central November Open, on RallyQ.">
+  <title>Tournament Receipt · RallyQ</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cards.css">
+  <script src="data.js" defer></script>
+  <script src="original-cards.js" defer></script>
+  <script src="players.js" defer></script>
+  <script src="export-assets.js" defer></script>
+  <script src="vendor/html-to-image.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#app">Skip to results</a>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="RallyQ tournament receipts"><span class="brand-mark" aria-hidden="true"></span><span>RallyQ</span></a>
+    <div class="header-right"><a href="../../#/receipts" class="receipt-site-link">All tournaments</a><a href="#players" class="find-nav">Find your receipt</a><div class="host"><img id="host-logo" alt="Pickleball Central"><span><small>Hosted by</small><strong>Pickleball Central</strong></span></div></div>
+  </header>
+  <main id="app" tabindex="-1"></main>
+  <footer><a href="../../#/receipts">All tournament receipts</a><a class="brand" href="#"><span class="brand-mark" aria-hidden="true"></span>RallyQ</a><p>Your game. On the record.</p><small>Pickleball Central November Open · 28 Nov 2026 · Hyderabad</small></footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="share-dialog" aria-labelledby="share-title"><div class="modal-top"><span class="eyebrow">KEEP THE RECEIPT</span><button class="icon-button" id="close-share" aria-label="Close sharing options">×</button></div><h2 id="share-title">A day worth sharing.</h2><p>Your results, your Match DNA, one link.</p><label for="share-url">Receipt link</label><input id="share-url" readonly><div class="actions"><button class="primary" id="dialog-copy">Copy link</button><a class="secondary" id="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a><button class="secondary" id="dialog-download">Download receipt</button></div><p class="small muted" id="local-share-note"></p></dialog>
+  <dialog id="story-dialog" aria-labelledby="story-title"><div class="modal-top"><span class="eyebrow">YOUR LIVING PLAYER CARD</span><button class="icon-button" id="close-story" aria-label="Close Instagram Story">×</button></div><h2 id="story-title">Instagram Story</h2><p>Save your card, then add the image to Instagram Stories.</p><p id="story-status" role="status" aria-live="polite">Preparing your card…</p><img id="story-preview" alt="Your living player card in a 1080 by 1920 Instagram Story" hidden><div class="actions"><button class="primary" id="save-story" disabled>Save story image</button><button class="secondary" id="retry-story" hidden>Try again</button></div></dialog>
+</body>
+</html>

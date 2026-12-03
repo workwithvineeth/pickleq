@@ -51,7 +51,7 @@ const toPerson = (p: Row): EntryPerson => ({ name: String(p.name ?? ''), phone: 
 const fromPerson = (p: EntryPerson): Row => ({ name: p.name.trim(), phone: p.phone.trim(), ...(p.email?.trim() ? { email: p.email.trim().toLowerCase() } : {}), duprId: p.duprId?.trim().toUpperCase() || '', dupr: p.dupr ?? null, gender: p.gender, age: p.age ?? null, ...(p.adult && p.age === undefined ? { adult: true } : {}) });
 const toRegistration = (r: Row): Registration => ({
   id: String(r.id), tournamentId: String(r.tournament_id), divisionId: String(r.division_id), clubId: String(r.club_id), userId: s(r.user_id),
-  source: r.source === 'offline' ? 'offline' : 'online', players: ((r.players as Row[]) ?? []).map(toPerson), status: r.status as Registration['status'],
+  studioPlayerIds:Array.isArray(r.studio_player_ids)?r.studio_player_ids.map(String):undefined, source: r.source === 'offline' ? 'offline' : 'online', players: ((r.players as Row[]) ?? []).map(toPerson), status: r.status as Registration['status'],
   payment: r.payment as Registration['payment'], paymentRef: s(r.payment_ref), note: s(r.note), entryId: s(r.entry_id), createdAt: String(r.created_at),
 });
 const toEvent = (r: Row): PublicEvent => ({
@@ -126,7 +126,7 @@ const fromMatch = (m: NewMatchRow): Row => ({
 });
 
 const num = (v: unknown) => (v === null || v === undefined ? undefined : Number(v));
-const toMyPlayer = (r: Row): MyPlayer => ({ playerId: String(r.player_id), name: String(r.name), club: String(r.club), claimedAt: String(r.claimed_at ?? ''), duprSingles: num(r.dupr_singles), duprDoubles: num(r.dupr_doubles) });
+const toMyPlayer = (r: Row): MyPlayer => ({ playerId: String(r.player_id),profileId:s(r.profile_id),rosterIds:Array.isArray(r.roster_ids)?r.roster_ids.map(String):undefined,name: String(r.name), club: String(r.club), claimedAt: String(r.claimed_at ?? ''), duprSingles: num(r.dupr_singles), duprDoubles: num(r.dupr_doubles) });
 const toPreview = (r: Row): ClaimPreview => ({
   playerId: String(r.player_id), name: String(r.name), club: String(r.club ?? ''), matches: Number(r.matches ?? 0), wins: Number(r.wins ?? 0),
   tournaments: ((r.tournaments as Row[] | null) ?? []).map((t) => ({ name: String(t.name), date: String(t.date) })),
@@ -623,7 +623,7 @@ export class ServerBackend implements ClubBackend {
     if (patch.duprSingles !== undefined) row.dupr_singles = patch.duprSingles;
     if (patch.duprDoubles !== undefined) row.dupr_doubles = patch.duprDoubles;
     if (patch.duprId !== undefined) {
-      const v = patch.duprId?.trim() || null;
+      const v = patch.duprId?.trim().toUpperCase() || null;
       if (v && !/^[A-Za-z0-9-]{3,20}$/.test(v)) throw new ClubError('A DUPR ID is letters and numbers only');
       row.dupr_id = v;
     }
@@ -1062,9 +1062,11 @@ export class ServerBackend implements ClubBackend {
     const t = toTournament(check(await this.sb.from('tournaments').select('*').eq('id', tournamentId).single()) as Row);
     if (t.drawnAt) throw new ClubError('The draw is already made');
     if (!isApproved(t)) throw new ClubError(NOT_APPROVED);
-    check(await this.sb.from('club_players').insert(plan.players.map((p) => ({ id: p.id, club_id: p.clubId, name: p.name, dupr_singles: p.duprSingles ?? null, dupr_doubles: p.duprDoubles ?? null, dupr_id: p.duprId ?? null }))));
+    const existing=new Set(((check(await this.sb.from('club_players').select('id').eq('club_id',t.clubId)) as Row[]|null)??[]).map(p=>String(p.id)));
+    const newPlayers=plan.players.filter(p=>!existing.has(p.id));
+    if(newPlayers.length)check(await this.sb.from('club_players').insert(newPlayers.map((p) => ({ id: p.id, club_id: p.clubId, name: p.name, dupr_singles: p.duprSingles ?? null, dupr_doubles: p.duprDoubles ?? null, dupr_id: p.duprId ?? null }))));
     // Emails live in their own table (staff and the player only), never on the roster.
-    const emails = plan.players.filter((p) => p.email).map((p) => ({ player_id: p.id, club_id: p.clubId, email: p.email! }));
+    const emails = newPlayers.filter((p) => p.email).map((p) => ({ player_id: p.id, club_id: p.clubId, email: p.email! }));
     if (emails.length) check(await this.sb.from('club_player_emails').insert(emails));
     if (plan.timing) check(await this.sb.from('tournaments').update({ courts: plan.timing.courts, slot_minutes: plan.timing.slotMinutes, start_time: plan.timing.startTime }).eq('id', tournamentId));
     for (const d of plan.divisions) check(await this.sb.from('divisions').update({ pools: d.pools, advance: d.advance, format: formatJson(d) }).eq('id', d.id));

@@ -8,6 +8,7 @@ import { appLink, errorText, shareText, Status, useLoad } from '../common';
 import { PageHead, PublicShell } from '../../../rallyq/shell/Shell';
 import { Legacy } from '../InboxLegacy';
 import { plural } from './shared';
+import {studioProfileClaimPreview} from '../../../rallyq/studio/studioProfiles';
 
 /**
  * Claim your official results: open the organiser's link (#/club-claim/<token>) or a match found from your own
@@ -16,8 +17,10 @@ import { plural } from './shared';
 export function Claim({ id, go }: { id: string; go: Go }) {
   const b = serverBackend();
   const byPlayer = id.startsWith('p.') ? id.slice(2) : null;
+  const byProfile = id.startsWith('profile.') ? id.slice(8) : null;
   const state = useLoad(async () => {
     if (!b || !(await b.currentUser())) return { signedIn: false as const };
+    if(byProfile)return{signedIn:true as const,preview:await studioProfileClaimPreview(byProfile)};
     if (byPlayer) {
       const found = (await b.foundPlayers()).find((f) => f.playerId === byPlayer);
       return { signedIn: true as const, preview: found ?? { error: 'Nothing to claim here: it may already be claimed.' } };
@@ -31,7 +34,7 @@ export function Claim({ id, go }: { id: string; go: Go }) {
   const d = state.data;
   async function claim(p: ClaimPreview) {
     setBusy(true); setErr(undefined);
-    try { await b!.claimPlayer(byPlayer ? null : id, byPlayer ? p.playerId : null, useInStats); go('club-player-studio', 'matches', { replace: true }); }
+    try { await b!.claimPlayer(byPlayer||byProfile ? null : id, byPlayer||byProfile ? p.playerId : null, useInStats); go('club-player-studio', 'events', { replace: true }); }
     catch (e) { setErr(errorText(e)); setBusy(false); }
   }
   return (
