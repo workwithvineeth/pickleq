@@ -209,15 +209,15 @@ button{font-family:var(--body);cursor:pointer}
 /* Living card: 3D motion card for finalists (from the Leap deck) */
 .finals{padding-block:44px 8px}
 .lrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:22px}
-.lp-stage{perspective:1600px;display:flex;flex-direction:column;align-items:center;gap:12px}
-.lp{position:relative;width:min(380px,100%);aspect-ratio:4/5.6;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.2,1);--rx:0deg;--ry:0deg;--mx:50%;--my:30%;transform:rotateX(var(--rx)) rotateY(var(--ry));cursor:pointer}
-.lp.flip{transform:rotateX(var(--rx)) rotateY(calc(180deg + var(--ry)))}
+.lp-stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+.lp{position:relative;width:min(380px,100%);aspect-ratio:4/5.6;--rx:0deg;--ry:0deg;--mx:50%;--my:30%;cursor:pointer}
+
 .lp-face{position:absolute;inset:0;border-radius:26px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#0B2418;box-shadow:0 60px 120px -40px rgba(0,0,0,.95),0 0 0 1px rgba(241,244,234,.08)}
 .lp-face::before{content:"";position:absolute;inset:0;border-radius:26px;padding:2px;background:conic-gradient(from var(--fa,0deg),#E8C35A,#F7E7A6,#D9F24A,#F1F4EA,#E8C35A,#B98E1F,#E8C35A);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:5;pointer-events:none;animation:foilspin 6s linear infinite}
 .lp.silver .lp-face::before{background:conic-gradient(from var(--fa,0deg),#F1F4EA,#9FB4A6,#D9F24A,#F1F4EA,#6E8577,#F1F4EA)}
 @property --fa{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes foilspin{to{--fa:360deg}}
-.lp-back{transform:rotateY(180deg);background:linear-gradient(170deg,#133022,#06140D 70%);padding:22px;display:flex;flex-direction:column;gap:12px}
+.lp-back{background:linear-gradient(170deg,#133022,#06140D 70%);padding:22px;display:flex;flex-direction:column;gap:12px}
 .lp-photo{position:absolute;inset:0;background-size:cover;background-position:center 60%;transform:scale(1.06);opacity:.85}
 .lp-ini{position:absolute;left:-4%;top:6%;font:800 230px/.8 var(--disp);font-stretch:66%;color:rgba(241,244,234,.07);letter-spacing:-.02em}
 .lp-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,13,.55) 0%,rgba(6,20,13,0) 22%,rgba(6,20,13,.2) 36%,rgba(6,20,13,.92) 58%,#06140D 100%)}
@@ -399,14 +399,14 @@ button{font-family:var(--body);cursor:pointer}
 @media(max-width:640px){.tdr{grid-template-columns:84px minmax(0,1fr) 54px;gap:8px}.tdl small{font-size:11.5px}.tdr b{font-size:22px}.tdst div{min-width:0;padding:8px 10px}.tdst b{font-size:26px}.dhead .dsc{font-size:24px}}
 @media(max-width:640px){.wall .pcard{aspect-ratio:auto;min-height:0}.wall .pcard .pdna{display:flex}.wall .pdl{gap:8px}}
 
-/* flip = simple crossfade (3D flips glitch on phone browsers) */
-.lp,.lp.on,.lp.flip{transform:none!important;transform-style:flat!important;transition:none!important}
-.lp-stage{perspective:none!important}
-.lp-face{-webkit-backface-visibility:visible!important;backface-visibility:visible!important;transform:none!important;transition:opacity .35s ease}
-.lp-back{transform:none!important;opacity:0;pointer-events:none}
-.lp.flip .lp-back{opacity:1;pointer-events:auto}
-.lp.flip .lp-face:not(.lp-back){opacity:0}
+/* flip = simple swap v3 (no 3D at all: iPhone-safe) */
+.lp,.lp.on,.lp.flip{transform:none!important;transform-style:flat!important}
+.lp-face{-webkit-backface-visibility:visible!important;backface-visibility:visible!important;transform:none!important;animation:lpfade .3s ease}
+.lp .lp-back{display:none!important}
+.lp.flip .lp-back{display:flex!important}
+.lp.flip .lp-face:not(.lp-back){display:none!important}
 .lp-shine{display:none}
+@keyframes lpfade{from{opacity:0}to{opacity:1}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="q" viewBox="0 0 100 100"><path d="M62 86H32A18 18 0 0 1 14 68V32A18 18 0 0 1 32 14H68A18 18 0 0 1 86 32V62" fill="none" stroke="#F1F4EA" stroke-width="10"/><line x1="28" y1="50" x2="72" y2="50" stroke="#D9F24A" stroke-width="3"/><circle cx="83" cy="83" r="11" fill="#D9F24A"/></symbol></svg>
 <header class="top"><div class="wrap">
