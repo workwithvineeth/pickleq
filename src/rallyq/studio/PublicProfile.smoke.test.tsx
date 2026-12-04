@@ -15,10 +15,9 @@ it('opens the same share flow from the tournament Collection',async()=>{
 
 it('shows Best run once and labels the win rate for the selected format', async () => {
  render(<PublicProfile go={vi.fn()} />);
+ await screen.findByRole('region',{name:'Athlete cover'});
+ fireEvent.click(screen.getByRole('link',{name:'Results'}));
  const record=within(await screen.findByRole('region',{name:'Record'}));
- const cover=within(screen.getByRole('region',{name:'Athlete cover'}));
- fireEvent.click(cover.getByText(/All official formats/));
- expect(cover.getByText('Official wins',{exact:true})).toBeVisible();
  expect(screen.getAllByText('Best run',{exact:true})).toEqual([record.getByText('Best run',{exact:true})]);
  expect(record.getByText('Doubles win rate',{exact:true}).parentElement).toHaveTextContent('100%');
  fireEvent.click(record.getByRole('button',{name:'Singles'}));

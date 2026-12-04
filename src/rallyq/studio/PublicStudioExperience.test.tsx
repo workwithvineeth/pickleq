@@ -11,6 +11,7 @@ it('renders the approved public experience without loading a private account or 
  const nav=screen.getByRole('navigation',{name:'Player Studio'});
  expect(within(nav).getByRole('link',{name:'Results'})).toBeInTheDocument();expect(within(nav).queryByRole('link',{name:'Practice'})).toBeNull();
  expect(screen.queryByLabelText('Your reflection')).toBeNull();expect(screen.queryByText('PRIVATE NOTE MUST NOT APPEAR')).toBeNull();expect(screen.queryByText('Private practice')).toBeNull();expect(privateStore).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByText('Explore all 1 matches'));
  fireEvent.click(screen.getByRole('button',{name:/POOL · WON 3–1 v Rowan Sample/}));
  expect(await screen.findByRole('dialog',{name:'Match v Rowan Sample'})).toBeInTheDocument();expect(screen.queryByRole('button',{name:'Keep my private note'})).toBeNull();
 });

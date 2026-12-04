@@ -440,3 +440,7 @@ button{font-family:var(--body);cursor:pointer}
 @property --fa{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes foilspin{to{--fa:360deg}}
 @keyframes goldsh{to{background-position:-250% 0}}
+
+/* Preserve the V3 card while clearing the athlete portrait. */
+.prototype-cards .lp-face .lp-q{top:132px!important}
+.prototype-cards .lp-face .lp-host{position:absolute;left:19px;top:55px;right:auto;bottom:auto}

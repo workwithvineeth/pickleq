@@ -61,6 +61,7 @@ const source=holes(raw,[
  .replace('<span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span>','<span>Earlier matches</span><span>Latest match</span>')
  .replace(/<div style="background:#FFFFFF;border-radius:18px;padding:14px"><div class="between"><b>Get to DUPR 4\.75[\s\S]*?(?=<div style="background:#2B6E4B;color:#FFFFFF;border-radius:18px;padding:14px"><div class="between"><span class="cap")/,'')
  .replace('Tournament results are always on your public profile. Practice, training, coach notes and goals stay private unless you switch them on here.','Official tournament results remain public. Practice is private. Coaching notes are always private and never included in shared cards. You can choose to share your training hours or goals below.')
+ .replace('onClick="{{saveLog}}" aria-live="polite">{{saveLabel}}</button>','onClick="{{saveLog}}" disabled="{{saveDisabled}}" aria-live="polite">{{saveLabel}}</button><sc-if value="{{hasSaveStatus}}"><p role="status">{{saveStatus}}</p></sc-if>')
  .replace('Tournament matches, rating, ranking','Official tournament results and recorded DUPR');
 const featureSources=Object.fromEntries(['Overview','Log','Compare','Diary','Goals','Sharing'].map(feature=>[feature,studioFeatureSource(source,feature)]));
 
@@ -75,6 +76,7 @@ export function MyStudio({go,section}:{go:Go;section?:string}){
  const[shared,setShared]=useState('');
  const[card,setCard]=useState<CardRequest>();
  const saving=useRef(false);
+ const[savePending,setSavePending]=useState(false);
  const initialMatch=useRef<string|undefined>(undefined);
  useEffect(()=>{const matchId=section?.startsWith('events.')?section.slice(7):undefined;if(!state.data||!matchId||initialMatch.current===matchId)return;const list=[...state.data.data.official.official].sort((a,b)=>a.playedOn.localeCompare(b.playedOn)).reverse();setUi(s=>({...s,m:Math.max(0,list.findIndex(m=>m.id===matchId)),f:'Overview'}));initialMatch.current=matchId;requestAnimationFrame(()=>document.getElementById('studio-match-overview')?.focus());},[state.data,section]);
  if(!state.data&&!state.loading)return <PlayerStudioOrWelcome section={section??''} go={go}/>;
@@ -93,10 +95,12 @@ export function MyStudio({go,section}:{go:Go;section?:string}){
   if(!built.input){set({error:built.problem,saved:false});return;}
   if(saving.current)return;
   saving.current=true;
+  setSavePending(true);set({error:'',saved:false});
   try{await store.savePractice(built.input);set({...EMPTY_LOG,saved:true,error:''});state.reload();}
-  catch(e){set({error:e instanceof Error?e.message:'Could not save.',saved:false});}finally{saving.current=false;}};
+  catch(e){set({error:e instanceof Error?e.message:'Could not save.',saved:false});}finally{saving.current=false;setSavePending(false);}};
  const toggle=async(k:keyof SharingOptions)=>{const next={...share,[k]:!share[k]};setSharing(next);try{await store.saveSharing(next);}catch{setSharing(share);}};
  const values=studioValues({name:me?.name??'Your Player Studio',club:me?.club??'Your tournament matches show here once you claim them',dupr:me?.duprDoubles,official:data.official.official,practice:data.practice,goals:data.goals,sharing:share},ui,set,{save:()=>{void save();},share:k=>{void toggle(k);},shareMatch:(matchId,playerId)=>setCard({matchId,playerId})});
+ Object.assign(values,{saveLabel:savePending?'Saving…':values.saveLabel,saveDisabled:savePending,hasSaveStatus:savePending||ui.saved,saveStatus:savePending?'Saving your private session…':ui.saved?'Session saved to your private diary.':''});
  const g0=data.goals[0];
  const addGoal=async()=>{try{await store.saveGoal({title:goal.title,target:Number(goal.target),progress:0});setGoal({title:'',target:'',msg:'Goal added.'});state.reload();}catch(e){setGoal({...goal,msg:e instanceof Error?e.message:'Could not save the goal.'});}};
  const goalStep=async()=>{if(!g0)return;try{await store.saveGoal({title:g0.title,target:g0.target,progress:Math.min(g0.target,g0.progress+1),due:g0.due},g0.id);state.reload();}catch(e){setGoal({...goal,msg:e instanceof Error?e.message:'Could not update the goal.'});}};

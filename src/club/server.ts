@@ -178,6 +178,10 @@ export class ServerBackend implements ClubBackend {
     this.sb = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: 'pq-club-auth' } });
   }
 
+  /** Studio shares the signed-in browser client: a second auth client with the
+   * same storage key can contend for the session lock during private writes. */
+  studioClient(): SupabaseClient { return this.sb; }
+
   async currentUser() {
     const { data } = await this.sb.auth.getSession();
     const u = data.session?.user;

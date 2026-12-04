@@ -1,6 +1,5 @@
-import {createClient,type SupabaseClient} from '@supabase/supabase-js';
+import type {SupabaseClient} from '@supabase/supabase-js';
 import {iso} from '../../domain/training';
-import {clubServerConfig} from '../../club/config';
 import {publicRallyKeys} from '../../club/live/scoreStream';
 import {serverBackend} from '../../club';
 import type {OfficialMatch,StudioData} from '../../club/playerStudio';
@@ -15,10 +14,9 @@ export interface PublicRallyPlayer {playerId:string;name:string;club:string;city
 export interface MyRallyStudio {ownerId:string;official:StudioData;practice:PracticeSession[];goals:PlayerGoal[];sharing:SharingOptions;reflections?:Record<string,string>;/** Signed link to the player's own private cover photo, or null. */photo?:string|null}
 export interface PublicRallyPlayer {profileId?:string;rosterIds?:string[];claimed?:boolean;mine?:boolean}
 type Row=Record<string,unknown>;
-let client:SupabaseClient|undefined;
 export function rallyStudioClient():SupabaseClient {
- if(client)return client;const cfg=clubServerConfig();if(!cfg)throw new Error('My Player Studio needs the RallyQ server.');
- client=createClient(cfg.url,cfg.key,{auth:{storageKey:'pq-club-auth',persistSession:true,autoRefreshToken:false,detectSessionInUrl:false,flowType:'pkce'}});return client;
+ const backend=serverBackend();if(!backend)throw new Error('My Player Studio needs the RallyQ server.');
+ return backend.studioClient();
 }
 const rows=(v:unknown):Row[]=>Array.isArray(v)?v as Row[]:[];
 const text=(v:unknown)=>typeof v==='string'?v:'';
