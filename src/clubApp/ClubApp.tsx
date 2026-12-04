@@ -3,6 +3,7 @@ import {useHome} from '../rallyq/useHome';
 import { ThemeControls } from '../components/ThemeSwitch';
 import {ReceiptClaimStatus} from '../rallyq/receipts/ReceiptClaimStatus';
 import { useEffect, useState } from 'react';
+import { logPageVisit } from '../rallyq/studio/pageVisit';
 import { Icon, type IconName } from '../components/Icon';
 import { SocialPicker, TvPicker } from '../rallyq/tv/TvPicker';
 import { PlayerStudio } from '../club/screens/studio/Studio';
@@ -87,6 +88,7 @@ function ClubAppWithShell({ route, go, back }: { route: Route; go: Go; back: () 
   useEffect(() => { let on = true; eventsBackend().isPlatformAdmin().then((a) => { if (on) setAdmin(a); }, () => undefined); return () => { on = false; }; }, [route.name]);
   const personal = route.name === 'home' || PERSONAL.includes(route.name);
   useEffect(() => { if (personal && route.name !== 'home') go('club', undefined, { replace: true }); }, [personal, route.name, go]);
+  useEffect(() => { if (route.name === 'public-player' && route.id && /^[0-9a-f-]{36}$/.test(route.id)) logPageVisit('studio:' + route.id); }, [route.name, route.id]);
   const name: RouteName = personal ? 'club' : route.name;
   // A club's own page counts as My club, so the tabs stay there too.
   const tab = name === 'club-view' ? 'club' : (TABS.map((t) => t.id) as RouteName[]).includes(name) ? (name as ClubTab) : null;

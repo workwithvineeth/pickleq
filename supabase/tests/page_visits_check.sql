@@ -1,0 +1,22 @@
+-- Synthetic, rolls back. Anyone can log an open; only RallyQ admins can read totals.
+begin;
+insert into auth.users(id,email) values('97000000-0000-4000-8000-000000000001','visit-admin@example.test'),('97000000-0000-4000-8000-000000000002','visit-other@example.test');
+insert into public.platform_admins(user_id) values('97000000-0000-4000-8000-000000000001');
+set local role anon;
+select public.log_page_visit('central-open','visitor-aaaa1111');
+select public.log_page_visit('central-open','visitor-aaaa1111');
+select public.log_page_visit('central-open','visitor-bbbb2222');
+select public.log_page_visit('bad page!','visitor-cccc3333');
+do $$begin begin perform count(*) from studio_private.page_visits;raise exception 'FAIL: anon can read visits';exception when insufficient_privilege then null;end;
+ begin perform public.admin_page_visit_stats();raise exception 'FAIL: anon can read stats';exception when insufficient_privilege then null;end;end$$;
+reset role;
+select set_config('request.jwt.claims',json_build_object('sub','97000000-0000-4000-8000-000000000002','role','authenticated')::text,true);
+set local role authenticated;
+do $$begin begin perform public.admin_page_visit_stats();raise exception 'FAIL: non-admin can read stats';exception when others then if sqlerrm like 'FAIL%' then raise; end if;end;end$$;
+reset role;
+select set_config('request.jwt.claims',json_build_object('sub','97000000-0000-4000-8000-000000000001','role','authenticated')::text,true);
+set local role authenticated;
+select case when opens=2 and visitors=2 then 'ok page visits counted' else 'FAIL page visits '||opens||'/'||visitors end from public.admin_page_visit_stats() where page='central-open';
+select case when not exists(select 1 from public.admin_page_visit_stats() where page like 'bad%') then 'ok bad page ignored' else 'FAIL bad page stored' end;
+reset role;
+rollback;

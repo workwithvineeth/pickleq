@@ -17,6 +17,7 @@ import { AdminCommandCentre } from './AdminHome';
 import { AdminPeople, DeleteForGood } from './AdminControl';
 import {StudioIdentitiesAdmin} from './StudioIdentitiesAdmin';
 import {ClaimRequestsAdmin} from './ClaimRequestsAdmin';
+import {PageVisitsAdmin} from './PageVisitsAdmin';
 
 export type AdminSection = 'overview' | 'approvals' | 'clubs' | 'tournaments' | 'results' | 'testimonials' | 'admins' | 'desk' | 'branding' | 'marketing' | 'circuit' | 'audit' | 'players';
 const SECTIONS: { id: AdminSection; label: string; title: string }[] = [
@@ -90,7 +91,7 @@ export function AdminDashboard({ section, go, onBack }: { section: AdminSection;
           {section === 'clubs' && <Clubs go={go} />}
           {section === 'tournaments' && <Tournaments go={go} />}
           {section === 'results' && <Tournaments go={go} resultsOnly />}
-          {section === 'players' && b.kind==='server' && <><ClaimRequestsAdmin/><StudioIdentitiesAdmin/></>}
+          {section === 'players' && b.kind==='server' && <><PageVisitsAdmin/><ClaimRequestsAdmin/><StudioIdentitiesAdmin/></>}
           {section === 'approvals' && <ApprovalQueue b={b} go={go} />}
           {section === 'testimonials' && <TestimonialsAdmin b={b} />}
           {section === 'admins' && <Admins />}

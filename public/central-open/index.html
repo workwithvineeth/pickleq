@@ -791,4 +791,7 @@ window.addEventListener('hashchange',route);route();
 }
 </script>
 
+<script>/* anonymous open count: random per-browser id only */
+try{var k='rq-vid',v=localStorage.getItem(k);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));localStorage.setItem(k,v)}
+fetch('https://bgaorexagktxxofdkbcm.supabase.co/rest/v1/rpc/log_page_visit',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'sb_publishable_h3jau9ZFrZlu4YBHIiE_Fg_dJrz0hy3'},body:JSON.stringify({p_page:'central-open',p_visitor:v})}).catch(function(){})}catch(e){}</script>
 </body></html>
