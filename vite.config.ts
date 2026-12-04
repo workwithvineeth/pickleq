@@ -109,7 +109,7 @@ export default defineConfig(({ mode }) => {
           // Receipts are standalone documents with their own card and Story exporter, including query-string views.
           // The main app shell must never replace them in an iframe or top-level navigation.
           // The personal live app must also leave its separate Preview app alone.
-          navigateFallbackDenylist: [/\/receipts\//, ...(isLive ? [/\/preview\//] : [])],
+          navigateFallbackDenylist: [/\/receipts\//, /\/central-open\//, ...(isLive ? [/\/preview\//] : [])],
           cleanupOutdatedCaches: true,
         },
       }),
