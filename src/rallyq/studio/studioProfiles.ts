@@ -27,3 +27,16 @@ export async function studioProfileClaimPreview(profileId:string,client:Supabase
  const r=row(data);if(r.error)return{error:str(r.error),mine:!!r.mine};
  return{playerId:str(r.player_id),name:str(r.name),club:str(r.club),matches:Number(r.matches)||0,wins:Number(r.wins)||0,tournaments:(Array.isArray(r.tournaments)?r.tournaments:[]).map(v=>{const t=row(v);return{name:str(t.name),date:str(t.date)};})};
 }
+
+export interface ClaimRequestStatus{profileId:string;status:'pending'|'approved'|'rejected'|'withdrawn';name:string;createdAt:string}
+/** Ask RallyQ to verify a claim. Nothing is linked until a RallyQ admin approves it. */
+export async function requestStudioClaim(profileId:string,input:{name:string;duprId:string;note:string},client:SupabaseClient=rallyStudioClient()):Promise<{pending:boolean;mine:boolean}>{
+ const {data,error}=await client.rpc('studio_request_claim',{p_profile:profileId,p_name:input.name,p_dupr:input.duprId||null,p_note:input.note||null});
+ if(error)throw new Error(error.message||'Could not send your request. Try again.');
+ const r=row(data);return{pending:!!r.pending,mine:!!r.mine};
+}
+export async function myStudioClaimRequests(client:SupabaseClient=rallyStudioClient()):Promise<ClaimRequestStatus[]>{
+ const {data,error}=await client.rpc('studio_my_claim_requests');
+ if(error)return[];
+ return(Array.isArray(data)?data:[]).map(v=>{const r=row(v);return{profileId:str(r.profile_id),status:str(r.status) as ClaimRequestStatus['status'],name:str(r.name),createdAt:str(r.created_at)};});
+}

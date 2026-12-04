@@ -16,7 +16,7 @@ describe('Claim my Studio card', () => {
     expect(c.title).toBe('Claim my Studio');
     expect(c.found).toEqual([]);
     expect(c.lines.join(' ')).toContain('asha@example.com');
-    expect(c.lines.join(' ')).toContain('claim link');
+    expect(c.lines.join(' ')).toContain('send a request');
   });
 
   it('stays out of the way once you have claimed and nothing new is found', () => {

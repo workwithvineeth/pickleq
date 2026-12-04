@@ -11,6 +11,7 @@ import { plural } from './shared';
 import {studioProfileClaimPreview} from '../../../rallyq/studio/studioProfiles';
 import {claimIdentityProblem,normalizeClaimDupr,normalizeClaimName} from '../../../rallyq/studio/claimIdentity';
 import {profileOrigin} from '../../../rallyq/studio/claimContext';
+import {canRequestClaim,RequestClaim} from '../../../rallyq/studio/RequestClaim';
 
 /**
  * Claim your official results: open the organiser's link (#/club-claim/<token>) or a match found from your own
@@ -59,6 +60,7 @@ export function Claim({ id, go }: { id: string; go: Go }) {
         <p className="small muted">A public results or receipt link does not prove ownership. If your recorded name, DUPR ID or entry email needs correction, contact the organiser or RallyQ platform admin. If this profile is already claimed, use the linked account or ask for an audited account recovery.</p>
         <button type="button" className="btn btn-outline" onClick={() => go('club-player-studio', d.preview && 'mine' in d.preview && d.preview.mine ? 'matches' : undefined)}>Open Player Studio</button>
       </section>}
+      {d?.signedIn && 'error' in d.preview && byProfile && !d.preview.mine && canRequestClaim(d.preview.error) && <RequestClaim profileId={byProfile} />}
       {d?.signedIn && !('error' in d.preview) && (() => {
         const p = d.preview;
         if (step === 'found') return <section className="card section" aria-label="Matches found">

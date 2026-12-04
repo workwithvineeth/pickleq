@@ -24,7 +24,7 @@ export function claimCard(found: FoundPlayer[], email: string | undefined, claim
     title: 'Claim my Studio',
     lines: [
       `Enter tournaments with this email${email ? ` (${email})` : ''}. After your matches are scored, they show up here to claim.`,
-      'Entered by the organiser with another email, or none? Ask them for your claim link (Results & DUPR → Claim links) and open it while signed in.',
+      'Entered by the organiser with another email, or none? Find yourself under Players, tap “Claim this profile” and send a request. RallyQ checks it’s you, then links it.',
     ],
     found: [],
   };
