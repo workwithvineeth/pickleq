@@ -3,6 +3,11 @@ import {matchKind,matchWon,studioRecord} from './records';
 import {eventChapters,gameRallies,matchMoment,studioOpponent,studioScore,studioStage} from './studioMoments';
 import {StudioMiniDna} from './StudioReplay';
 
+/** Short event name for the finish badge: the chapter's own tournament, without filler words ("Pickleball", "Tournament", the year). */
+export function badgeEventName(name:string){
+ const short=name.replace(/\b(pickleball|tournament|20\d\d)\b/gi,' ').replace(/\s+/g,' ').trim();
+ return short||name.trim();
+}
 export function StudioFinishBadge({event,finish}:{event:string;finish:string}){
  const label=finish==='Quarter-final'?'Quarter-finalist':finish==='Semi-final'?'Semi-finalist':finish==='Pool stage'?'Played':finish;
  return <div className="studio-v3-finish" aria-label={`${event} · ${label}`}><svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><path d="M62 86H32A18 18 0 0 1 14 68V32A18 18 0 0 1 32 14H68A18 18 0 0 1 86 32V62" fill="none" stroke="#F1F4EA" strokeWidth="10"/><path d="M28 50H72" stroke="#D9F24A" strokeWidth="3"/><circle cx="83" cy="83" r="11" fill="#D9F24A"/></svg><span>{event}<br/>{label||'Played'}</span></div>;
