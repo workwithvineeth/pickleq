@@ -769,8 +769,8 @@ function wireStory(P){const U={};
 }
 const DEMO=(()=>{let b=null;for(const m of M){if(!m.r||m.wo||SUS.has(m.id))continue;const an=analyse(m,m.w);if(an.ev.filter(e=>!e.p).length<6)continue;if(!b||an.deficit>b.an.deficit)b={m,an}}return b})();
 
-function route(){const h=location.hash.slice(1);if(h)player(h);else hub();window.scrollTo(0,0)}
-app.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)location.hash=b.dataset.p});
+function route(){const h=location.hash.slice(1),P=h&&PL.find(x=>x.slug===h);if(P){location.replace(studioHref(P.name));return}hub();window.scrollTo(0,0)}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const P=PL.find(x=>x.slug===b.dataset.p);if(P)location.href=studioHref(P.name)});
 window.addEventListener('hashchange',route);route();
 }
 </script>

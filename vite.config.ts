@@ -105,7 +105,7 @@ export default defineConfig(({ mode }) => {
           // without tapping Update. The personal app keeps asking first.
           ...(isClubApp ? { skipWaiting: true, clientsClaim: true } : {}),
           globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
-          globIgnores: ['icons/*.svg', ...otherIcons.map((x) => `icons/${x}-*`)],
+          globIgnores: ['icons/*.svg', 'central-open/**', ...otherIcons.map((x) => `icons/${x}-*`)],
           // Receipts are standalone documents with their own card and Story exporter, including query-string views.
           // The main app shell must never replace them in an iframe or top-level navigation.
           // The personal live app must also leave its separate Preview app alone.
