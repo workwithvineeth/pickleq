@@ -15,7 +15,7 @@ test.describe('Player Studio', () => {
   test('a claim link asks a visitor to sign in with an email code', async ({ page }) => {
     await page.goto(`#/club-claim/${'0'.repeat(64)}`);
     await expect(page.getByRole('heading', { name: 'Claim your results' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sign in with email code' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in to claim' })).toBeVisible();
     await page.getByRole('button', { name: 'Back' }).click();
     await expect(page.getByRole('button', { name: 'Sign in to Player Studio' })).toBeVisible();
   });

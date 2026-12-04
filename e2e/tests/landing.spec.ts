@@ -3,7 +3,7 @@ const IDS=['coming','first','clubs'];
 test('RallyQ home: one-screen hero, its sections, no made-up numbers, phone sizing and Night/Day',async({page})=>{
  await page.route('https://*.supabase.co/**',r=>r.fulfill({json:[]}));await page.emulateMedia({reducedMotion:'reduce'});await page.goto('#/home');
  await expect(page.getByRole('heading',{level:1,name:'Your court. The main event.'})).toBeVisible();
- for(const name of ['On the calendar.','You played it. Now you own the story.','Scored live, point by point.','Give players a reason to choose your court.'])await expect(page.getByRole('heading',{level:2,name})).toHaveCount(1);
+ for(const name of ['On the calendar.',/^Your game\.\s*On the record\.$/,'Scored live, point by point.','Give players a reason to choose your court.'])await expect(page.getByRole('heading',{level:2,name})).toHaveCount(1);
  for(const id of IDS)await expect(page.locator('#'+id)).toHaveCount(1);
  // The hero is one screen with one button, and the generated photos say so.
  await expect(page.locator('.hero').getByRole('link',{name:/See (live scores|event details|events|results)/})).toHaveCount(1);
@@ -21,7 +21,9 @@ test('RallyQ home: top menu scrolls to each section, clears the header and highl
  await page.route('https://*.supabase.co/**',r=>r.fulfill({json:[]}));await page.emulateMedia({reducedMotion:'reduce'});
  await page.setViewportSize({width:1280,height:800});await page.goto('#/home');
  const nav=page.getByRole('navigation',{name:'Main'});
- for(const [label,id] of [['On the calendar','coming'],['Tournament Receipts','first'],['For clubs','clubs']]){
+ // Player Studio is its own page now (not a home section): the menu link opens it.
+ await expect(nav.getByRole('link',{name:'Player Studio'})).toHaveAttribute('href','#/club-player-studio');
+ for(const [label,id] of [['On the calendar','coming'],['For clubs','clubs']]){
   await nav.getByRole('link',{name:label}).click();
   await expect.poll(()=>page.evaluate(i=>Math.round(document.getElementById(i)!.getBoundingClientRect().top),id),{timeout:5000}).toBeLessThan(120);
   // Never hidden behind the fixed header: the section starts below it.

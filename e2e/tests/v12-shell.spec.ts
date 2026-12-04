@@ -95,6 +95,7 @@ test('organiser menu has My Player Studio and Sign out', async ({ page }) => {
   const menu = page.getByRole('complementary', { name: 'Organiser menu' });
   await expect(menu.getByRole('link', { name: 'My Player Studio' })).toBeVisible();
   await menu.getByRole('link', { name: 'Sign out' }).click();
-  await expect(page).toHaveURL(/#\/club-signin/);
-  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+  // Signing out from any page lands on the RallyQ home page, signed out.
+  await expect(page).toHaveURL(/#\/home/);
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible();
 });
