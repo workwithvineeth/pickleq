@@ -6,7 +6,7 @@
 .rallyq-prototype.rallyq-prototype .rq .studio-experience .v3-public-results{margin-top:22px}
 .rallyq-prototype.rallyq-prototype .rq .studio-experience .studio-v3-hero{width:min(1360px,calc(100% - 48px));margin:24px auto 0}
 .rallyq-prototype.rallyq-prototype .rq .studio-experience .studio-v3-hero .identity-hero{border-radius:28px;min-height:620px;border:1px solid var(--line)}
-.rallyq-prototype.rallyq-prototype .rq .studio-experience .studio-v3-hero .identity-hero:before{background:radial-gradient(ellipse at 75% 30%,#2b583b66,transparent 60%),linear-gradient(115deg,#0a1d12,#06140d)}
+.rallyq-prototype.rallyq-prototype .rq .studio-experience .studio-v3-hero .identity-hero:before{background:radial-gradient(ellipse at 75% 30%,#2b583b55,transparent 60%),linear-gradient(90deg,#06140df5 0%,#06140dd9 50%,#06140dc4 100%),linear-gradient(0deg,#06140d 0%,transparent 45%),var(--studio-night-image,linear-gradient(115deg,#0a1d12,#06140d)) center 63%/cover,#06140d}
 .rallyq-prototype.rallyq-prototype .rq .studio-experience .studio-v3-hero .hero-grid{padding:38px 0 35px;min-height:620px;width:calc(100% - 64px);grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}
 .rallyq-prototype.rallyq-prototype .rq .studio-experience .studio-v3-hero .hero-copy{max-width:720px}
 .rallyq-prototype.rallyq-prototype .rq .studio-experience .studio-v3-hero .hero-copy h1,.rallyq-prototype.rallyq-prototype .rq .studio-experience .studio-v3-hero .hero-copy h2{font:900 clamp(65px,7.7vw,112px)/.87 'Archivo','Arial Narrow',sans-serif;font-stretch:66%;letter-spacing:-.04em;text-transform:uppercase;margin:28px 0 22px;max-width:800px}
