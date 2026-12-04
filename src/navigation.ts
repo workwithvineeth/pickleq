@@ -30,9 +30,12 @@ export function parseRoute(hash: string): Route {
     catch { return { name: 'wall' }; }
   }
   const [name, id] = path.split('/');
-  if ((optionalId as string[]).includes(name)) return id ? { name: name as RouteName, id: decodeURIComponent(id) } : { name: name as RouteName };
+  let decodedId: string | undefined;
+  try { decodedId = id ? decodeURIComponent(id) : undefined; }
+  catch { return { name: 'home' }; }
+  if ((optionalId as string[]).includes(name)) return decodedId ? { name: name as RouteName, id: decodedId } : { name: name as RouteName };
   if ((simple as string[]).includes(name)) return { name: name as RouteName };
-  if ((withId as string[]).includes(name) && id) return { name: name as RouteName, id: decodeURIComponent(id) };
+  if ((withId as string[]).includes(name) && decodedId) return { name: name as RouteName, id: decodedId };
   return { name: 'home' };
 }
 

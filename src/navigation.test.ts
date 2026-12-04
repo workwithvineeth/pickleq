@@ -12,6 +12,12 @@ describe('overlay navigation', () => {
   it('keeps existing routes on their first ID segment', () => {
     expect(parseRoute('#/live/sample-open/2')).toEqual({ name: 'live', id: 'sample-open' });
   });
+  it('recovers from a damaged shared profile, claim or result link instead of crashing the app', () => {
+    for (const route of ['public-player', 'club-claim', 'results', 'admin-club']) {
+      expect(parseRoute('#/' + route + '/%')).toEqual({ name: 'home' });
+    }
+    expect(parseRoute('#/public-player/Player%20One')).toEqual({ name: 'public-player', id: 'Player One' });
+  });
 });
 
 describe('Back never leaves RallyQ', () => {
