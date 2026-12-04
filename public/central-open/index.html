@@ -1,4 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en"><head>
+<meta http-equiv="Cache-Control" content="no-cache"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Central Open · Tournament Receipts | RallyQ</title>
 <meta name="description" content="Every player from the Pickleball Central November Open has a card. Find yours, open your Player Studio and claim it.">
 <meta property="og:title" content="Central Open · Tournament Receipts">
@@ -526,7 +527,7 @@ function hub(){
       <span class="chip">Results · 28 Nov 2026 · Hyderabad</span>
       <h1 class="disp etitle" style="margin-top:16px">Central<br>November Open</h1>
       <p class="elede it">${PL.length} players and ${HUB.m} matches, every result confirmed by the referee, ${HUB.t} of them tracked rally by rally. Every player already has a Player Studio.</p>
-      <div class="search"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#9FB4A6" stroke-width="2"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><input id="findq" type="search" placeholder="Find your player card" autocomplete="off" aria-label="Find your player card"></div><div id="findres" role="list" aria-label="Matching players" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;max-width:560px"></div></div>
+      <div class="search"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#9FB4A6" stroke-width="2"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><input id="findq" type="text" inputmode="search" enterkeyhint="search" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Find your player card" autocomplete="off" aria-label="Find your player card"></div><div id="findres" role="list" aria-label="Matching players" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;max-width:560px"></div></div>
     <div class="efigs"><div><b class="cond">${HUB.m}</b><span>matches</span></div><div><b class="cond">${HUB.r.toLocaleString('en-IN')}</b><span>rallies tracked</span></div><div><b class="cond acc">${HUB.cb}</b><span>won from 3+ down</span></div></div>
   </div></section>
   ${DEMO?`<section class="wrap dnaband"><div class="dnab"><div><div class="cap acc">Meet your Match DNA</div><h2 class="disp">Every match has a score. Only your match has this DNA.</h2>
@@ -544,7 +545,7 @@ function hub(){
   const norm=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const hits=v=>{const w=norm(v).split(' ').filter(Boolean);return w.length?PL.filter(P=>{const n=norm(P.name);return w.every(x=>n.includes(x))}):[]};
   const showRes=()=>{const r=document.getElementById('findres'),H=hits(q);r.innerHTML=!q.trim()?'':H.length?H.slice(0,8).map(P=>`<button class="btn pri" role="listitem" data-p="${P.slug}" style="min-height:44px">${esc(P.name)} → Open Studio</button>`).join(''):`<span class="mute">No player called "${esc(q)}". Try part of your first name.</span>`};
-  inp.oninput=()=>{q=inp.value;draw();showRes()};
+  const onq=()=>{if(inp.value===q&&document.getElementById('findres').innerHTML)return;q=inp.value;draw();showRes()};['input','keyup','change','compositionend','search'].forEach(ev=>inp.addEventListener(ev,onq));
   inp.onkeydown=e=>{if(e.key==='Enter'){const H=hits(q);if(H.length===1)location.href=studioHref(H[0].name);else document.getElementById('wall').scrollIntoView({behavior:'smooth'})}};
   showRes();
   document.getElementById('flt').onclick=e=>{const b=e.target.closest('button');if(!b)return;flt=b.dataset.f;document.querySelectorAll('#flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
