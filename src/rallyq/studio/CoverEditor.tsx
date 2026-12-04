@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {studioCutout} from './cutout';
 import {COVER_H,COVER_W,LOW_RES_WIDTH,UPPER,coverJpeg,cropRect,enhance,type Crop} from './coverCrop';
 
 type Store={savePhoto(b:Blob):Promise<void>;removePhoto():Promise<void>;publishPhoto?(b:Blob):Promise<void>;unpublishPhoto?():Promise<void>};
@@ -14,15 +15,18 @@ export function CoverEditor({store,hasPhoto,onSaved,canPublish=false}:{store:Sto
  const[busy,setBusy]=useState(false);
  const[msg,setMsg]=useState('');
  const[publish,setPublish]=useState(false);
+ const[cut,setCut]=useState(true);
+ const[cutState,setCutState]=useState('');
  const canvas=useRef<HTMLCanvasElement>(null);
  const fileInput=useRef<HTMLInputElement>(null);
- useEffect(()=>{const c=canvas.current;if(!c||!bitmap)return;const ctx=c.getContext('2d');if(!ctx)return;const r=cropRect(bitmap.width,bitmap.height,crop);ctx.drawImage(bitmap,r.sx,r.sy,r.sw,r.sh,0,0,c.width,c.height);if(enhanced){const img=ctx.getImageData(0,0,c.width,c.height);enhance(img.data,c.width,c.height);ctx.putImageData(img,0,0);}},[bitmap,crop,enhanced]);
+ useEffect(()=>{const c=canvas.current;if(!c||!bitmap)return;const ctx=c.getContext('2d');if(!ctx)return;const r=cropRect(bitmap.width,bitmap.height,crop);ctx.drawImage(bitmap,r.sx,r.sy,r.sw,r.sh,0,0,c.width,c.height);if(enhanced){const img=ctx.getImageData(0,0,c.width,c.height);enhance(img.data,c.width,c.height);ctx.putImageData(img,0,0);}
+  if(cut){let on=true;setCutState('Removing the background…');void studioCutout(ctx,c.width,c.height,()=>on).then(ok=>{if(on)setCutState(ok?'':'Background kept: we couldn’t find you clearly in this photo.');});return()=>{on=false;};}setCutState('');return undefined;},[bitmap,crop,enhanced,cut]);
  const small=!!bitmap&&cropRect(bitmap.width,bitmap.height,crop).sw<LOW_RES_WIDTH;
  const pick=async(file?:File)=>{setMsg('');if(!file)return;
   if(!/^image\//i.test(file.type)){setMsg('Choose a photo (JPEG, PNG or WebP).');return;}
   try{setBitmap(await createImageBitmap(file));setCrop(UPPER);setEnhanced(true);setPublish(false);}catch{setMsg('That photo can’t be opened here. Try a JPEG or PNG.');}};
  const save=async()=>{if(!bitmap)return;setBusy(true);setMsg('');
-  try{const image=await coverJpeg(bitmap,crop,enhanced);await store.savePhoto(image);
+  try{const image=await coverJpeg(bitmap,crop,enhanced,cut?(x,w,h)=>studioCutout(x,w,h,()=>true,false):undefined);await store.savePhoto(image);
    if(publish)await store.publishPhoto?.(image);bitmap.close?.();setBitmap(null);setMsg('Photo saved ✓');onSaved();}
   catch(e){setMsg(e instanceof Error?e.message:'Could not save the photo.');}finally{setBusy(false);}};
  const remove=async()=>{setBusy(true);setMsg('');try{await store.unpublishPhoto?.();await store.removePhoto();setMsg('Photo removed');onSaved();}catch(e){setMsg(e instanceof Error?e.message:'Could not remove the photo.');}finally{setBusy(false);}};
@@ -45,6 +49,8 @@ export function CoverEditor({store,hasPhoto,onSaved,canPublish=false}:{store:Sto
     <button type="button" aria-pressed={enhanced} style={enhanced?ball:ghost} onClick={()=>setEnhanced(true)}>Enhanced</button>
     <button type="button" aria-pressed={!enhanced} style={!enhanced?ball:ghost} onClick={()=>setEnhanced(false)}>Keep original</button>
    </div>
+   <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button type="button" aria-pressed={cut} style={cut?ball:ghost} onClick={()=>setCut(true)}>Studio cutout</button><button type="button" aria-pressed={!cut} style={!cut?ball:ghost} onClick={()=>setCut(false)}>Keep background</button></div>
+   {cutState&&<span role="status" style={{fontSize:12,color:'#C9D6CD'}}>{cutState}</span>}
    {small&&<span role="note" style={{fontSize:13,color:'#E8C35A'}}>This photo is small, so the cover may look a little soft. You can still use it, or zoom out.</span>}
    {slider('Zoom','zoom',1,3)}{slider('Left–right','x',0,1)}{slider('Up–down','y',0,1)}
    <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:4}}>

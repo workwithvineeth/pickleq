@@ -21,7 +21,7 @@ export function cspFor(clubServer?: string, monitoring: string[] = []): string {
   const club = clubServer ? ` ${clubServer} ${clubServer.replace(/^https:/, 'wss:')} https://api.pwnedpasswords.com` : '';
   return [
     "default-src 'self'",
-    "script-src 'self' 'sha256-" + hash + "' https://www.youtube.com https://s.ytimg.com",
+    "script-src 'self' " + (clubServer ? "'wasm-unsafe-eval' " : '') + "'sha256-" + hash + "' https://www.youtube.com https://s.ytimg.com",
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https://i.ytimg.com${clubServer ? ` ${clubServer}` : ''}`,
     "font-src 'self' data:",
@@ -105,7 +105,7 @@ export default defineConfig(({ mode }) => {
           // without tapping Update. The personal app keeps asking first.
           ...(isClubApp ? { skipWaiting: true, clientsClaim: true } : {}),
           globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
-          globIgnores: ['icons/*.svg', 'central-open/**', ...otherIcons.map((x) => `icons/${x}-*`)],
+          globIgnores: ['icons/*.svg', 'central-open/**', 'segment/**', ...otherIcons.map((x) => `icons/${x}-*`)],
           // Receipts are standalone documents with their own card and Story exporter, including query-string views.
           // The main app shell must never replace them in an iframe or top-level navigation.
           // The personal live app must also leave its separate Preview app alone.

@@ -67,7 +67,7 @@ export function enhance(px: Uint8ClampedArray, w: number, h: number) {
 }
 
 /** Draws the crop to a 1080×1350 JPEG under ~900 KB (the server refuses over 1 MB), enhanced unless kept original. */
-export async function coverJpeg(bitmap: ImageBitmap, c: Crop, enhanced = true): Promise<Blob> {
+export async function coverJpeg(bitmap: ImageBitmap, c: Crop, enhanced = true, cutout?: (ctx: CanvasRenderingContext2D, w: number, h: number) => Promise<boolean>): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = COVER_W; canvas.height = COVER_H;
   const ctx = canvas.getContext('2d');
@@ -75,9 +75,43 @@ export async function coverJpeg(bitmap: ImageBitmap, c: Crop, enhanced = true): 
   const r = cropRect(bitmap.width, bitmap.height, c);
   ctx.drawImage(bitmap, r.sx, r.sy, r.sw, r.sh, 0, 0, COVER_W, COVER_H);
   if (enhanced) { const img = ctx.getImageData(0, 0, COVER_W, COVER_H); enhance(img.data, COVER_W, COVER_H); ctx.putImageData(img, 0, 0); }
+  if (cutout && await cutout(ctx, COVER_W, COVER_H)) return cutoutBlob(canvas);
   for (const q of [0.85, 0.75, 0.65, 0.55]) {
     const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/jpeg', q));
     if (blob && blob.size <= 900_000) return blob;
   }
   throw new Error('That picture is too detailed to send. Try another one.');
+}
+
+/** A transparent cutout: WebP where the phone can make it, else PNG, shrunk until it fits under ~900 KB. */
+export async function cutoutBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+  let c = trimToPlayer(canvas);
+  for (let i = 0; i < 4; i++) {
+    for (const type of ['image/webp', 'image/png']) {
+      const blob = await new Promise<Blob | null>((res) => c.toBlob(res, type, 0.86));
+      if (blob && blob.type === type && blob.size <= 900_000) return blob;
+    }
+    const n = document.createElement('canvas'); n.width = Math.round(c.width * 0.8); n.height = Math.round(c.height * 0.8);
+    n.getContext('2d')?.drawImage(c, 0, 0, n.width, n.height); c = n;
+  }
+  throw new Error('That picture is too detailed to send. Try another one.');
+}
+
+/** Box around the see-through-free pixels (alpha > 24), padded, so the player fills the hero like a hand-made cutout. */
+export function alphaBox(a: Uint8ClampedArray, w: number, h: number, pad = 0.03) {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return { x: 0, y: 0, w, h };
+  const px = Math.round(w * pad), py = Math.round(h * pad);
+  const x = Math.max(0, x0 - px), y = Math.max(0, y0 - py);
+  return { x, y, w: Math.min(w, x1 + px + 1) - x, h: Math.min(h, y1 + py + 1) - y };
+}
+function trimToPlayer(canvas: HTMLCanvasElement): HTMLCanvasElement {
+  const ctx = canvas.getContext('2d'); if (!ctx) return canvas;
+  const b = alphaBox(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+  if (b.w === canvas.width && b.h === canvas.height) return canvas;
+  const scale = Math.min(2, COVER_H / b.h, COVER_W / b.w * 1.6);
+  const n = document.createElement('canvas'); n.width = Math.round(b.w * scale); n.height = Math.round(b.h * scale);
+  const x = n.getContext('2d'); if (!x) return canvas; x.imageSmoothingQuality = 'high';
+  x.drawImage(canvas, b.x, b.y, b.w, b.h, 0, 0, n.width, n.height); return n;
 }
