@@ -397,6 +397,13 @@ button{font-family:var(--body);cursor:pointer}
 @media(max-width:900px){.dnab{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.tdr{grid-template-columns:84px minmax(0,1fr) 54px;gap:8px}.tdl small{font-size:11.5px}.tdr b{font-size:22px}.tdst div{min-width:0;padding:8px 10px}.tdst b{font-size:26px}.dhead .dsc{font-size:24px}}
 @media(max-width:640px){.wall .pcard{aspect-ratio:auto;min-height:0}.wall .pcard .pdna{display:flex}.wall .pdl{gap:8px}}
+
+/* steady flip: no tilt while flipping, one clean rotation */
+.lp,.lp.on{transform:rotateY(0deg)!important;transition:transform .6s cubic-bezier(.3,.7,.2,1)!important;will-change:transform}
+.lp.flip{transform:rotateY(180deg)!important}
+.lp-face{-webkit-transform:translateZ(1px);transform:translateZ(1px)}
+.lp-back{-webkit-transform:rotateY(180deg) translateZ(1px)!important;transform:rotateY(180deg) translateZ(1px)!important}
+.lp-shine{display:none}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="q" viewBox="0 0 100 100"><path d="M62 86H32A18 18 0 0 1 14 68V32A18 18 0 0 1 32 14H68A18 18 0 0 1 86 32V62" fill="none" stroke="#F1F4EA" stroke-width="10"/><line x1="28" y1="50" x2="72" y2="50" stroke="#D9F24A" stroke-width="3"/><circle cx="83" cy="83" r="11" fill="#D9F24A"/></symbol></svg>
 <header class="top"><div class="wrap">
@@ -500,7 +507,7 @@ function living(P,idx){
     <div class="disp" style="font-size:36px;font-stretch:66%;text-transform:uppercase;line-height:.86">${esc(P.name)}</div>
     <div class="lp-path">${(fj?L.filter(j=>j.m.stage!=='pool'):P.L.slice(-5)).map(j=>`<div><span>${j.m.stage==='pool'?'Pool':STN[j.m.stage]}</span><span style="color:var(--chalk);letter-spacing:0;text-transform:none;font-size:13px;font-weight:600">v ${esc(j.opp)}</span><b class="${j.won?'acc':''}">${j.m.wo?'W/O':j.my+'–'+j.th}</b></div>`).join('')}
      ${fj?`<div><span>Pool</span><span style="color:var(--chalk);letter-spacing:0;text-transform:none;font-size:13px;font-weight:600">${L.filter(j=>j.m.stage==='pool').length} matches</span><b>${L.filter(j=>j.m.stage==='pool'&&j.won).length}–${L.filter(j=>j.m.stage==='pool'&&!j.won).length}</b></div>`:''}</div>
-    <div style="margin-top:auto;padding:14px;border-radius:14px;background:rgba(217,242,74,.08);box-shadow:inset 0 0 0 1px rgba(217,242,74,.35)"><div class="lp-mini acc">Your Player Studio</div><div style="font-size:14px;margin-top:4px">${L.some(j=>!j.tr&&!j.m.wo)?'<div class="lp-mini" style="margin-bottom:6px">* rallies won counts rally-tracked matches only</div>':''}Every match from the day lives here. See it all at <b>rallyq.in/p/${P.slug}</b></div></div>
+    <div style="margin-top:auto;padding:14px;border-radius:14px;background:rgba(217,242,74,.08);box-shadow:inset 0 0 0 1px rgba(217,242,74,.35)"><div class="lp-mini acc">Your Player Studio</div><div style="font-size:14px;margin-top:4px">${L.some(j=>!j.tr&&!j.m.wo)?'<div class="lp-mini" style="margin-bottom:6px">* rallies won counts rally-tracked matches only</div>':''}Every match from the day lives here. See it all at <b>rallyq.in/central-open</b></div></div>
    </div></div><button type="button" class="lp-hint">${fj?'See the road to the final':'See your day'} ↻</button></div>`;
 }
 function wireLP(root){root.querySelectorAll('[data-lp]').forEach(lp=>{const st=lp.parentElement;
@@ -768,7 +775,7 @@ function sheet(url,P){let sh=document.getElementById('sheet');if(!sh){sh=documen
 function wireStory(P){const U={};
   [['m','stpv'],['t','stpv2']].forEach(([k,id])=>getStory(P,k).then(b=>{U[k]=URL.createObjectURL(b);const pv=document.getElementById(id);if(pv)pv.outerHTML=`<img id="${id}" src="${U[k]}" alt="${k==='t'?'Tournament':'Match'} DNA story for ${esc(P.name)}">`}));
   const share=async k=>{const b=await getStory(P,k);U[k]=U[k]||URL.createObjectURL(b);const f=new File([b],`rallyq-${P.slug}-${k==='t'?'tournament':'match'}-dna.png`,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:`My Match DNA from the Central Open · https://rallyq.in/p/${P.slug}`});return}catch(e){if(e.name==='AbortError')return}}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:`My Match DNA from the Central Open · https://rallyq.in/central-open`});return}catch(e){if(e.name==='AbortError')return}}
     if(await dlSave(P,k,b))return;sheet(U[k],P)};
   document.querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>share(b.dataset.story));
   document.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const k=b.dataset.save,bl=await getStory(P,k);U[k]=U[k]||URL.createObjectURL(bl);if(await dlSave(P,k,bl))return;sheet(U[k],P)});
