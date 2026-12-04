@@ -1,0 +1,17 @@
+import {act,render} from '@testing-library/react';
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+import {ReceiptClaimStatus} from './ReceiptClaimStatus';
+const {currentUser,signOut,lookup,changed}=vi.hoisted(()=>({currentUser:vi.fn(),signOut:vi.fn(),lookup:vi.fn(),changed:vi.fn()}));
+vi.mock('../../club',()=>({serverBackend:()=>({currentUser,signOut})}));
+vi.mock('../private/backend',()=>({loadPublicPlayer:lookup}));
+vi.mock('../useHome',()=>({accountChanged:changed}));
+const parentDescriptor=Object.getOwnPropertyDescriptor(window,'parent');
+const host={postMessage:vi.fn()};
+beforeEach(()=>{vi.clearAllMocks();Object.defineProperty(window,'parent',{value:host,configurable:true});currentUser.mockResolvedValue({id:'private-owner',email:'never-send@example.test'});signOut.mockResolvedValue(undefined);lookup.mockResolvedValue(null);});
+afterEach(()=>{if(parentDescriptor)Object.defineProperty(window,'parent',parentDescriptor);});
+const send=async(origin=location.origin,source:unknown=host,requestId='receipt-request')=>{const event=new MessageEvent('message',{origin,data:{type:'rallyq-receipt-sign-out',requestId}});Object.defineProperty(event,'source',{value:source});await act(async()=>{window.dispatchEvent(event);});};
+it('directory mode reports only the account boolean and never looks up a public player',async()=>{render(<ReceiptClaimStatus playerId="account"/>);await act(async()=>{});expect(lookup).not.toHaveBeenCalled();expect(host.postMessage).toHaveBeenCalledWith({type:'rallyq-receipt-account-status',signedIn:true},location.origin);expect(JSON.stringify(host.postMessage.mock.calls)).not.toMatch(/private-owner|never-send/);});
+it('rejects cross-origin, unrelated-source and malformed sign-out requests',async()=>{render(<ReceiptClaimStatus playerId="account"/>);await act(async()=>{});await send('https://untrusted.example');await send(location.origin,window);await send(location.origin,host,'bad request');expect(signOut).not.toHaveBeenCalled();});
+it('signs out only for the same-origin parent and confirms the matching request',async()=>{render(<ReceiptClaimStatus playerId="account"/>);await act(async()=>{});await send();expect(signOut).toHaveBeenCalledTimes(1);expect(host.postMessage).toHaveBeenCalledWith({type:'rallyq-receipt-sign-out-result',requestId:'receipt-request',success:true},location.origin);expect(changed).toHaveBeenCalledTimes(1);});
+it('reports anonymous state and ignores sign-out commands without an account',async()=>{currentUser.mockResolvedValue(null);render(<ReceiptClaimStatus playerId="account"/>);await act(async()=>{});expect(host.postMessage).toHaveBeenCalledWith({type:'rallyq-receipt-account-status',signedIn:false},location.origin);await send();expect(signOut).not.toHaveBeenCalled();});
+it('reports a failed sign out without confirming success',async()=>{signOut.mockRejectedValue(new Error('Offline'));render(<ReceiptClaimStatus playerId="account"/>);await act(async()=>{});await send();expect(host.postMessage).toHaveBeenCalledWith({type:'rallyq-receipt-sign-out-result',requestId:'receipt-request',success:false},location.origin);expect(changed).not.toHaveBeenCalled();});

@@ -20,15 +20,45 @@ let cardObserver;
 const embeddedCard=new URLSearchParams(location.search).get('embed')==='card';
 if(embeddedCard)document.body.classList.add('embedded-card');
 let claimStatusFrame=null;
+let receiptSignOutRequest=null,receiptSignOutTimer;
+function renderReceiptAccount(signedIn){
+ if(embeddedCard)return;
+ let account=$('.receipt-account');
+ if(!signedIn){account?.remove();return;}
+ if(account)return;
+ let header=$('.site-header .header-right')||$('.site-header');
+ if(!header){header=document.createElement('div');header.className='receipt-account-fallback';$('#app').prepend(header);}
+ account=document.createElement('div');account.className='receipt-account';account.setAttribute('aria-label','Account actions');
+ const button=document.createElement('button');button.type='button';button.textContent='Sign out';button.className='receipt-sign-out';
+ const status=document.createElement('span');status.className='receipt-account-error';status.setAttribute('role','alert');
+ button.addEventListener('click',()=>{
+  if(button.disabled||!claimStatusFrame?.contentWindow)return;
+  receiptSignOutRequest=crypto.randomUUID();button.disabled=true;button.textContent='Signing out…';status.textContent='';
+  claimStatusFrame.contentWindow.postMessage({type:'rallyq-receipt-sign-out',requestId:receiptSignOutRequest},location.origin);
+  clearTimeout(receiptSignOutTimer);receiptSignOutTimer=setTimeout(()=>{receiptSignOutRequest=null;button.disabled=false;button.textContent='Sign out';status.textContent='Could not sign out. Try again.';},15000);
+ });
+ account.append(button,status);header.append(account);
+}
+function bindReceiptAccount(playerId='account'){
+ clearTimeout(receiptSignOutTimer);receiptSignOutRequest=null;
+ claimStatusFrame?.remove();claimStatusFrame=document.createElement('iframe');claimStatusFrame.hidden=true;claimStatusFrame.title='Receipt account status';claimStatusFrame.src='../../#/claim-status/'+encodeURIComponent(playerId);$('#app').append(claimStatusFrame);
+}
 const receiptProfileLink=p=>{const found=window.RECEIPT_PLAYERS?.find(x=>x.slug===p.slug);return found?`<a class="secondary" target="_top" href="../../#/public-player/${encodeURIComponent(found.playerId)}">Player profile</a><a class="secondary" data-receipt-claim="${esc(found.playerId)}" target="_top" href="../../#/club-claim/p.${encodeURIComponent(found.playerId)}">Claim my profile</a>`:'';};
 function bindReceiptClaim(p){
- const found=window.RECEIPT_PLAYERS?.find(x=>x.slug===p.slug);if(!found)return;
+ const found=window.RECEIPT_PLAYERS?.find(x=>x.slug===p.slug);if(!found){bindReceiptAccount();return;}
  const actions=$$('.receipt-actions [data-receipt-claim]');
  actions.forEach(a=>a.addEventListener('click',()=>{try{sessionStorage.setItem('rq-profile-origin',JSON.stringify({playerId:a.dataset.profileId||found.playerId,href:location.pathname+location.hash,label:'Back to my Tournament Receipt'}));}catch{}}));
- claimStatusFrame=document.createElement('iframe');claimStatusFrame.hidden=true;claimStatusFrame.title='Player profile claim status';claimStatusFrame.src='../../#/claim-status/'+encodeURIComponent(found.playerId);$('#app').append(claimStatusFrame);
+ bindReceiptAccount(found.playerId);
 }
 window.addEventListener('message',event=>{
  const data=event.data,found=activePlayer&&window.RECEIPT_PLAYERS?.find(x=>x.slug===activePlayer.slug);
+ if(event.origin!==location.origin||event.source!==claimStatusFrame?.contentWindow)return;
+ if(data?.type==='rallyq-receipt-account-status'&&typeof data.signedIn==='boolean'){renderReceiptAccount(data.signedIn);return;}
+ if(data?.type==='rallyq-receipt-sign-out-result'&&receiptSignOutRequest&&data.requestId===receiptSignOutRequest&&typeof data.success==='boolean'){
+  clearTimeout(receiptSignOutTimer);receiptSignOutRequest=null;
+  if(data.success){location.assign(new URL('../../',location.href).href+'#/home');return;}
+  const button=$('.receipt-sign-out');if(button){button.disabled=false;button.textContent='Sign out';}const status=$('.receipt-account-error');if(status)status.textContent='Could not sign out. Try again.';return;
+ }
  if(event.origin!==location.origin||event.source!==claimStatusFrame?.contentWindow||data?.type!=='rallyq-receipt-claim-status'||!found||data.playerId!==found.playerId||!/^[0-9a-f-]{36}$/i.test(data.profileId||''))return;
  $$('.receipt-actions [data-receipt-claim]').forEach(a=>{a.dataset.profileId=data.profileId;a.textContent=data.mine?'Open My Studio':data.claimed?'Recover profile access':'Claim my profile';a.href=data.mine?'../../#/club-player-studio':'../../#/club-claim/profile.'+encodeURIComponent(data.profileId);});
 });
@@ -359,8 +389,8 @@ function route(){
   cardObserver?.disconnect();
   const slug=decodeURIComponent(location.hash.slice(1));
   const p=players.find(x=>x.slug===slug);
-  if(slug && slug!=='players' && !p){$('#app').innerHTML='<div class="wrap" style="padding:80px 0"><h1>Receipt not found.</h1><p style="margin:20px 0">Find your player in the tournament directory.</p><a class="primary" href="#players">All tournament receipts</a></div>';return;}
-  if(p){renderPlayer(p);const actions=$('.receipt-actions');if(actions)actions.insertAdjacentHTML('beforeend',receiptProfileLink(p));if(embeddedCard){const card=$('.living-card');$('#app').replaceChildren(card);const update=()=>window.parent.postMessage({type:'rallyq-receipt-height',player:p.slug,height:Math.ceil($('#app').getBoundingClientRect().height)+2},location.origin);new ResizeObserver(update).observe($('#app'));document.fonts.ready.then(update);}bindReceiptClaim(p);window.scrollTo(0,0)}else{renderHome();if(slug==='players')requestAnimationFrame(()=>$('#players').scrollIntoView());else window.scrollTo(0,0);}
+  if(slug && slug!=='players' && !p){$('#app').innerHTML='<div class="wrap" style="padding:80px 0"><h1>Receipt not found.</h1><p style="margin:20px 0">Find your player in the tournament directory.</p><a class="primary" href="#players">All tournament receipts</a></div>';bindReceiptAccount();return;}
+  if(p){renderPlayer(p);const actions=$('.receipt-actions');if(actions)actions.insertAdjacentHTML('beforeend',receiptProfileLink(p));if(embeddedCard){const card=$('.living-card');$('#app').replaceChildren(card);const update=()=>window.parent.postMessage({type:'rallyq-receipt-height',player:p.slug,height:Math.ceil($('#app').getBoundingClientRect().height)+2},location.origin);new ResizeObserver(update).observe($('#app'));document.fonts.ready.then(update);}bindReceiptClaim(p);window.scrollTo(0,0)}else{renderHome();bindReceiptAccount();if(slug==='players')requestAnimationFrame(()=>$('#players').scrollIntoView());else window.scrollTo(0,0);}
 }
 window.addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReplay();});

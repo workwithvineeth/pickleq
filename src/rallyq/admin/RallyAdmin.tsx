@@ -8,7 +8,7 @@ import {ModeButton,QMark} from '../shell/Shell';
 import {useHome} from '../useHome';
 import raw from '../prototypes/Admin.dc.html?raw';
 import {holes} from '../holes';
-const source=holes(raw.replace(/<aside[\s\S]*?<\/aside>/,'').replace('<div class="shell">','<div>{{adminHeader}}</div><div class="shell">'),[
+const source=holes(raw.replace(/<aside[\s\S]*?<\/aside>/,'').replace('<div class="shell">','{{adminHeader}}<div class="shell">'),[
  ['<span class="chip gold">{{pending}} waiting for you</span></div>','<span class="chip gold">{{pending}} waiting for you</span></div><div class="tabs" role="tablist" aria-label="Admin sections"><sc-for list="{{menu}}" as="m" hint-placeholder-count="3"><button role="tab" class="{{m.cls}}" onClick="{{m.pick}}">{{m.name}} {{m.count}}</button></sc-for><a class="tab" href="{{moreHref}}" style="display:inline-flex;align-items:center">More admin tools →</a></div><sc-if value="{{msg}}" hint-placeholder-val="{{ false }}"><div class="card" style="padding:10px 14px;font-size:14px">{{msg}}</div></sc-if>'],
  ['Clubs live</div><div class="n acc">6</div>','Clubs live</div><div class="n acc">{{clubsLive}}</div>'],['Events in Nov</div><div class="n">6</div>','Events this month</div><div class="n">{{eventsMonth}}</div>'],
  ['Players</div><div class="n">420</div>','Entries</div><div class="n">{{entries}}</div>'],['Matches scored</div><div class="n">1,180</div>','Matches scored</div><div class="n">{{scored}}</div>'],
@@ -26,7 +26,7 @@ export function RallyAdmin({go}:{go:Go}){
  const approve=async(id:string,name:string)=>{try{await b.setClubTrusted(id,true);setMsg(name+' is trusted. Its waiting tournaments are approved too.');data.reload();}catch(e){setMsg(errorText(e));}};
  const status=(s:string)=>s==='live'?['Live','chip live']:s==='done'?['Done','chip']:['Draft','st wait'];
  const values={
-  adminHeader:<header aria-label="Admin account navigation" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:16,flexWrap:'wrap',padding:'18px 28px',borderBottom:'1px solid var(--line)'}}><a href="#/admin" aria-label="RallyQ: Admin dashboard" onClick={e=>{e.preventDefault();go('admin');}} style={{display:'flex',alignItems:'center',gap:10,fontFamily:'Fraunces, serif',fontSize:27,fontWeight:700,color:'var(--ink)'}}><QMark size={30}/>RallyQ</a><div style={{display:'flex',alignItems:'center',gap:16,flexWrap:'wrap'}}><ModeButton/><AccountActions go={go} home={home}/></div></header>,
+  adminHeader:<header className="rq-admin-account-header" aria-label="Admin account navigation" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:16,flexWrap:'wrap',padding:'18px 28px',borderBottom:'1px solid var(--line)'}}><a href="#/admin" aria-label="RallyQ: Admin dashboard" onClick={e=>{e.preventDefault();go('admin');}} style={{display:'flex',alignItems:'center',gap:10,fontFamily:'Fraunces, serif',fontSize:27,fontWeight:700,color:'var(--ink)'}}><QMark size={30}/>RallyQ</a><div style={{display:'flex',alignItems:'center',gap:16,flexWrap:'wrap'}}><ModeButton/><AccountActions go={go} home={home}/></div></header>,
   title:({Clubs:'Clubs on RallyQ',Events:'Events',Brand:'Brand for clubs'} as Record<Tab,string>)[tab],
   pending:clubs.filter(c=>!c.trusted).length,msg,moreHref:'#/admin/overview',
   menu:([['Clubs',clubs.length],['Events',events.length],['Brand','']] as [Tab,number|string][]).map(([n,c])=>({name:n,count:c,cls:n===tab?'tab on':'tab',pick:()=>setTab(n)})),
