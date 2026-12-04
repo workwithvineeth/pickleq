@@ -16,6 +16,8 @@ test('the planned public Studio separates private work, replays real points and 
  const scene=await page.locator('.studio-experience').evaluate(element=>getComputedStyle(element).backgroundImage);
  expect(scene).toContain('court-day.jpg');expect(scene).not.toContain('event-crowd');
  await page.getByLabel('Replay recorded match').press('Home');await page.getByLabel('Replay recorded match').press('ArrowRight');await expect(page.getByText(/Rally 1 of 4.*1–0/)).toBeVisible();
+ // The event's matches sit in a collapsed list under the tournament record.
+ await page.getByText(/^Explore all 1 matches$/).click();
  await page.getByRole('button',{name:/POOL · WON 3–1 v Rowan Sample/}).click();
  await expect(page.getByRole('dialog',{name:'Match v Rowan Sample'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Keep my private note'})).toHaveCount(0);
