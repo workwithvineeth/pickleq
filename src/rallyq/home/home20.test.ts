@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {PublicTournament} from '../../club/backend';
-import {boardUpdated, featured, heroChip, heroCta, heroEvent, liveBoards, liveCourts, schedule, tickerLines} from './home20';
+import {boardUpdated, featured, heroChip, heroCta, heroEvent, heroEventAt, liveBoards, liveCourts, schedule, tickerLines, upcomingEvents} from './home20';
 
 const fmt = {bestOf: 1, pointsTo: 11, scoring: 'rally'} as const;
 const d = {
@@ -16,6 +16,14 @@ const d = {
 const ev = (status: string, startDate: string, results = true) => ({slug: 's-' + status, name: 'Ev ' + status, club: 'Club', startDate, startTime: '15:00', status, results}) as never;
 
 describe('Home 20/10 data', () => {
+  it('takes turns between upcoming events, soonest first, and wraps round', () => {
+    const now = new Date('2026-12-04T10:00:00');
+    const a = {...(ev('draft', '2026-12-13') as object), slug: 'tpc'} as never, b = {...(ev('draft', '2026-12-05') as object), slug: 'big'} as never;
+    expect(upcomingEvents([a, b], now).map((e: {slug: string}) => e.slug)).toEqual(['big', 'tpc']);
+    expect([0, 1, 2].map(n => heroEventAt([a, b], n, now)?.event.slug)).toEqual(['big', 'tpc', 'big']);
+    expect(heroEventAt([a, b, ev('live', '2026-12-04')], 1, now)?.state).toBe('during');
+  });
+
   it('follows the event: details before, live scores during, results after', () => {
     const now = new Date('2026-11-20T10:00:00');
     expect(heroCta(heroEvent([ev('open', '2026-11-21')], now))).toEqual({label: 'See event details', href: '#/event/s-open'});

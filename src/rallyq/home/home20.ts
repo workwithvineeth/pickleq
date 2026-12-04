@@ -11,6 +11,20 @@ export type HeroState = 'before' | 'during' | 'after';
 type Ev = Pick<PublicEvent, 'slug' | 'name' | 'club' | 'startDate' | 'startTime' | 'status' | 'results'>;
 
 /** Which event Home is about: the live one, else the next one, else the most recent finished one (within 3 days). */
+/** Every upcoming event (not done, starting no more than 12 h ago), soonest first. The home hero rotates through these. */
+export function upcomingEvents(events: Ev[], now: Date = new Date()): Ev[] {
+  const at = (e: Ev) => new Date(e.startDate + 'T' + (e.startTime || '00:00')).getTime();
+  return events.filter(e => e.status !== 'done' && at(e) >= now.getTime() - 12 * 3600e3).sort((a, b) => at(a) - at(b));
+}
+
+/** The hero's event, or the n-th upcoming one when several are coming up (n wraps round). A live event always wins. */
+export function heroEventAt(events: Ev[], n: number, now: Date = new Date()): {state: HeroState; event: Ev} | null {
+  const h = heroEvent(events, now);
+  if (h?.state !== 'before') return h;
+  const up = upcomingEvents(events, now);
+  return {state: 'before', event: up[((n % up.length) + up.length) % up.length]};
+}
+
 export function heroEvent(events: Ev[], now: Date = new Date()): {state: HeroState; event: Ev} | null {
   const live = events.find(e => e.status === 'live' && e.results);
   if (live) return {state: 'during', event: live};

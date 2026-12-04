@@ -6,13 +6,15 @@ import {useLoad} from '../../club/screens/common';
 import {usePublicScores} from '../../club/screens/usePublicScores';
 import {PrototypeScreen} from '../PrototypeScreen';
 import {INITIAL_MAIN,PILOT,SECTIONS,activeSection,mainValues,nextEventLine,type MainState,type SectionId} from './values';
-import {boardUpdated,featured,heroChip,heroCta,heroEvent,liveBoards,liveCourts,schedule,tickerLines,type FeaturedMatch} from './home20';
+import {boardUpdated,featured,heroChip,heroCta,heroEventAt,upcomingEvents,liveBoards,liveCourts,schedule,tickerLines,type FeaturedMatch} from './home20';
 import {winBarHtml} from '../../club/winBar';
 import {LivingQ} from '../arena/LivingQ';
 import {flip,type Seen} from '../motion/motion';
 import {CountUp} from '../motion/CountUp';
 import {useReducedMotion} from '../useReducedMotion';
 import {SLIDES,useHeroSlides} from './useHeroSlides';
+/** With two or more upcoming events, the hero shows each in turn for this long. */
+export const NEXT_EVENT_MS=5000;
 const SEEN:Seen=new Map();
 import source from './Main.html?raw';
 import raw20 from './Home20.html?raw';
@@ -44,7 +46,11 @@ export function RallyHome({go}:{go:Go}){
  useHeroSlides(state.slide,()=>set(s=>({...s,slide:(s.slide+1)%SLIDES})),reduced);
  const directory=useLoad(async()=>{const server=serverBackend();return server?(await server.publicEvents().catch(()=>[])).filter(e=>inLaunchCity(e.city)):[]},[]);
  const events=directory.data??[],live=events.some(e=>e.status==='live'&&e.results);
- const hero=heroEvent(events);
+ const[turn,setTurn]=useState(0);
+ const upCount=upcomingEvents(events).length;
+ // Several upcoming events: show each in turn every 5 s (paused while the tab is hidden).
+ useEffect(()=>{if(upCount<2)return;const t=window.setInterval(()=>{if(!document.hidden)setTurn(n=>n+1);},NEXT_EVENT_MS);return()=>window.clearInterval(t);},[upCount]);
+ const hero=heroEventAt(events,turn);
  const scores=usePublicScores(HOME20&&hero&&hero.state==='during'?hero.event.slug:'');
  useEffect(()=>{
   const f=()=>{const tops:Partial<Record<SectionId,number>>={};for(const id of SECTIONS){const el=document.getElementById(id);if(el)tops[id]=el.getBoundingClientRect().top;}
@@ -68,7 +74,7 @@ export function RallyHome({go}:{go:Go}){
  const evs=(values.events as Array<Record<string,unknown>>).map((e,i)=>({...e,cls:'ev p'+(i%3)}));
  const v20={
   chip:hero?.state==='before'?'':heroChip(hero),chipCls:'hchip'+(hero?.state==='during'?'':' next'),heroCta:cta.label,
-  nextEvent:hero?.state==='before'?<NextEvent event={events.find(e=>e.slug===hero.event.slug)!}/>:undefined,
+  nextEvent:hero?.state==='before'?<NextEvent key={hero.event.slug} event={events.find(e=>e.slug===hero.event.slug)!} of={upCount>1?{n:(turn%upCount)+1,total:upCount}:undefined}/>:undefined,
   studioPreview:<HomeStudioPreview go={go}/>,
   matchCentre:f?<MatchCentre f={f}/>:undefined,
   ticker:tick.length?<div className="ticker" aria-hidden="true"><div className="tr">{[...tick,...tick].map((t,i)=><span key={i}>{t.live?<b>LIVE </b>:null}{t.text}</span>)}</div></div>:undefined,
