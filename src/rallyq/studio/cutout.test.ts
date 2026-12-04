@@ -1,7 +1,7 @@
 import {describe,expect,it} from 'vitest';
 import {maskAlpha,personShare} from './cutout';
 describe('studio cutout mask',()=>{
- it('turns confidence into a soft edge',()=>{const a=maskAlpha(new Float32Array([0,.35,.5,.65,1]));expect([a[3],a[7],a[11],a[15],a[19]]).toEqual([0,0,128,255,255]);});
+ it('turns confidence into a soft edge',()=>{const a=maskAlpha(new Float32Array([0,.5,.65,.8,1]));expect([a[3],a[7],a[15],a[19]]).toEqual([0,0,255,255]);expect(Math.abs(a[11]-128)).toBeLessThan(3);});
  it('measures how much of the photo is the player',()=>{expect(personShare(new Float32Array([.9,.9,.1,.1]))).toBe(.5);expect(personShare(new Float32Array([]))).toBe(0);});
 });
 import {alphaBox} from './coverCrop';

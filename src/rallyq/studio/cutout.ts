@@ -15,7 +15,7 @@ export function loadSegmenter(base=import.meta.env.BASE_URL):Promise<Segmenter|n
 }
 
 /** Turns model confidence (0..1) into a soft alpha edge: below lo is background, above hi is the player. */
-export function maskAlpha(conf:Float32Array,lo=.35,hi=.65):Uint8ClampedArray{
+export function maskAlpha(conf:Float32Array,lo=.5,hi=.8):Uint8ClampedArray{
  const out=new Uint8ClampedArray(conf.length*4);
  for(let i=0;i<conf.length;i++)out[i*4+3]=Math.round(Math.max(0,Math.min(1,(conf[i]-lo)/(hi-lo)))*255);
  return out;
@@ -35,7 +35,7 @@ export async function studioCutout(ctx:CanvasRenderingContext2D,w:number,h:numbe
   const mc=document.createElement('canvas');mc.width=m.width;mc.height=m.height;
   const mx=mc.getContext('2d')!,md=mx.createImageData(m.width,m.height);md.data.set(maskAlpha(conf));mx.putImageData(md,0,0);
   r.confidenceMasks?.forEach(x=>x.close?.());
-  const px=src.getContext('2d')!;px.globalCompositeOperation='destination-in';px.filter='blur(2px)';px.drawImage(mc,0,0,w,h);
+  const px=src.getContext('2d')!;px.globalCompositeOperation='destination-in';px.filter='blur(1px)';px.drawImage(mc,0,0,w,h);
   if(!backdrop){ctx.clearRect(0,0,w,h);ctx.drawImage(src,0,0);return true;}
   const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#133022');g.addColorStop(1,'#06140D');
   ctx.save();ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.fillStyle=g;ctx.fillRect(0,0,w,h);

@@ -43,7 +43,7 @@ export function ClaimStudio({ go, claimed }: { go: Go; claimed: number }) {
   return (
     <section aria-labelledby="claim-studio-title" style={{ background: '#D9F24A', color: '#0B2418', borderRadius: 28, padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <h2 id="claim-studio-title" className="disp" style={{ fontSize: 26, margin: 0 }}>{card.title}</h2>
-      {card.lines.map((l) => <p key={l} style={{ margin: 0, fontSize: 15, lineHeight: 1.45 }}>{l}</p>)}
+      {card.lines.map((l) => <p key={l} style={{ margin: 0, fontSize: 15, lineHeight: 1.45, color: '#0B2418' }}>{l}</p>)}
       {card.found.map((f) => (
         <div key={f.playerId} className="between" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           <b style={{ fontSize: 15 }}>{f.label}</b>

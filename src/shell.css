@@ -108,3 +108,6 @@
 [data-pq-effects="off"] .app.pq-brand :is(.pq-ws-top,.pq-ws-side,.nav.pq-glass) { background:var(--pq-surface); }
 @media(prefers-reduced-motion:reduce),(prefers-reduced-transparency:reduce),(update:slow){.app.pq-brand :is(.pq-ws-top,.pq-ws-side,.nav.pq-glass){background:var(--pq-surface)}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.app.pq-brand :is(.pq-ws-top,.pq-ws-side,.nav.pq-glass){background:var(--pq-surface)}}
+
+/* Text on lime/yellow surfaces is always dark (readability). */
+[style*="background: rgb(217, 242, 74)"] :is(p,small,li,label),[style*="background:#D9F24A"] :is(p,small,li,label){color:#0B2418}
