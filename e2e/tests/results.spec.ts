@@ -13,7 +13,7 @@ test.describe('Public results link (no login)', () => {
     const table = page.getByRole('table', { name: 'Pool A' });
     await expect(table.getByRole('row')).toHaveCount(5);
     await expect(table).toContainText('Ravi Test');
-    await page.getByRole('button', { name: 'Matches' }).click();
+    await page.getByRole('button', { name: 'Matches', exact: true }).click();
     await expect(page.getByText('10–11')).toBeVisible();
     const text = await page.locator('main').innerText();
     for (const rating of ['4.1', '3.9', '3.6', '3.3']) expect(text).not.toContain(rating);
