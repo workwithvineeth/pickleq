@@ -1,6 +1,6 @@
 // Temporary diagnostic: does a referee link opened from Events show the PIN screen in iPhone Safari (WebKit)?
 import { webkit, devices } from '@playwright/test';
-const base = 'https://paddleq.in/';
+const base = 'https://rallyq.in/';
 const b = await webkit.launch();
 let fails = 0;
 for (let i = 1; i <= 25; i++) {
