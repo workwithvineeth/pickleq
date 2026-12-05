@@ -46,7 +46,7 @@ begin
   insert into out values (2, case when messages = 2 and sent is not null
     then 'one public score update on the expected topic' else 'FAIL score update was missing or duplicated' end);
   insert into out values (3, case when jsonb_typeof(sent -> 'at') = 'number' and sent - 'at' = jsonb_build_object(
-    'id', m, 'court', 2, 'slot', 0, 'status', 'live', 'winner', null, 'entryA', null, 'entryB', null, 'games', expected_games
+    'id', m, 'court', 2, 'slot', 0, 'status', 'live', 'winner', null, 'entryA', null, 'entryB', null, 'revision', 1, 'games', expected_games
   ) then 'only the public fields are sent' else 'FAIL unexpected payload fields or values' end);
 
   update public.club_matches set updated_at = clock_timestamp() where id = m;

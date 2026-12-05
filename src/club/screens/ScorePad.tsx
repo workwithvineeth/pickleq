@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useWakeLock } from '../useWakeLock';
-import { blockUnsentIf, clearUnsentIf, queueScoreSend, isPermanentScoreError, readBlocked, readUnsent, unblock, writeUnsent } from '../matchdaySafety';
+import { blockUnsentIf, clearStale, clearUnsentIf, dropStaleUnsent, queueScoreSend, isPermanentScoreError, readBlocked, readStale, readUnsent, rebaseUnsent, unblock, writeUnsent } from '../matchdaySafety';
 import { report, track } from '../../monitoring/monitoring';
 import { isOnline } from '../useConnection';
 import { OfflineBanner } from './OfflineBanner';
 import type { Format } from '../../domain/types';
-import type { ScorePatch } from '../backend';
+import { isStaleScoreError, type CurrentScore, type ScorePatch, type ScoreSaved } from '../backend';
 import { matchResult } from '../domain/engine';
 import { analyseGame, checkFinalScore, gameOver, isGoldenPoint, leadThreshold, tally } from '../domain/momentum';
 import type { ClubGame, ScoringMode, Thresholds } from '../types';
@@ -45,8 +45,16 @@ export interface ScorePadProps {
   nameB: string;
   thresholds?: Thresholds;
   playedOn?: string;
-  /** Saves a score to the club. Must throw if it didn't reach the server. */
-  send: (patch: ScorePatch) => Promise<void>;
+  /** Saves a score to the club. Must throw if it didn't reach the server. May answer the match's new revision. */
+  send: (patch: ScorePatch) => Promise<ScoreSaved | void>;
+  /**
+   * The server's revision of initialGames (referee links). When given, every save says which revision it was based on and
+   * the server refuses it if the desk changed the score since. A newer revision arriving here (a refreshed list or a live
+   * push) is taken over when nothing is waiting to be sent on this phone.
+   */
+  revision?: number;
+  /** Loads the match's current score from the server, after the desk changed it. */
+  reload?: () => Promise<CurrentScore | null>;
   /** Called after the final result has been sent. */
   onFinished: () => void | Promise<void>;
   canScore: boolean;
@@ -87,6 +95,32 @@ export function ScorePad(p: ScorePadProps) {
   const frozen = busy || !!blocked;
   const timer = useRef<number | undefined>(undefined);
   const latest = useRef<ScorePatch | null>(readUnsent()[matchKey] ?? null);
+  // The revision this phone's score builds on: the kept score's own (it was based on it), else the server's.
+  const rev = useRef<number | undefined>(readUnsent()[matchKey] ? readUnsent()[matchKey].revision : p.revision);
+  // A save whose answer never came back: if the server now holds exactly that score, it was ours, not the desk's.
+  const unanswered = useRef<ScorePatch | null>(null);
+  const staleHit = useRef(false);
+  const reload = useRef(p.reload);
+  reload.current = p.reload;
+  // "The desk changed this score": set when the server refused a save as stale (here or from the court list's queue).
+  const [stale, setStale] = useState<{ reason: string; was?: string; now?: string } | null>(() => {
+    const s = readStale()[matchKey];
+    return s ? { reason: s.reason, was: gamesText(s.refused.games), now: gamesText(p.initialGames) } : null;
+  });
+  const showGames = (g: ClubGame[]) => {
+    setGames(g.length ? g : [{ points: '', a: 0, b: 0 }]);
+    const m = g.find((x) => x.mode)?.mode;
+    if (m) setModeState(m);
+  };
+  // A newer revision from the server (refreshed list, live push): take it over when this phone has nothing waiting,
+  // so the next tap builds on it instead of being refused.
+  useEffect(() => {
+    const r = p.revision;
+    if (r === undefined || (rev.current !== undefined && r <= rev.current) || readUnsent()[matchKey] || blockedRef.current) return;
+    rev.current = r;
+    showGames(p.initialGames);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.revision]);
 
   // Queue with court-list retries too, reading the newest score only when our turn starts.
   const push = useCallback((): Promise<boolean> => queueScoreSend(matchKey, async () => {
@@ -101,12 +135,44 @@ export function ScorePad(p: ScorePadProps) {
     if (blockedRef.current) return false;
     setSync('saving');
     try {
-      await send(patch);
+      const saved = await send(patch);
+      unanswered.current = null;
       clearUnsentIf(matchKey, patch);
+      // Each answer names the new revision; anything tapped meanwhile builds on it, so back-to-back taps never clash.
+      if (typeof saved?.revision === 'number') { rev.current = saved.revision; rebaseUnsent(matchKey, saved.revision); }
       latest.current = readUnsent()[matchKey] ?? null;
       setSync(latest.current ? 'unsent' : 'saved');
       return true;
     } catch (e) {
+      if (isStaleScoreError(e)) {
+        const cur = e.current;
+        // Our own earlier save landed but its answer was lost: the server holds exactly that score. Build on it and resend.
+        if (cur && unanswered.current && sameScore(unanswered.current, cur)) {
+          unanswered.current = null;
+          rev.current = cur.revision; rebaseUnsent(matchKey, cur.revision);
+          latest.current = readUnsent()[matchKey] ?? null;
+          setSync('unsent');
+          window.setTimeout(() => { void push(); }, 0);
+          return false;
+        }
+        // The desk changed the score. Never overwrite it and never resend: tell the referee and load the desk's score.
+        unanswered.current = null;
+        window.clearTimeout(timer.current);
+        dropStaleUnsent(matchKey, patch, e.message);
+        latest.current = null;
+        setBusy(true);
+        let fresh: CurrentScore | null = null;
+        try { fresh = (await reload.current?.()) ?? null; } catch { /* no signal: fall back to the score the server sent back */ }
+        const now = fresh ?? cur ?? null;
+        if (now) { rev.current = now.revision; showGames(now.games); }
+        setBusy(false);
+        setStale({ reason: e.message, was: gamesText(patch.games), now: now ? gamesText(now.games) : undefined });
+        setSync('saved');
+        track('score_stale');
+        staleHit.current = true;
+        return false;
+      }
+      unanswered.current = isPermanentScoreError(e) ? null : patch;
       const reason = e instanceof Error ? e.message : 'The score was refused';
       if (isPermanentScoreError(e) && blockUnsentIf(matchKey, patch, reason)) {
         window.clearTimeout(timer.current);
@@ -118,6 +184,7 @@ export function ScorePad(p: ScorePadProps) {
       setSync('unsent');
       return false;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [send, matchKey]);
 
   // Keep retrying anything unsent: when the phone comes back online, and every 10 seconds.
@@ -140,10 +207,12 @@ export function ScorePad(p: ScorePadProps) {
   const matchOver = !!result.winner;
   const golden = !curOver && isGoldenPoint(cur.a, cur.b, fmt.pointsTo, !!fmt.golden);
 
+  const based = () => (rev.current !== undefined ? { revision: rev.current } : {});
   function update(next: ClubGame[]) {
+    if (stale) dismissStale();
     setGames(next);
     setMsg(null);
-    const patch: ScorePatch = { games: next, status: 'live', playedOn: p.playedOn ?? today() };
+    const patch: ScorePatch = { games: next, status: 'live', playedOn: p.playedOn ?? today(), ...based() };
     latest.current = patch;
     rememberUnsent(matchKey, patch);
     window.clearTimeout(timer.current);
@@ -183,14 +252,19 @@ export function ScorePad(p: ScorePadProps) {
     if (!r.winner) return setMsg('The match isn’t finished yet');
     setBusy(true);
     window.clearTimeout(timer.current);
-    const patch: ScorePatch = { games: final, status: 'done', winner: r.winner, playedOn: p.playedOn ?? today() };
+    const patch: ScorePatch = { games: final, status: 'done', winner: r.winner, playedOn: p.playedOn ?? today(), ...based() };
     latest.current = patch;
     rememberUnsent(matchKey, patch);
+    staleHit.current = false;
     const ok = await push();
     setBusy(false);
+    // The desk changed the score: the banner says so and the desk's score is showing; nothing was kept to send.
+    if (!ok && staleHit.current) return;
     if (!ok) return setMsg(blockedRef.current ? 'This result can’t be sent. Show this screen to the desk.' : 'No connection. The result is saved on this phone and will be sent automatically. Keep this screen open until it says Saved.');
     await p.onFinished();
   }
+
+  function dismissStale() { clearStale(matchKey); setStale(null); }
 
   const lead = cur.a - cur.b;
   const thr = leadThreshold(fmt.pointsTo, p.thresholds);
@@ -206,6 +280,16 @@ export function ScorePad(p: ScorePadProps) {
         Game {games.length} · {formatRule(fmt)} · <span role="status" className={sync === 'unsent' ? 'pill pill-warn' : undefined}>{status}</span>
       </p>
       {p.canScore && <OfflineBanner hideBlocked />}
+      {stale && (
+        <div role="alert" className="msg msg-bad pq-stale-bar" style={{ display: 'flex', flexDirection: 'column', gap: 6, overflowWrap: 'anywhere' }}>
+          <b>The desk changed this score</b>
+          <span className="small">
+            {stale.now !== undefined ? `Now showing the desk’s score${stale.now ? `: ${stale.now}` : ''}. Carry on from here.` : 'Go back to the list to load the desk’s score before scoring on.'}
+          </span>
+          {stale.was && <span className="small muted">This phone had {stale.was}. It was not sent.</span>}
+          <button type="button" className="btn btn-outline" style={{ alignSelf: 'flex-start' }} onClick={dismissStale}>OK</button>
+        </div>
+      )}
       {blocked && (
         <div role="alert" className="msg msg-bad pq-blocked-bar">
           <b>This score can’t be sent. Show this screen to the desk.</b>
@@ -289,6 +373,19 @@ export function ScorePad(p: ScorePadProps) {
       </p>
     </>
   );
+}
+
+/** "11–7, 4–2": a short score for the referee. */
+function gamesText(g: ClubGame[]): string { return g.filter((x) => x.a || x.b || x.points || x.rallies).map((x) => `${x.a}–${x.b}`).join(', '); }
+/** JSON with sorted keys: the database stores games as jsonb, which doesn't keep the phone's key order. */
+function canon(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canon).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon((v as Record<string, unknown>)[k])}`).join(',')}}`;
+  return JSON.stringify(v) ?? 'null';
+}
+/** True when the server holds exactly the score of this patch. */
+function sameScore(p: ScorePatch, cur: CurrentScore): boolean {
+  return canon(p.games) === canon(cur.games) && p.status === cur.status && (p.status === 'done' ? p.winner : undefined) === (cur.winner ?? undefined);
 }
 
 function momentumNote(an: ReturnType<typeof analyseGame>, nameA: string, nameB: string, f: Format): string {

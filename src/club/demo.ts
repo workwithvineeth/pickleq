@@ -2,7 +2,7 @@ import { NOTICE_VERSION, type ConsentPurpose } from './privacy';
 import { formatFor, matchResult, nextStage, noteTieBreaks } from './domain/engine';
 import { newId } from '../db/ids';
 import { weekStart, weeklyCounts } from './adminStats';
-import { ClubError, type AuditRow, type SupportSession, type AdminClub, type AdminClubDetail, type AdminMember, type AdminOverview, type AdminTournament, type ClubBackend, type LatePerson, type LatePayment, type EntryPatch, type ListingReview, type ApprovalRequest, type NewTestimonial, type MatchPatch, type ClubBundle, type ClubUser, type MatchBundle, type MyClub, type MyClubMatches, type MyEntry, type ImportEntryRow, type ImportResult, type OfflineEntry, type PublicEvent, type PublicTournament, type RegistrationPatch, type ScorePatch, type DeskLabel, type TournamentAccess, type TournamentBundle, type TournamentDetails } from './backend';
+import { ClubError, StaleScoreError, type ScoreSaved, type AuditRow, type SupportSession, type AdminClub, type AdminClubDetail, type AdminMember, type AdminOverview, type AdminTournament, type ClubBackend, type LatePerson, type LatePayment, type EntryPatch, type ListingReview, type ApprovalRequest, type NewTestimonial, type MatchPatch, type ClubBundle, type ClubUser, type MatchBundle, type MyClub, type MyClubMatches, type MyEntry, type ImportEntryRow, type ImportResult, type OfflineEntry, type PublicEvent, type PublicTournament, type RegistrationPatch, type ScorePatch, type DeskLabel, type TournamentAccess, type TournamentBundle, type TournamentDetails } from './backend';
 import { buildSampleClub, SAMPLE_CLUB_NAME, SAMPLE_TOURNAMENT_NAME } from './domain/sample';
 import { buildSampleEvents, SAMPLE_EVENTS_VERSION } from './domain/sampleEvents';
 import { broadcastDemoScore, demoScoreStream } from './live/demoScoreStream';
@@ -137,14 +137,18 @@ export class DemoBackend implements ClubBackend {
     const t = this.s.tournaments.find(t => t.id === m.tournamentId);
     if (!t?.isPublic || !t.publicSlug || !isApproved(t)) return;
     const { id, court, slot, status, winner, entryA, entryB } = m;
-    broadcastDemoScore(t.publicSlug, { id, court, slot, status, winner, entryA, entryB, games: m.games.map(g => publicScoreGame({ ...g })), at: Date.now() });
+    broadcastDemoScore(t.publicSlug, { id, court, slot, status, winner, entryA, entryB, revision: m.revision ?? 0, games: m.games.map(g => publicScoreGame({ ...g })), at: Date.now() });
   }
 
   private saveMatches(changes: { match: ClubMatch; patch: Partial<ClubMatch> }[]) {
     const updated = new Set<ClubMatch>();
     for (const { match, patch } of changes) {
       const { games, court, slot, status, winner, entryA, entryB } = match;
+      const revision = match.revision ?? 0;
       Object.assign(match, patch);
+      // Same as the server's revision trigger (20261205120000): only the server moves it, and only when the score changes.
+      match.revision = status !== match.status || winner !== match.winner
+        || (games !== match.games && JSON.stringify(games) !== JSON.stringify(match.games)) ? revision + 1 : revision;
       if (court !== match.court || slot !== match.slot || status !== match.status || winner !== match.winner
         || entryA !== match.entryA || entryB !== match.entryB
         || (games !== match.games && JSON.stringify(games) !== JSON.stringify(match.games))) updated.add(match);
@@ -435,7 +439,7 @@ export class DemoBackend implements ClubBackend {
     const { winner } = matchResult({ games, format: current.format });
     if (!winner) throw new ClubError('Enter enough games to decide the match');
     if (!['pool', 'friendly'].includes(current.stage) && winner !== current.winner) throw new ClubError('A knockout winner cannot change through score correction');
-    const next = { ...current, games, winner, updatedAt: new Date().toISOString() };
+    const next = { ...current, games, winner, updatedAt: new Date().toISOString(), revision: (current.revision ?? 0) + 1 };
     this.s.matches = this.s.matches.map((m) => m.id === current.id ? next : m);
     this.save();
     this.broadcastScore(next);
@@ -836,16 +840,24 @@ export class DemoBackend implements ClubBackend {
         .map((m) => ({
           id: m.id, stage: m.stage, pool: m.pool, round: m.round, slot: m.slot, court: m.court, division: m.divisionId ? divs.get(m.divisionId) : undefined,
           format: m.format, games: m.games, status: m.status, winner: m.winner, playedOn: m.playedOn,
-          namesA: m.sideA.map((p) => name.get(p) ?? ''), namesB: m.sideB.map((p) => name.get(p) ?? ''),
+          namesA: m.sideA.map((p) => name.get(p) ?? ''), namesB: m.sideB.map((p) => name.get(p) ?? ''), revision: m.revision ?? 0,
         })),
     };
   }
 
-  async scorerSave(token: string, pin: string, matchId: string, patch: ScorePatch) {
+  async scorerSave(token: string, pin: string, matchId: string, patch: ScorePatch): Promise<ScoreSaved> {
     const { l, t } = this.checkLink(token, pin);
     const m = this.s.matches.find((x) => x.id === matchId);
     if (!m || m.tournamentId !== t.id || (l.court !== undefined && m.court !== l.court)) throw new ClubError('This match isn’t on your court. Ask the organiser.');
     if (m.status === 'void') throw new ClubError('The organiser cancelled this match.');
+    // Same as the server (20261205120000): a save based on an older revision can't overwrite the desk. The same score
+    // again (an answer lost on the way back) is fine. No revision = an older pad during rollout: accepted.
+    const revision = m.revision ?? 0;
+    if (patch.revision !== undefined && patch.revision !== revision) {
+      const winner = patch.status === 'done' ? patch.winner : undefined;
+      if (JSON.stringify(m.games) === JSON.stringify(patch.games) && m.status === patch.status && m.winner === winner) return { revision };
+      throw new StaleScoreError('The desk changed this score.', { revision, games: m.games, status: m.status, winner: m.winner });
+    }
     if (m.status === 'done' && patch.status === 'live') throw new ClubError('This match is already finished.');
     if (patch.status !== 'live' && patch.status !== 'done') throw new ClubError('Unknown match status');
     if (patch.status === 'done' && patch.winner !== 'A' && patch.winner !== 'B') throw new ClubError('A finished match needs a winner');
@@ -853,6 +865,7 @@ export class DemoBackend implements ClubBackend {
       throw new ClubError('Scores aren’t in the right shape');
     }
     this.saveMatches([{ match: m, patch: { games: patch.games, status: patch.status, winner: patch.status === 'done' ? patch.winner : undefined, playedOn: patch.playedOn ?? m.playedOn, updatedAt: new Date().toISOString() } }]);
+    return { revision: m.revision ?? 0 };
   }
 
   async setMySharing(playerId: string, share: Share) {
@@ -1517,7 +1530,7 @@ export class DemoBackend implements ClubBackend {
     const { winner } = matchResult({ games, format: current.format });
     if (!winner) throw new ClubError('Enter enough games to decide the match');
     if (!['pool', 'friendly'].includes(current.stage) && winner !== current.winner) throw new ClubError('A knockout winner cannot change here, because the bracket depends on it');
-    const next = { ...current, games, winner, updatedAt: new Date().toISOString() };
+    const next = { ...current, games, winner, updatedAt: new Date().toISOString(), revision: (current.revision ?? 0) + 1 };
     this.s.matches = this.s.matches.map((m) => m.id === current.id ? next : m);
     this.audit.unshift({ at: new Date().toISOString(), action: 'admin_result_edit', detail: `match ${current.id}: ${reason.trim()}`, clubId: current.clubId, tournamentId: current.tournamentId });
     this.save();

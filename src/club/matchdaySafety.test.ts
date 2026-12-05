@@ -46,7 +46,7 @@ describe('sending what a court phone kept while offline', () => {
     const r = await flushLinkUnsent('t', save);
     expect(save).toHaveBeenCalledTimes(1);
     expect(save).toHaveBeenCalledWith('m1', patch(2));
-    expect(r).toEqual({ sent: 1, blocked: 0, offline: false });
+    expect(r).toEqual({ sent: 1, blocked: 0, offline: false, stale: 0 });
     expect(Object.keys(readUnsent()).sort()).toEqual(['desk:x:m3', 'link:other:m9']);
   });
 
@@ -55,7 +55,7 @@ describe('sending what a court phone kept while offline', () => {
     const save = vi.fn(async () => { throw new ClubError('No connection to the club server. Check your internet and try again.'); });
     const r = await flushLinkUnsent('t', save);
     expect(save).toHaveBeenCalledTimes(1);
-    expect(r).toEqual({ sent: 0, blocked: 0, offline: true });
+    expect(r).toEqual({ sent: 0, blocked: 0, offline: true, stale: 0 });
     expect(countUnsent()).toBe(2);
   });
 
@@ -63,7 +63,7 @@ describe('sending what a court phone kept while offline', () => {
     writeUnsent({ 'link:t:m1': patch(2), 'link:t:m2': patch(3) });
     const save = vi.fn(async (id: string) => { if (id === 'm1') throw new ClubError('This match isn’t on your court. Ask the organiser.'); });
     const r = await flushLinkUnsent('t', save);
-    expect(r).toEqual({ sent: 1, blocked: 1, offline: false });
+    expect(r).toEqual({ sent: 1, blocked: 1, offline: false, stale: 0 });
     expect(readBlocked()['link:t:m1']).toBeTruthy();
     await flushLinkUnsent('t', save);
     expect(save.mock.calls.filter(([id]) => id === 'm1')).toHaveLength(1);
@@ -108,7 +108,7 @@ describe('shared score send queue', () => {
       writeUnsent({ 'link:t:m1': patch(3) });
       throw new ClubError('Wrong PIN');
     };
-    expect(await flushLinkUnsent('t', save)).toEqual({ sent: 0, blocked: 0, offline: false });
+    expect(await flushLinkUnsent('t', save)).toEqual({ sent: 0, blocked: 0, offline: false, stale: 0 });
     expect(readUnsent()['link:t:m1']).toEqual(patch(3));
     expect(readBlocked()).toEqual({});
   });

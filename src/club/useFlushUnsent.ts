@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { isOnline } from './useConnection';
 
 export const FLUSH_EVERY_MS = 15_000;
-export interface FlushResult { sent: number; blocked: number; offline: boolean }
+export interface FlushResult { sent: number; blocked: number; offline: boolean; /** Refused because the desk changed the match (code stale_score). */ stale?: number }
 
 /**
  * Sends the scores a phone kept while offline: when the list opens, the moment the signal comes back, and every 15 seconds.
@@ -20,7 +20,7 @@ export function useFlushUnsent(enabled: boolean, flush: (active: () => boolean) 
       running.current = true;
       try {
         const r = await latest.current.flush(() => alive);
-        if (alive && (r.sent > 0 || r.blocked > 0)) latest.current.onChange?.();
+        if (alive && (r.sent > 0 || r.blocked > 0 || (r.stale ?? 0) > 0)) latest.current.onChange?.();
       } catch { /* the next round tries again */ } finally { running.current = false; }
     };
     void run();
