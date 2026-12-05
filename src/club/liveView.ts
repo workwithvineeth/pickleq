@@ -22,17 +22,23 @@ export function videoState(video?: CourtVideo, now = Date.now()) {
 }
 
 /** The active match takes precedence over the next scheduled one; completed courts stay visible. Every live match is shown, even when two share a planned court. */
+/** A live match that has points or rallies on it (not just opened on a pad). */
+export function isScoring(m: PublicMatch): boolean {
+  return (m.games ?? []).some((g) => (g.a ?? 0) + (g.b ?? 0) > 0 || ((g as { rallies?: string }).rallies ?? '').length > 0);
+}
+
 export function courtMatches(d: PublicTournament) {
   const matches = d.matches.filter(m => m.court && m.status !== 'void');
   const courts = [...new Set(matches.map(m => m.court!))].sort((a, b) => a - b);
-  const rank = (m: PublicMatch) => m.status === 'live' ? 0 : m.status === 'scheduled' ? 1 : 2;
+  // A live match with points on it is being scored; one opened on a pad but never tapped comes after it (BigShots 5 Dec).
+  const rank = (m: PublicMatch) => m.status === 'live' ? (isScoring(m) ? 0 : 0.5) : m.status === 'scheduled' ? 1 : 2;
   const out = courts.map(court => ({ court, match: matches.filter(m => m.court === court).sort((a, b) => rank(a) - rank(b) || (a.status === 'done' ? (b.slot ?? 0) - (a.slot ?? 0) : (a.slot ?? 0) - (b.slot ?? 0)) || a.id.localeCompare(b.id))[0] }));
   // Referees may play a match on a different court from the one planned (one roaming link, they pick the match), so two live
   // matches can share a planned court. Never hide a live match: show the extra one in the slot of a court with nothing live.
   const shown = new Set(out.map(x => x.match.id));
-  const extra = matches.filter(m => m.status === 'live' && !shown.has(m.id)).sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0) || a.id.localeCompare(b.id));
+  const extra = matches.filter(m => m.status === 'live' && !shown.has(m.id)).sort((a, b) => rank(a) - rank(b) || (a.slot ?? 0) - (b.slot ?? 0) || a.id.localeCompare(b.id));
   for (const m of extra) {
-    const spare = out.find(x => x.match.status !== 'live');
+    const spare = out.find(x => x.match.status !== 'live') ?? (isScoring(m) ? out.find(x => x.match.status === 'live' && !isScoring(x.match)) : undefined);
     if (spare) spare.match = m;
   }
   return out;

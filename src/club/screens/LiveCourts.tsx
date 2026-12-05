@@ -1,6 +1,6 @@
 import {useRef,useState} from 'react';
  import type {PublicTournament} from '../backend';
- import {courtMatches,headToHead,isMatchPoint,matchView,pointHistory,videoState,type CourtVideo} from '../liveView';
+ import {courtMatches,isScoring,headToHead,isMatchPoint,matchView,pointHistory,videoState,type CourtVideo} from '../liveView';
  import {STAGE_LABEL} from '../types';
  import {LiveCourtCard} from './LiveCourtCard';
  import {MatchDna} from '../../rallyq/arena/MatchDna';
@@ -21,7 +21,7 @@ import {useRef,useState} from 'react';
  }
  export function LiveCourts({d,videos={},serves={},initialCourt,live=false}:{d:PublicTournament;videos?:Record<number,CourtVideo>;serves?:Record<number,ServeCall>;initialCourt?:number;live?:boolean}){
   const courts=courtMatches(d),[court,setCourt]=useState(initialCourt),[mode,setMode]=useState<'watch'|'courts'>('watch'),heading=useRef<HTMLHeadingElement>(null);
-  const selected=courts.find(c=>c.court===court)??courts.find(c=>c.match.status==='live')??courts[0];
+  const selected=courts.find(c=>c.court===court)??courts.find(c=>c.match.status==='live'&&isScoring(c.match))??courts.find(c=>c.match.status==='live')??courts[0];
   if(!selected)return <section className="lg card"><h2>Live scores</h2><p>Courts appear when matches are assigned.</p></section>;
   const score=matchView(d,selected.match),points=pointHistory(score.current?.points??'',score.pointsA,score.pointsB),h2h=headToHead(d,selected.match),maxLead=Math.max(2,...points.map(p=>Math.abs(p.a-p.b)));
   const path=[{a:0,b:0},...points].map((p,i)=>(i?'L':'M')+(20+i/Math.max(1,points.length)*360)+','+(90-(p.a-p.b)/maxLead*65)).join(' ');
