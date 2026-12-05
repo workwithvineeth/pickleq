@@ -12,6 +12,7 @@ import {matchKind,matchWon,studioRecord} from './records';
 import {eventChapters,gameRallies,matchMoment,studioOpponent,studioScore,studioStage} from './studioMoments';
 import {StudioMiniDna} from './StudioReplay';
 import {badgeEventName,StudioFinishBadge} from './StudioV3Sections';
+import {UpNextStrip} from './UpNextStrip';
 import './plannedStudio.css';
 import './studioExperience.css';
 import './studioV3.css';
@@ -26,7 +27,7 @@ export function StudioExperience({go,publicView=false,profileId,tab,onTab,photo,
    <nav aria-label="Player Studio">{tabs.map(([id,label])=><a key={id} {...(publicView?{href:'#/public-player/'+profileId,onClick:(e:import('react').MouseEvent)=>{e.preventDefault();onTab?.(id);}}:studioLink(go,'club-player-studio',id==='home'?undefined:id))} aria-current={id===tab?'page':undefined}>{label}</a>)}</nav>
    <div className="header-actions" role="navigation" aria-label="Studio account"><ModeButton/>{publicView?<>{mine?<a className="secondary" {...studioLink(go,'club-player-studio')}>My Studio</a>:profileId?<a className="secondary" {...studioLink(go,'club-claim','profile.'+profileId)}>{claimed?'Recover profile access':'Claim profile'}</a>:<a className="secondary" {...studioLink(go,'players')}>Find players</a>}</>:<><a className="account-settings" {...studioLink(go,'club-player-studio','profile')}>Account & DUPR</a>{photo&&<a className="avatar-button" {...studioLink(go,'club-player-studio','profile')} aria-label="Player account"><img src={photo} alt=""/></a>}</>}<AccountActions go={go} home={home} showDashboard={home.staff||publicView&&!mine}/></div>
   </header>
-  <main className="studio-experience-main" id="player-studio-main">{children}</main>
+  <main className="studio-experience-main" id="player-studio-main">{children}<div className="page"><UpNextStrip/></div></main>
   <footer className="site-footer"><a className="wordmark" {...studioLink(go,brandTo)}>RallyQ</a><p>Your game. On the record.</p>{!publicView&&<a className="text-button" {...studioLink(go,'club-player-studio','sharing')}>Profile & sharing</a>}<a className="text-button" {...studioLink(go,'players')}>Find players</a><a className="text-button" {...studioLink(go,'receipts')}>Tournament Receipts</a>{publicView&&mine&&<a className="text-button" {...studioLink(go,'club-player-studio')}>Open My Studio</a>}</footer>
  </div>;
  return <PrototypeScreen className="studio-experience-screen" name={publicView?'Studio':'MyStudio'} source={frame} go={go} values={{content}}/>;
