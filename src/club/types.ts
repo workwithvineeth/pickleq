@@ -254,7 +254,7 @@ export interface ScorerView {
   label?: string;
   club: string;
   tournament: { name: string; startDate: string; startTime: string; slotMinutes: number; courts: number; status: TournamentStatus };
-  matches: { id: string; stage: Stage; pool?: number; round?: number; slot?: number; court?: number; division?: string; format: Format; games: ClubGame[]; status: ClubMatchStatus; winner?: 'A' | 'B'; playedOn?: string; namesA: string[]; namesB: string[] }[];
+  matches: { id: string; stage: Stage; pool?: number; round?: number; slot?: number; court?: number; division?: string; format: Format; games: ClubGame[]; status: ClubMatchStatus; winner?: 'A' | 'B'; playedOn?: string; namesA: string[]; namesB: string[]; revision?: number }[];
 }
 
 export type Stage = 'pool' | 'r32' | 'r16' | 'qf' | 'sf' | 'final' | 'friendly';
@@ -298,6 +298,8 @@ export interface ClubMatch {
   winner?: 'A' | 'B';
   playedOn?: string;
   updatedAt: string;
+  /** Bumped by the server on every score write (referee, desk, correction); a referee save must be based on the latest. */
+  revision?: number;
 }
 
 /** Numbers a player shares from their personal app. Never raw matches or notes. */

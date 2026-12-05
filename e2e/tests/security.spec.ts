@@ -65,6 +65,18 @@ test.describe('Server security (no account)', () => {
     expect(JSON.stringify(finished.body)).toContain('already finished');
   });
 
+  test('scorer links: a save based on an old revision is refused as stale and changes nothing', async () => {
+    const c1 = box.links.court1;
+    const view = (await rpc('scorer_open', { p_token: c1.token, p_pin: c1.pin })).body as { matches: { id: string; revision?: number; games: unknown }[] };
+    const m = view.matches.find((x) => x.id === TEST.match.golden)!;
+    expect(typeof m.revision).toBe('number');
+    // A revision the match never had: refused with the current score, and nothing is written (no clean-up needed).
+    const stale = await rpc('scorer_save', { p_token: c1.token, p_pin: c1.pin, p_match: m.id, p_games: [{ points: 'AAAA', a: 4, b: 0 }], p_status: 'live', p_winner: null, p_played_on: null, p_revision: m.revision! + 1000 });
+    expect(stale.body).toMatchObject({ code: 'stale_score', error: 'The desk changed this score.', revision: m.revision, games: m.games });
+    const after = (await rpc('scorer_open', { p_token: c1.token, p_pin: c1.pin })).body as { matches: { id: string; revision?: number; games: unknown }[] };
+    expect(after.matches.find((x) => x.id === m.id)).toMatchObject({ revision: m.revision, games: m.games });
+  });
+
   test('8 wrong PINs lock a link for 15 minutes, even for the right PIN', async () => {
     const l = box.links.lockout;
     for (let i = 0; i < 8; i++) await rpc('scorer_open', { p_token: l.token, p_pin: wrongPin(l.pin) });
