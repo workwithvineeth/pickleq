@@ -13,6 +13,8 @@ export interface LiveScoreMessage {
   entryB?: string;
   games: Match['games'];
   at: number;
+  /** The match's revision after this change (servers with the revision guard). A pad that applies the push saves on top of it. */
+  revision?: number;
 }
 
 export type StreamStatus = 'connecting' | 'live' | 'down';
@@ -47,13 +49,14 @@ const game = (g: unknown): g is Record<string, unknown> => record(g) && integer(
 /** Normalise the public SQL payload, including nulls for removed assignments. */
 export function readLiveScoreMessage(value: unknown): LiveScoreMessage | null {
   if (!record(value)) return null;
-  const { id: matchId, court, slot, status, winner, entryA, entryB, games, at } = value;
+  const { id: matchId, court, slot, status, winner, entryA, entryB, games, at, revision } = value;
   if (!id(matchId) || (status !== 'scheduled' && status !== 'live' && status !== 'done' && status !== 'void')
     || (court != null && !integer(court)) || (slot != null && !integer(slot)) || (winner != null && !side(winner))
     || (entryA != null && !id(entryA)) || (entryB != null && !id(entryB))
-    || typeof at !== 'number' || !Number.isFinite(at) || at <= 0 || !Array.isArray(games) || !games.every(game)) return null;
+    || typeof at !== 'number' || !Number.isFinite(at) || at <= 0 || !Array.isArray(games) || !games.every(game)
+    || (revision != null && (!integer(revision) || revision < 0))) return null;
   return { id: matchId, court: court ?? undefined, slot: slot ?? undefined, status, winner: side(winner),
-    entryA: entryA ?? undefined, entryB: entryB ?? undefined, games: games.map(publicScoreGame), at };
+    entryA: entryA ?? undefined, entryB: entryB ?? undefined, games: games.map(publicScoreGame), at, ...(revision != null ? { revision } : {}) };
 }
 
 export function applyLiveMessage(data: PublicTournament, m: LiveScoreMessage): PublicTournament {

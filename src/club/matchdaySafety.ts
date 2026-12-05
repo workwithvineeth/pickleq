@@ -1,7 +1,8 @@
-import type { ScorePatch } from './backend';
+import { isStaleScoreError, type ScorePatch, type ScoreSaved } from './backend';
 
 const UNSENT = 'pq-club-unsent-scores';
 const BLOCKED = 'pq-club-blocked-scores';
+const STALE = 'pq-club-stale-scores';
 /** Fired whenever the kept scores change, so banners update at once instead of waiting for a poll. */
 export const PHONE_SCORES_EVENT = 'pq-phone-scores';
 const changed = () => { try { window.dispatchEvent(new Event(PHONE_SCORES_EVENT)); } catch { /* no window */ } };
@@ -36,7 +37,35 @@ export function blockUnsentIf(key: string, patch: ScorePatch, reason: string): b
   return true;
 }
 
-// The list and pad share this queue: scorer_save has no server revision check.
+/**
+ * A queued score the server refused because the desk changed the match since (code stale_score). The refused score is
+ * kept here for reference only; it is never sent again. The pad shows the notice when it opens, with the server's score.
+ */
+export interface StaleScore { reason: string; refused: ScorePatch; at: string }
+export function readStale(): Record<string, StaleScore> {
+  try { return JSON.parse(localStorage.getItem(STALE) ?? '{}') as Record<string, StaleScore>; } catch { return {}; }
+}
+function writeStale(v: Record<string, StaleScore>) {
+  try { if (Object.keys(v).length) localStorage.setItem(STALE, JSON.stringify(v)); else localStorage.removeItem(STALE); } catch { /* storage blocked */ }
+  changed();
+}
+/** The desk changed this match: every score kept for it on this phone was based on the old one, so none of it is sent. */
+export function dropStaleUnsent(key: string, refused: ScorePatch, reason: string) {
+  const u = readUnsent(); delete u[key]; writeUnsent(u);
+  writeStale({ ...readStale(), [key]: { reason, refused, at: new Date().toISOString() } });
+}
+export function clearStale(key: string) {
+  const s = readStale(); if (!s[key]) return;
+  delete s[key]; writeStale(s);
+}
+/** After a save is accepted, a newer score still waiting on this phone builds on the new revision. */
+export function rebaseUnsent(key: string, revision: number) {
+  const u = readUnsent(); const p = u[key];
+  if (!p || p.revision === revision) return;
+  u[key] = { ...p, revision }; writeUnsent(u);
+}
+
+// The list and pad share this queue, so one save per match is in flight at a time and each builds on the last answer.
 const sends = new Map<string, Promise<unknown>>();
 export function queueScoreSend<T>(key: string, run: () => Promise<T>): Promise<T> {
   const next = (sends.get(key) ?? Promise.resolve()).catch(() => undefined).then(run);
@@ -70,9 +99,9 @@ export function clearUnsentIf(key: string, sent: ScorePatch) {
 }
 
 /** Sends every score this referee link kept while offline. Stops at the first connection problem. */
-export async function flushLinkUnsent(token: string, save: (matchId: string, patch: ScorePatch) => Promise<void>, active: () => boolean = () => true): Promise<{ sent: number; blocked: number; offline: boolean }> {
+export async function flushLinkUnsent(token: string, save: (matchId: string, patch: ScorePatch) => Promise<ScoreSaved | void>, active: () => boolean = () => true): Promise<{ sent: number; blocked: number; offline: boolean; stale: number }> {
   const prefix = `link:${token}:`;
-  let sent = 0, blocked = 0, offline = false;
+  let sent = 0, blocked = 0, offline = false, stale = 0;
   for (const key of Object.keys(readUnsent())) {
     if (!active() || offline) break;
     if (!key.startsWith(prefix)) continue;
@@ -80,12 +109,17 @@ export async function flushLinkUnsent(token: string, save: (matchId: string, pat
       if (!active()) return;
       const patch = readUnsent()[key];
       if (!patch) return;
-      try { await save(key.slice(prefix.length), patch); clearUnsentIf(key, patch); sent++; }
-      catch (e) {
+      try {
+        const saved = await save(key.slice(prefix.length), patch);
+        clearUnsentIf(key, patch); sent++;
+        if (typeof saved?.revision === 'number') rebaseUnsent(key, saved.revision);
+      } catch (e) {
+        // The desk changed the match while this score waited: never overwrite it. The pad shows why when it opens.
+        if (isStaleScoreError(e)) { dropStaleUnsent(key, patch, e.message); stale++; return; }
         if (!isPermanentScoreError(e)) { offline = true; return; }
         if (blockUnsentIf(key, patch, e instanceof Error ? e.message : 'The score was refused')) blocked++;
       }
     });
   }
-  return { sent, blocked, offline };
+  return { sent, blocked, offline, stale };
 }

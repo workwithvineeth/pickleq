@@ -66,7 +66,15 @@ export interface MatchBundle { club: Club; role: Role; match: ClubMatch; players
 
 export type PinSignIn = { mode: 'account'; email: string; pin: string };
 
-export interface ScorePatch { games: ClubMatch['games']; status: ClubMatch['status']; winner?: 'A' | 'B'; playedOn?: string }
+/**
+ * A score to save. `revision` is the match revision this score was based on (referee links only): the server refuses the
+ * save with a StaleScoreError when the match has changed since (the desk edited it). Left out, the save isn't checked
+ * (older pads during rollout, the desk and signed-in organisers).
+ */
+export interface ScorePatch { games: ClubMatch['games']; status: ClubMatch['status']; winner?: 'A' | 'B'; playedOn?: string; revision?: number }
+
+/** What a referee save answers: the match's new revision (absent from a server without the revision guard yet). */
+export interface ScoreSaved { revision?: number }
 
 /** Organiser changes to a match: cancel it, give a walkover, move it to another court or time, or change players. */
 export interface MatchPatch { status?: ClubMatch['status']; winner?: 'A' | 'B' | null; games?: ClubMatch['games']; court?: number; slot?: number; sideA?: string[]; sideB?: string[] }
@@ -164,7 +172,7 @@ export interface ClubBackend extends EventsBackend {
   updateScorerLink(id: string, patch: { revoked?: boolean; pin?: string }): Promise<void>;
   /** Used by someone with a scorer link and PIN, no account needed. */
   scorerOpen(token: string, pin: string): Promise<ScorerView>;
-  scorerSave(token: string, pin: string, matchId: string, patch: ScorePatch): Promise<void>;
+  scorerSave(token: string, pin: string, matchId: string, patch: ScorePatch): Promise<ScoreSaved>;
   setMySharing(playerId: string, share: Share): Promise<void>;
   shareMySummary(playerId: string, data: SummaryData): Promise<void>;
   courtStreams(tournamentId: string): Promise<CourtStream[]>;
@@ -386,3 +394,18 @@ export interface AdminTournament {
 }
 
 export class ClubError extends Error {}
+
+/** The current score of a match, as the server holds it, sent back with a stale save. */
+export interface CurrentScore { revision: number; games: ClubMatch['games']; status: ClubMatch['status']; winner?: 'A' | 'B' }
+
+/**
+ * The server refused a referee save because the match changed since the pad's score was based on it (code `stale_score`).
+ * Never retried as it is: the pad tells the referee and reloads the score from the server.
+ */
+export class StaleScoreError extends ClubError {
+  readonly code = 'stale_score';
+  readonly current?: CurrentScore;
+  constructor(message: string, current?: CurrentScore) { super(message); this.name = 'StaleScoreError'; this.current = current; }
+}
+export const isStaleScoreError = (e: unknown): e is StaleScoreError =>
+  e instanceof StaleScoreError || (!!e && typeof e === 'object' && (e as { code?: unknown }).code === 'stale_score');
