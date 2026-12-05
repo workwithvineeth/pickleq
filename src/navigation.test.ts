@@ -85,3 +85,18 @@ describe('screen changes never wait forever for the cross-fade', () => {
     } finally { delete doc.startViewTransition; vi.useRealTimers(); }
   });
 });
+
+describe('a link opened while the page is still starting is not missed', () => {
+  it('a hash change between the first render and the listener still opens the new screen', () => {
+    window.history.replaceState(null, '', '#/events');
+    let first = true;
+    const { result, unmount } = renderHook(() => {
+      const r = useRoute();
+      // The referee taps the court link after RallyQ drew Events but before it started listening for link changes.
+      if (first) { first = false; window.history.replaceState(null, '', '#/court/tok3'); }
+      return r;
+    });
+    expect(result.current[0]).toEqual({ name: 'court', id: 'tok3' });
+    unmount();
+  });
+});

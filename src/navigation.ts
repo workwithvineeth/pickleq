@@ -73,6 +73,10 @@ export function useRoute(): [Route, Go, () => void] {
       withTransition(() => setRoute(next), next.name === 'overlay');
     };
     window.addEventListener('hashchange', onHash);
+    // A link opened between the first render and this listener (right after the page loads) fired its hashchange before
+    // anyone was listening, and the screen stayed on the old page (iPhone robot and real taps, 5 Dec). Catch up now.
+    const now = parseRoute(window.location.hash);
+    setRoute((r) => (r.name === now.name && r.id === now.id ? r : now));
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
   const go = useCallback<Go>((name, id, opts) => {

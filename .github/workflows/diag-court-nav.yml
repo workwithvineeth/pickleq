@@ -16,5 +16,7 @@ jobs:
           node-version: 22
       - working-directory: e2e
         run: npm ci --no-audit --no-fund && npx playwright install --with-deps webkit > /dev/null
+      - run: npm ci --no-audit --no-fund > /dev/null && npm run -s build:club > /dev/null
+      - run: (npx vite preview --mode club --outDir dist/club --port 4173 --strictPort > preview.log 2>&1 &) && sleep 5 && curl -fsS http://localhost:4173/ | head -c 200
       - working-directory: e2e
         run: node diag/court-nav.mjs
