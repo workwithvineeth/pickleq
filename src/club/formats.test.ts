@@ -106,6 +106,29 @@ describe('pool table tie-breaks', () => {
   });
 });
 
+describe('6 through (3 pools x 2, BigShots 5 Dec): top 2 overall wait in the semi-finals', () => {
+  it('ranks the 6 overall, gives seeds 1 and 2 byes, then 3 v 6 and 4 v 5; semis follow', () => {
+    expect(checkShape({ pools: 3, advance: 2, extra: 0 }, 19)).toBeNull();
+    const r = build(19, { pools: 3, advance: 2, extra: 0, koFormat: { pointsTo: 15, bestOf: 1, scoring: 'sideout' } }, 4);
+    const seed = new Map(r.entries.map((e) => [e.id, e.seed ?? 99]));
+    const played = playAll(r.matches, (e) => seed.get(e) ?? 99);
+    const q = poolQualifiers(r.divisions[0], r.entries, played);
+    expect(q.overall).toHaveLength(6);
+    const ko = knockoutMatchesToAdd(r.tournament, r.divisions, r.entries, played, id);
+    expect(ko.map((m) => m.stage)).toEqual(['qf', 'qf', 'qf', 'qf']);
+    const byes = ko.filter((m) => !m.entryB);
+    expect(byes.map((m) => m.entryA)).toEqual([q.overall[0], q.overall[1]]);
+    expect(byes.every((m) => m.status === 'done' && m.winner === 'A' && m.slot === undefined)).toBe(true);
+    const real = ko.filter((m) => m.entryB);
+    expect(real.map((m) => [m.entryA, m.entryB])).toEqual([[q.overall[3], q.overall[4]], [q.overall[2], q.overall[5]]]);
+    expect(real.every((m) => m.status === 'scheduled' && m.slot !== undefined && m.format.pointsTo === 15)).toBe(true);
+    // Both quarter-finals finish: the semis are 1 v winner(4 v 5) and 2 v winner(3 v 6).
+    const all = [...played, ...ko.map((m): ClubMatch => ({ ...m, updatedAt: '' }))].map((m) => (m.stage === 'qf' && m.entryB ? { ...m, status: 'done' as const, winner: 'B' as const, games: [{ points: '', a: 9, b: 15 }] } : m));
+    const sf = knockoutMatchesToAdd(r.tournament, r.divisions, r.entries, all, id);
+    expect(sf.map((m) => [m.stage, m.entryA, m.entryB])).toEqual([['sf', q.overall[0], q.overall[4]], ['sf', q.overall[1], q.overall[5]]]);
+  });
+});
+
 describe('best runners-up', () => {
   it('5 pools: winners plus the 3 best seconds make a quarter-final of 8', () => {
     expect(checkShape({ pools: 5, advance: 1, extra: 3 }, 20)).toBeNull();

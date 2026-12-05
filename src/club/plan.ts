@@ -80,7 +80,8 @@ export function checkShape(d0: { pools: number; advance: number; shape?: string;
   if (extra > 0 && d.advance === 0) return 'Best runners-up need knockouts';
   if (extra >= d.pools && extra > 0) return 'Best runners-up must be fewer than the number of pools';
   const q = d.pools * d.advance + extra;
-  if (d.advance > 0 && !KNOCKOUT_SIZES.includes(q)) return extra ? `Going through makes ${q}: knockouts need 2, 4, 8 or 16` : 'Pools × players going through must make 2, 4, 8 or 16 for the knockouts';
+  // Not a full bracket with no best runners-up (e.g. 3 pools x 2 = 6, BigShots 5 Dec): allowed, the top overall seeds get byes.
+  if (d.advance > 0 && !KNOCKOUT_SIZES.includes(q) && !byeKnockout(q, extra)) return extra ? `Going through makes ${q}: knockouts need 2, 4, 8 or 16` : 'Pools × players going through must make 2, 4, 8 or 16 for the knockouts';
   const smallest = Math.min(...poolSizes(n, d.pools));
   if (d.advance > 0 && smallest < d.advance) return 'More players go through than some pools have';
   if (extra > 0 && smallest <= d.advance) return 'Every pool needs a runner-up for best runners-up';
@@ -165,6 +166,13 @@ export function knockoutMatchesToAdd(t: ClubTournament, divisions: Division[], e
     if (dm.some((m) => m.stage !== 'pool' && m.status !== 'void')) continue;
     if (!poolsComplete(div.id, matches)) continue;
     const q = poolQualifiers(div, entries, dm.filter((m) => m.stage === 'pool'));
+    if (byeKnockout(q.qualifiers.length, div.extra ?? 0)) {
+      // Everyone going through is ranked on one overall table (wins, then points difference, per match played); the bracket is
+      // the next size up, so the top seeds get byes and wait in the next round (6 through: 1 and 2 wait, 3 v 6 and 4 v 5).
+      const stage = stageForSize(bracketSize(q.qualifiers.length));
+      knockoutOnlyPairs(q.overall).forEach(([a, b], pos) => out.push(b ? koRow(t, div, emap, stage, pos, 1, a, b, newId) : byeRow(t, div, emap, stage, pos, a, newId)));
+      continue;
+    }
     if (!KNOCKOUT_SIZES.includes(q.qualifiers.length)) continue;
     const stage = stageForSize(q.qualifiers.length);
     firstKnockoutPairs(q.qualifiers, (x) => q.order.get(x.entryId) ?? 0, div.id).forEach(([a, b], pos) => out.push(koRow(t, div, emap, stage, pos, 1, a.entryId, b.entryId, newId)));
@@ -179,10 +187,22 @@ export function knockoutMatchesToAdd(t: ClubTournament, divisions: Division[], e
       state.busy.set(m.slot, s);
       state.used.set(m.slot, Math.max(state.used.get(m.slot) ?? 0, m.court ?? 0));
     }
-    const plan = scheduleSlots(out.map((m) => ({ key: m.id, playerIds: [...m.sideA, ...m.sideB] })), t.courts, lastSlot + 1, state);
-    for (const m of out) { const s = plan.get(m.id); if (s) { m.slot = s.slot; m.court = s.court; } }
+    // Byes aren't played, so they get no court or time.
+    const toPlay = out.filter((m) => m.status === 'scheduled');
+    const plan = scheduleSlots(toPlay.map((m) => ({ key: m.id, playerIds: [...m.sideA, ...m.sideB] })), t.courts, lastSlot + 1, state);
+    for (const m of toPlay) { const s = plan.get(m.id); if (s) { m.slot = s.slot; m.court = s.court; } }
   }
   return out;
+}
+
+/** A knockout that isn't a full bracket: no best runners-up, 3 to 16 going through and not 4, 8 or 16. */
+export function byeKnockout(n: number, extra: number): boolean { return extra === 0 && n >= 3 && n <= 16 && !KNOCKOUT_SIZES.includes(n); }
+
+function byeRow(t: ClubTournament, div: Division, emap: Map<string, Entry>, stage: KnockoutStage, bracketPos: number, a: string, newId: () => string): NewMatchRow {
+  return {
+    id: newId(), clubId: div.clubId, tournamentId: t.id, divisionId: div.id, stage, bracketPos, round: 1, entryA: a, entryB: undefined,
+    sideA: (emap.get(a) as Entry).playerIds, sideB: [], format: formatFor(div, stage), games: [], status: 'done', winner: 'A', playedOn: t.startDate,
+  };
 }
 
 function koRow(t: ClubTournament, div: Division, emap: Map<string, Entry>, stage: KnockoutStage, bracketPos: number, round: number, a: string, b: string, newId: () => string): NewMatchRow {
@@ -219,6 +239,8 @@ export interface PoolQualifiers {
   /** The runners-up compared for the best-runner-up places, best first, and how many of them go through. */
   runnersUp: StandingRow[];
   extra: number;
+  /** Everyone going through on one overall table, best first (used when the knockout isn't a full bracket). */
+  overall: string[];
 }
 
 /**
@@ -245,7 +267,8 @@ export function poolQualifiers(div: Division, entries: Entry[], poolMatches: Clu
   for (const place of [...new Set(all.map((x) => x.place))]) {
     crossPoolOrder(all.filter((x) => x.place === place).map((x) => x.row), seedOf).forEach((row, i) => order.set(row.entryId, i));
   }
-  return { qualifiers: all.map((x) => ({ entryId: x.row.entryId, pool: x.pool, place: x.place })), order, runnersUp: ranked, extra };
+  const overall = crossPoolOrder(all.map((x) => x.row), seedOf).map((r) => r.entryId);
+  return { qualifiers: all.map((x) => ({ entryId: x.row.entryId, pool: x.pool, place: x.place })), order, runnersUp: ranked, extra, overall };
 }
 
 /** The knockout/shape fields to copy onto a division. */
