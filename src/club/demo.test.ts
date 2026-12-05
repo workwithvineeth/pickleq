@@ -147,6 +147,23 @@ describe('Referee PIN and desk access (same rules as the server, club_mode_18)',
     await expect(b.deskOpen(deskToken, '583920')).rejects.toThrow(/finished/);
   });
 
+  it('the last pool match finishing makes the first knockout round, with no screen open (same as the server)', async () => {
+    const { b, t } = await setup();
+    const d0 = await b.tournamentBundle(t.id);
+    // A fresh copy of the demo's pools: void its knockouts so the pools decide them again.
+    const div = d0.divisions.find((x) => x.advance > 0 && d0.matches.some((m) => m.divisionId === x.id && m.stage === 'pool'));
+    if (!div) throw new Error('no pool event in the demo');
+    const ko = d0.matches.filter((m) => m.divisionId === div.id && m.stage !== 'pool');
+    await b.patchMatches(ko.map((m) => ({ id: m.id, patch: { status: 'void' } })));
+    const pool = d0.matches.filter((m) => m.divisionId === div.id && m.stage === 'pool');
+    const last = pool[pool.length - 1];
+    for (const m of pool.slice(0, -1)) if (m.status !== 'done') await b.saveScore(m.id, { games: [{ points: '', a: 11, b: 4 }], status: 'done', winner: 'A' });
+    await b.saveScore(last.id, { games: [{ points: '', a: 11, b: 6 }], status: 'done', winner: 'A' });
+    const after = (await b.tournamentBundle(t.id)).matches.filter((m) => m.divisionId === div.id && m.stage !== 'pool' && m.status !== 'void');
+    expect(after.length).toBeGreaterThan(0);
+    expect(after.every((m) => m.round === 1 && m.status === 'scheduled' && m.slot !== undefined)).toBe(true);
+  });
+
   it('a knockout match drawn twice (two screens at once) is kept once', async () => {
     const { b, t } = await setup();
     const d = await b.tournamentBundle(t.id);
