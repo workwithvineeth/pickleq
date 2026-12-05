@@ -307,6 +307,14 @@ export function CourtScorer({ token }: { token: string; onBack?: () => void }) {
           doubles={current.namesA.length > 1}
           playedOn={current.playedOn ?? t.startDate}
           send={(patch) => src.scorerSave(token, pin, current.id, patch)}
+          revision={current.revision}
+          reload={async () => {
+            // The desk changed this match: load the court list again and carry on from the server's score.
+            const v = await src.scorerOpen(token, pin);
+            setView(v);
+            const m = v.matches.find((x) => x.id === current.id);
+            return m ? { revision: m.revision ?? 0, games: m.games, status: m.status, winner: m.winner } : null;
+          }}
           onFinished={() => { setJustSaved(true); closeMatch(); }}
           canScore={current.status !== 'done' && current.status !== 'void'}
         />

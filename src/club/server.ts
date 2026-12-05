@@ -3,7 +3,7 @@ import { cleanLog, cleanSession, logProblem, ratingProblem, sessionProblem, type
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 import { newId } from '../db/ids';
 import type { Format } from '../domain/types';
-import { ClubError, type ClaimEmailOutcome, type ClaimEmailStatus, type ClaimStatus, type SupportSession, type AdminClub, type AdminClubDetail, type AdminMember, type AdminOverview, type AdminTournament, type ClubBackend, type EntryPatch, type ListingReview, type ApprovalRequest, type NewTestimonial, type MatchPatch, type ClubBundle, type MatchBundle, type MyClub, type MyClubMatches, type MyEntry, type ImportEntryRow, type ImportResult, type OfflineEntry, type PinSignIn, type PublicEvent, type PublicTournament, type RegistrationPatch, type ScorePatch, type TournamentAccess, type DeskLabel, type LatePerson, type LatePayment, type TournamentBundle, type TournamentDetails } from './backend';
+import { ClubError, StaleScoreError, type ScoreSaved, type ClaimEmailOutcome, type ClaimEmailStatus, type ClaimStatus, type SupportSession, type AdminClub, type AdminClubDetail, type AdminMember, type AdminOverview, type AdminTournament, type ClubBackend, type EntryPatch, type ListingReview, type ApprovalRequest, type NewTestimonial, type MatchPatch, type ClubBundle, type MatchBundle, type MyClub, type MyClubMatches, type MyEntry, type ImportEntryRow, type ImportResult, type OfflineEntry, type PinSignIn, type PublicEvent, type PublicTournament, type RegistrationPatch, type ScorePatch, type TournamentAccess, type DeskLabel, type LatePerson, type LatePayment, type TournamentBundle, type TournamentDetails } from './backend';
 import { authMessage, LEAKED_PASSWORD, passwordLeaked, passwordProblem } from './authText';
 import { buildTournamentRows, checkDivisionSetup, type NewMatchRow, type NewTournamentInput } from './plan';
 import { cleanEmail, type DrawPlan } from './registration';
@@ -109,7 +109,7 @@ const toScorerView = (r: Row): ScorerView => {
     matches: ((r.matches as Row[]) ?? []).map((m) => ({
       id: String(m.id), stage: m.stage as ClubMatch['stage'], pool: n(m.pool), round: n(m.round), slot: n(m.slot), court: n(m.court), division: s(m.division),
       format: m.format as Format, games: (m.games as ClubMatch['games']) ?? [], status: m.status as ClubMatch['status'], winner: (m.winner as ClubMatch['winner']) ?? undefined,
-      playedOn: s(m.played_on), namesA: teamNames((m.names_a as string[]) ?? []), namesB: teamNames((m.names_b as string[]) ?? []),
+      playedOn: s(m.played_on), namesA: teamNames((m.names_a as string[]) ?? []), namesB: teamNames((m.names_b as string[]) ?? []), revision: n(m.revision),
     })),
   };
 };
@@ -117,7 +117,7 @@ const toMatch = (r: Row): ClubMatch => ({
   id: String(r.id), clubId: String(r.club_id), tournamentId: s(r.tournament_id), divisionId: s(r.division_id), stage: r.stage as ClubMatch['stage'],
   pool: n(r.pool), round: n(r.round), bracketPos: n(r.bracket_pos), slot: n(r.slot), court: n(r.court), entryA: s(r.entry_a), entryB: s(r.entry_b),
   sideA: (r.side_a as string[]) ?? [], sideB: (r.side_b as string[]) ?? [], format: r.format as Format, games: (r.games as ClubMatch['games']) ?? [],
-  status: r.status as ClubMatch['status'], winner: (r.winner as ClubMatch['winner']) ?? undefined, playedOn: s(r.played_on), updatedAt: String(r.updated_at),
+  status: r.status as ClubMatch['status'], winner: (r.winner as ClubMatch['winner']) ?? undefined, playedOn: s(r.played_on), updatedAt: String(r.updated_at), revision: n(r.revision),
 });
 const fromMatch = (m: NewMatchRow): Row => ({
   id: m.id, club_id: m.clubId, tournament_id: m.tournamentId ?? null, division_id: m.divisionId ?? null, stage: m.stage, pool: m.pool ?? null, round: m.round ?? null,
@@ -819,9 +819,16 @@ export class ServerBackend implements ClubBackend {
     return toScorerView(r);
   }
 
-  async scorerSave(token: string, pin: string, matchId: string, patch: ScorePatch) {
-    const r = check(await this.sb.rpc('scorer_save', { p_token: token, p_pin: pin, p_match: matchId, p_games: patch.games, p_status: patch.status, p_winner: patch.winner ?? null, p_played_on: patch.playedOn ?? null })) as Row | null;
+  async scorerSave(token: string, pin: string, matchId: string, patch: ScorePatch): Promise<ScoreSaved> {
+    // p_revision only when the pad has one: before the revision migration, scorer_open sends none, so the old function still matches.
+    const r = check(await this.sb.rpc('scorer_save', { p_token: token, p_pin: pin, p_match: matchId, p_games: patch.games, p_status: patch.status, p_winner: patch.winner ?? null, p_played_on: patch.playedOn ?? null,
+      ...(patch.revision !== undefined ? { p_revision: patch.revision } : {}) })) as Row | null;
+    if (r?.code === 'stale_score') {
+      throw new StaleScoreError(String(r.error ?? 'The desk changed this score.'), r.revision == null ? undefined
+        : { revision: Number(r.revision), games: (r.games as ClubMatch['games']) ?? [], status: r.status as ClubMatch['status'], winner: (r.winner as ClubMatch['winner']) ?? undefined });
+    }
     if (r?.error) throw new ClubError(String(r.error));
+    return { revision: n(r?.revision) };
   }
 
   async setMySharing(playerId: string, share: Share) { check(await this.sb.rpc('set_my_sharing', { pid: playerId, choice: share })); }
