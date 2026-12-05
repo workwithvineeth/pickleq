@@ -17,6 +17,22 @@ import { EntriesInbox } from './Inbox';
 import { CourtScorer, DuprExport, Entries, ScorerLinks } from './Organiser';
 import { ScoreMatch } from './Score';
 import { Results, TournamentNew, TournamentView } from './Tournament';
+import { RallyLive } from '../../rallyq/live/RallyLive';
+import { serverBackend } from '..';
+import { useLoad } from './common';
+
+/** A shared results link shows the RallyQ Live board while the event is live (BigShots 5 Dec); groups and knockouts are one tap away. */
+function ResultsOrLive({ id, go }: { id: string; go: Go }) {
+  const [slug, query] = id.split('?');
+  const tables = new URLSearchParams(query).has('tables') || new URLSearchParams(query).has('court');
+  const t = useLoad(async () => (tables ? null : (await serverBackend()?.publicTournament(slug)) ?? null), [slug, tables]);
+  if (!tables && t.loading) return null;
+  if (!tables && t.data?.status === 'live') return <>
+    <RallyLive go={go} slug={slug} />
+    <a href={'#/results/' + slug + '?tables=1'} className="btn" style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 50, background: 'var(--ball, #D9F24A)', color: '#06140D', borderRadius: 999, padding: '12px 18px', fontWeight: 700, minHeight: 44 }}>Groups &amp; knockouts →</a>
+  </>;
+  return <Results key={id} slug={id} go={go} />;
+}
 
 /** All Club mode screens. Loaded only when Club mode is opened, so the personal app stays small. */
 export default function ClubRoutes({ route, go, back }: { route: Route; go: Go; back: () => void }) {
@@ -47,7 +63,7 @@ export default function ClubRoutes({ route, go, back }: { route: Route; go: Go; 
     case 'court': return <CourtScorer key={id} token={id} />;
     case 'helper': return <OldDeskLink go={go} />;
     case 'desk': return <DeskApp key={id.split('~')[0]} id={id} go={go} />;
-    case 'results': return <Results key={id} slug={id} go={go} />;
+    case 'results': return <ResultsOrLive key={id} id={id} go={go} />;
     case 'data-privacy': return <PrivacyNotice go={go} />;
     case 'events': return <EventsBoard key={id} go={go} robot={id === 'robot'} focus={id && id !== 'robot' ? id : undefined} />;
     case 'event': return <EventPage key={id} slug={id} go={go} onBack={() => (window.history.length > 1 ? back() : go('events'))} />;
