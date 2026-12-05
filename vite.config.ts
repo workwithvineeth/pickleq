@@ -4,6 +4,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
+import { stagingStaticAnalytics } from './scripts/stagingStaticAnalytics.ts';
 import { connectSrc, monitoringHosts } from './src/monitoring/hosts.ts';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -78,6 +79,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      ...(env.VITE_STAGING === 'on' ? [stagingStaticAnalytics(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_KEY)] : []),
       cspPlugin(cspFor(env.VITE_SUPABASE_URL, monitoringHosts(env))),
       ...(isClubApp ? [clubAppEntry()] : []),
       VitePWA({

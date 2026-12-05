@@ -538,7 +538,7 @@ export function DivisionBody({ d, divisionId, view, onScore, label, renderEntry 
     const noCourt = sorted.some((m) => !m.court);
     const cell = (ms: ClubMatch[]) => (ms.length ? <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{ms.map((m) => <FixtureRow key={m.id} m={m} a={name(m.entryA)} b={m.entryB || m.stage === 'pool' ? name(m.entryB) : 'Bye'} onScore={onScore} />)}</div> : <span className="mut">—</span>);
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0, maxWidth: '100%' }}>
       {sorted.length > 0 && division.advance > 0 && division.shape !== 'ko' && !matches.some((m) => m.stage !== 'pool' && m.status !== 'void' && !isBronzeMatch(m)) && (
         <section className="card" aria-label="Qualification and knockout path" style={cardPad}>
           <KnockoutPlan division={division} pools={poolNumbers} equalMatches={equalPoolMatches} />
@@ -726,12 +726,12 @@ export function KnockoutPlan({ division, pools, equalMatches = true }: { divisio
     rounds.push(prev);
   }
   return (
-    <section aria-label="Knockout plan" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <section aria-label="Knockout plan" style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, maxWidth: '100%' }}>
       <h3 className="disp" style={{ margin: 0, fontSize: 24 }}>The road to the final</h3>
       <p style={{ margin: 0 }}><b>How the knockouts work.</b> Top {division.advance} from each pool go through{extra ? `, plus the ${extra} best ${division.advance === 1 ? 'second' : division.advance === 2 ? 'third' : `${division.advance + 1}th`}-place teams` : ''}: {total} qualifying {division.kind === 'doubles' ? 'teams' : 'players'}. Pool matches: {formatWords(division.format).toLowerCase()}.</p>
       {extra > 0 && <div className="msg" role="note" aria-label="Extra qualification rules"><b>The {extra} extra places</b><p style={{ margin: '6px 0 0' }}>Compare only the team finishing {division.advance === 1 ? 'second' : division.advance === 2 ? 'third' : `${division.advance + 1}th`} in each pool. {qualificationRules(equalMatches)}</p></div>}
       {!pairs && <p className="mut" style={{ margin: 0 }}>Provisional seeded bracket: pool winners are seeded first, then second-place teams{extra > 0 ? ', then the extra qualifiers' : ''}. Within each place, teams use the cross-pool comparison. First-round opponents from the same pool may be swapped with opponents of the same finishing place to avoid a rematch. The exact pairings and names are confirmed after all pool results are final.</p>}
-      <div className="scroll">
+      <div className="scroll" style={{ minWidth: 0, maxWidth: '100%', overflowX: 'auto' }}>
         <div className="bracket" style={{ minWidth: rounds.length * 238 - 18, alignItems: 'stretch' }}>
           {rounds.map((r) => {
             const f = formatFor(division, r.stage);
