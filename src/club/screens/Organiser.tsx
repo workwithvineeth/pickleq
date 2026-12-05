@@ -319,13 +319,15 @@ export function CourtScorer({ token }: { token: string; onBack?: () => void }) {
   const courts = Array.from({ length: Math.max(1, t.courts ?? 1) }, (_, i) => i + 1);
   const onCourt = anyCourt && pick ? view.matches.filter((m) => m.court === pick) : view.matches;
   const events = [...new Set(onCourt.map((m) => m.division).filter((x): x is string => !!x))];
-  const evNow = events.includes(ev) ? ev : '';
+  // One event (BigShots 5 Dec): no event choice to make, so its groups are offered straight away.
+  const single = events.length === 1;
+  const evNow = events.includes(ev) ? ev : single ? events[0] : '';
   // A group can be run on any court: once the referee picks a group, show all of that group's matches, whichever court they were planned for.
   const groups = evNow ? [...new Set(view.matches.filter((m) => m.division === evNow && m.stage === 'pool').map((m) => String(m.pool ?? 1)))].sort() : [];
   const hasKo = !!evNow && view.matches.some((m) => m.division === evNow && m.stage !== 'pool');
-  const grpOptions = [...groups, ...(hasKo ? ['ko'] : [])];
+  const grpOptions = [...(single ? [''] : []), ...groups, ...(hasKo ? ['ko'] : [])];
   // With an event chosen, the referee always works from a group (or the knockouts); the first one is chosen until they pick.
-  const grpNow = grpOptions.includes(grp) ? grp : (grpOptions[0] ?? '');
+  const grpNow = grpOptions.includes(grp) ? grp : single ? '' : (grpOptions[0] ?? '');
   const mine = evNow && grpNow === 'ko' ? view.matches.filter((m) => m.division === evNow && m.stage !== 'pool')
     : evNow && grpNow ? view.matches.filter((m) => m.division === evNow && m.stage === 'pool' && String(m.pool ?? 1) === grpNow)
     : evNow ? onCourt.filter((m) => m.division === evNow) : onCourt;
@@ -370,7 +372,7 @@ export function CourtScorer({ token }: { token: string; onBack?: () => void }) {
       {stay && <div role="status" className="note">You’re still on this court. This page stays open for scoring; close the tab when you’re done.</div>}
       {head(t.status === 'draft' ? `${t.name} · not started yet` : t.name, `${anyCourt && pick ? `Court ${pick}` : title} · Match queue`, <>{view.club}{anyCourt && pick && <> · <button type="button" className="tlink" onClick={() => setPick(null)}>Change court</button></>}</>)}
       {events.length > 1 && <Seg label="Which event are you refereeing?" value={evNow} options={[{ value: '', label: 'All' }, ...events.map((x) => ({ value: x, label: /double/i.test(x) ? 'Doubles' : /single/i.test(x) ? 'Singles' : x }))]} onChange={(v) => { setEv(v); setGrp(''); }} />}
-      {grpOptions.length > 1 && <Seg label="Which group?" value={grpNow} options={grpOptions.map((g) => ({ value: g, label: g === 'ko' ? 'Knockouts' : `Group ${poolLetter(Number(g))}` }))} onChange={setGrp} />}
+      {grpOptions.length > 1 && <Seg label="Which group?" value={grpNow} options={grpOptions.map((g) => ({ value: g, label: g === '' ? (anyCourt && pick ? `Court ${pick}` : 'All') : g === 'ko' ? 'Knockouts' : `Group ${poolLetter(Number(g))}` }))} onChange={setGrp} />}
       {err && <div role="status" className="warn">{err}</div>}
       <OfflineBanner />
       {justSaved && (
