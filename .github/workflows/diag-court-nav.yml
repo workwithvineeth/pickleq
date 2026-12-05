@@ -1,0 +1,20 @@
+name: Diag court nav (temporary)
+on:
+  push:
+    branches: [claude/project-thread-9ewb7y]
+    paths: [e2e/diag/**, .github/workflows/diag-court-nav.yml]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: e2e
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps webkit > /dev/null
+      - working-directory: e2e
+        run: node diag/court-nav.mjs
