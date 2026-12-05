@@ -25,6 +25,12 @@ describe('KnockoutPlan', () => {
     // Printed chart order: QF1 A1 v B4, QF2 A2 v B3, QF3 A3 v B2, QF4 A4 v B1.
     expect(screen.getAllByText(/^A\d v B\d$/).map((x) => x.textContent)).toEqual(['A1 v B4', 'A2 v B3', 'A3 v B2', 'A4 v B1']);
   });
+  it('6 through (3 pools x 2): #1 and #2 wait in the semis, QF1 #3 v #6, QF2 #4 v #5', () => {
+    render(<KnockoutPlan division={div(3, 2)} pools={[1, 2, 3]} />);
+    for (const g of ['#3 v #6', '#4 v #5', '#1 v Winner QF2', '#2 v Winner QF1', 'Winner SF1 v Winner SF2']) expect(screen.getByText(g)).toBeInTheDocument();
+    expect(screen.getByText(/#1 and #2 go straight to the semi-finals/)).toBeInTheDocument();
+    expect(screen.getAllByText(/^#\d v #\d$/).map((x) => x.textContent)).toEqual(['#3 v #6', '#4 v #5']);
+  });
   it('words the format', () => {
     expect(formatWords({ bestOf: 1, pointsTo: 11, golden: true })).toBe('One game to 11, golden point');
   });
@@ -38,10 +44,6 @@ describe('KnockoutPlan', () => {
   it('explains the normalized comparison when the groups are unequal', () => {
     render(<KnockoutPlan division={{ ...div(3, 2), extra: 2 }} pools={[1, 2, 3]} equalMatches={false} />);
     expect(screen.getByRole('note', { name: 'Extra qualification rules' })).toHaveTextContent('wins divided by matches played');
-  });
-  it('does not advertise an invalid six-team elimination bracket', () => {
-    const { container } = render(<KnockoutPlan division={div(3, 2)} pools={[1, 2, 3]} />);
-    expect(container).toBeEmptyDOMElement();
   });
   it('shows qualification and the whole knockout path on the published schedule', () => {
     const division = { ...div(3, 2), extra: 2 };

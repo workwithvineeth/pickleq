@@ -1,3 +1,4 @@
+import { byeKnockout } from './plan';
 import { bracketSize, KNOCKOUT_SIZES, MAX_BRACKET, roundRobinRounds, scheduleSlots, slotTime, snakePools, stageForSize } from './domain/engine';
 import { checkShape } from './plan';
 import type { KnockoutStage } from './types';
@@ -32,6 +33,14 @@ export function eventMatches(x: EventPlanInput): EventCount {
   const sizes = Array.from({ length: pools }, (_, i) => Math.floor(n / pools) + (i < n % pools ? 1 : 0));
   const pool = sizes.reduce((s, k) => s + (k * (k - 1)) / 2, 0);
   const q = x.shape === 'rr' ? 0 : pools * x.advance + x.extra;
+  if (byeKnockout(q, x.extra)) {
+    // Not a full bracket (e.g. 6 through): the next size up, with the top seeds getting byes.
+    const size = bracketSize(q);
+    const rounds: number[] = [];
+    for (let s = size; s >= 2; s /= 2) rounds.push(s / 2);
+    rounds[0] = rounds[0] - (size - q);
+    return { pool, knockout: q - 1, byes: size - q, koRounds: rounds, firstStage: stageForSize(size) };
+  }
   if (!KNOCKOUT_SIZES.includes(q)) return { pool, knockout: 0, byes: 0, koRounds: [] };
   const rounds: number[] = [];
   for (let s = q; s >= 2; s /= 2) rounds.push(s / 2);

@@ -13,11 +13,11 @@ import { clubMark, ModeButton, OrgShell, PageHead, PublicShell } from '../../ral
 import { Legacy } from './InboxLegacy';
 import { ChampionHero, type ChampionInfo } from './ResultsPosters';
 import type { ClubBackend, PublicTournament, TournamentBundle } from '../backend';
-import { bracketOrder, crossoverPairs, DIFF_FIRST_DIVISIONS, entryRating, formatFor, KNOCKOUT_SIZES, matchResult, nextStage, stageForSize, playerRating, poolLetter, slotTime, standings, tieBreakText, type StandingRow } from '../domain/engine';
+import { bracketOrder, bracketSize, crossoverPairs, DIFF_FIRST_DIVISIONS, entryRating, formatFor, KNOCKOUT_SIZES, matchResult, nextStage, stageForSize, playerRating, poolLetter, slotTime, standings, tieBreakText, type StandingRow } from '../domain/engine';
 import { qualificationRules } from '../qualificationRules';
 import { backend, publicSourcesFor, rememberReturn } from '../index';
 import { KnockoutsWaiting } from './KnockoutsWaiting';
-import { checkDivisionSetup, knockoutMatchesToAdd, poolQualifiers, poolsComplete, type NewDivisionInput } from '../plan';
+import { byeKnockout, checkDivisionSetup, knockoutMatchesToAdd, poolQualifiers, poolsComplete, type NewDivisionInput } from '../plan';
 import { APPROVAL_NOTE, GO_LIVE_NOTE, isAdmin, isApproved, isStaff, ROUND_LABEL, STAGE_LABEL, type KnockoutStage, type ClubMatch, type ClubPlayer, type Division, type DivisionGender, type DivisionKind, type Entry, type EntryMode } from '../types';
 import { ListingCard } from './Inbox';
 import { LifecycleCard } from './Lifecycle';
@@ -703,6 +703,7 @@ export function KnockoutPlan({ division, pools, equalMatches = true }: { divisio
   const qualifiers = pools.flatMap((pool) => Array.from({ length: division.advance }, (_, i) => ({ entryId: `${pool}-${i + 1}`, pool, place: i + 1 })));
   const extra = division.extra ?? 0;
   const total = qualifiers.length + extra;
+  if (byeKnockout(total, extra)) return <ByePlan division={division} total={total} />;
   if (!KNOCKOUT_SIZES.includes(total)) return null;
   const pairs = extra ? null : crossoverPairs(qualifiers, DIFF_FIRST_DIVISIONS.has(division.id));
   const tag = (q: { pool: number; place: number }) => `${poolLetter(q.pool)}${q.place}`;
@@ -750,6 +751,52 @@ export function KnockoutPlan({ division, pools, equalMatches = true }: { divisio
               </div>
             );
           })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The road to the final when the knockout isn't a full bracket (e.g. 6 through): the top overall seeds wait for the next round. */
+function ByePlan({ division, total }: { division: Division; total: number }) {
+  const size = bracketSize(total);
+  const order = bracketOrder(size);
+  const short: Record<KnockoutStage, string> = { r32: 'R32', r16: 'R16', qf: 'QF', sf: 'SF', final: 'F' };
+  const first = stageForSize(size);
+  // First round: real matches are numbered from the best seed down (QF1 = #3 v #6, QF2 = #4 v #5 for 6 through).
+  const slots = Array.from({ length: size / 2 }, (_, i) => [order[2 * i], order[2 * i + 1]] as const);
+  const real = slots.map((p, pos) => ({ p, pos })).filter((x) => x.p[1] <= total).sort((a, b) => Math.min(...a.p) - Math.min(...b.p));
+  const num = new Map(real.map((x, i) => [x.pos, i + 1]));
+  let labels = slots.map(([a, b], pos) => (b > total ? `#${a}` : `Winner ${short[first]}${num.get(pos)}`));
+  const rounds: { stage: KnockoutStage; games: string[] }[] = [{ stage: first, games: real.map((x) => `#${x.p[0]} v #${x.p[1]}`) }];
+  let stage: KnockoutStage | null = first;
+  while ((stage = nextStage(stage)) && labels.length > 1) {
+    const games = Array.from({ length: labels.length / 2 }, (_, i) => `${labels[2 * i]} v ${labels[2 * i + 1]}`);
+    rounds.push({ stage, games });
+    const st: KnockoutStage = stage;
+    labels = games.map((_, i) => `Winner ${short[st]}${i + 1}`);
+  }
+  const byes = slots.filter((p) => p[1] > total).map((p) => `#${p[0]}`);
+  return (
+    <section aria-label="Knockout plan" style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, maxWidth: '100%' }}>
+      <h3 className="disp" style={{ margin: 0, fontSize: 24 }}>The road to the final</h3>
+      <p style={{ margin: 0 }}><b>How the knockouts work.</b> Top {division.advance} from each pool go through: {total} qualifying {division.kind === 'doubles' ? 'teams' : 'players'}, ranked on one overall table (most wins, then points difference, per match played). {byes.join(' and ')} go straight to the {ROUND_LABEL[nextStage(first) ?? first].toLowerCase()}. Pool matches: {formatWords(division.format).toLowerCase()}.</p>
+      <div className="scroll" style={{ minWidth: 0, maxWidth: '100%', overflowX: 'auto' }}>
+        <div className="bracket" style={{ minWidth: rounds.length * 238 - 18, alignItems: 'stretch' }}>
+          {rounds.map((r) => (
+            <div key={r.stage} className="col">
+              <div>
+                <h3 className="cap" style={{ margin: 0 }}>{ROUND_LABEL[r.stage]}</h3>
+                <span className="mut" style={{ fontSize: 12 }}>{formatWords(formatFor(division, r.stage))}</span>
+              </div>
+              {r.games.map((g, i) => (
+                <div key={g} className="card" style={{ padding: '10px 12px', fontSize: 14 }}>
+                  <span className="mut" style={{ fontSize: 12 }}>{r.stage === 'final' ? 'Final' : `${short[r.stage]}${i + 1}`}</span>
+                  <div><b>{g}</b></div>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </section>
