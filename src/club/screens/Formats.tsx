@@ -108,6 +108,7 @@ export function FormatFields({ label, entries, value, onChange, showShape = true
       </>}
       {showShape && d.shape === 'rr' && <p className="msg small" role="note" style={{ margin: 0 }}>Round robin only: everyone plays everyone and the table decides the winner. <b>No knockouts are made.</b> Want semi-finals and a final? Choose “Groups, then knockouts” (one group is fine).</p>}
       {showShape && entries >= 2 && <p className="small muted" style={{ margin: 0 }} aria-label={`${label} plan`}>{shapeText({ ...d, name: label, entries })} · {counts.pool + counts.knockout} matches</p>}
+      {showShape && d.shape === 'pools-ko' && d.extra > 0 && <p className="small muted" role="note" aria-label="Extra qualifier ranking">The extra places go to the best next-placed teams. With equal matches played: most wins, then total points difference (scored minus conceded), then points scored, then original seed. Unequal match counts are compared per match played. Qualification is confirmed only when all pool matches finish.</p>}
       {showShape && problem && <div className="msg msg-bad small">{problem}</div>}
       {d.shape !== 'ko' && <>
         <Field label={d.shape === 'rr' ? 'Games to' : 'Pool games to'}><Chips label={`${label} games to`} value={d.pool.pointsTo} options={POINTS.map((n) => ({ value: n, label: String(n) }))} onChange={(v) => onChange({ pool: { ...d.pool, pointsTo: v } })} /></Field>

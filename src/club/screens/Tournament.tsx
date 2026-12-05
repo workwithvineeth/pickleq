@@ -13,7 +13,8 @@ import { clubMark, ModeButton, OrgShell, PageHead, PublicShell } from '../../ral
 import { Legacy } from './InboxLegacy';
 import { ChampionHero, type ChampionInfo } from './ResultsPosters';
 import type { ClubBackend, PublicTournament, TournamentBundle } from '../backend';
-import { crossoverPairs, entryRating, formatFor, matchResult, nextStage, stageForSize, playerRating, poolLetter, RUNNERS_UP_TEXT, slotTime, standings, tieBreakText, type StandingRow } from '../domain/engine';
+import { bracketOrder, crossoverPairs, DIFF_FIRST_DIVISIONS, entryRating, formatFor, KNOCKOUT_SIZES, matchResult, nextStage, stageForSize, playerRating, poolLetter, slotTime, standings, tieBreakText, type StandingRow } from '../domain/engine';
+import { qualificationRules } from '../qualificationRules';
 import { backend, publicSourcesFor, rememberReturn } from '../index';
 import { KnockoutsWaiting } from './KnockoutsWaiting';
 import { checkDivisionSetup, knockoutMatchesToAdd, poolQualifiers, poolsComplete, type NewDivisionInput } from '../plan';
@@ -527,6 +528,9 @@ export function DivisionBody({ d, divisionId, view, onScore, label, renderEntry 
   const name = (id?: string) => label(emap.get(id ?? ''));
   const visual=(id?:string)=>renderEntry?.(emap.get(id??''));
   const time = (m: ClubMatch) => (m.slot !== undefined ? slotTime(d.tournament.startTime, m.slot, d.tournament.slotMinutes) : undefined);
+  const poolNumbers = [...new Set(entries.filter((e) => e.status !== 'withdrawn').map((e) => e.pool ?? 1))].sort((a, b) => a - b);
+  const poolSizes = poolNumbers.map((p) => entries.filter((e) => e.status !== 'withdrawn' && (e.pool ?? 1) === p).length);
+  const equalPoolMatches = new Set(poolSizes).size <= 1;
   if (view === 'schedule') {
     const sorted = [...matches].sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0) || (a.court ?? 0) - (b.court ?? 0));
     const slots = [...new Set(sorted.map((m) => m.slot ?? -1))];
@@ -534,6 +538,12 @@ export function DivisionBody({ d, divisionId, view, onScore, label, renderEntry 
     const noCourt = sorted.some((m) => !m.court);
     const cell = (ms: ClubMatch[]) => (ms.length ? <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{ms.map((m) => <FixtureRow key={m.id} m={m} a={name(m.entryA)} b={m.entryB || m.stage === 'pool' ? name(m.entryB) : 'Bye'} onScore={onScore} />)}</div> : <span className="mut">—</span>);
     return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {sorted.length > 0 && division.advance > 0 && division.shape !== 'ko' && !matches.some((m) => m.stage !== 'pool' && m.status !== 'void' && !isBronzeMatch(m)) && (
+        <section className="card" aria-label="Qualification and knockout path" style={cardPad}>
+          <KnockoutPlan division={division} pools={poolNumbers} equalMatches={equalPoolMatches} />
+        </section>
+      )}
       <section className="card" aria-label="Schedule">
         {sorted.length === 0 ? <p className="empty" style={{ margin: 0 }}>No matches yet. They appear here once the draw is made.</p> : (
           <div className="scroll">
@@ -555,6 +565,7 @@ export function DivisionBody({ d, divisionId, view, onScore, label, renderEntry 
           </div>
         )}
       </section>
+      </div>
     );
   }
   if (view === 'pools') {
@@ -579,7 +590,8 @@ export function DivisionBody({ d, divisionId, view, onScore, label, renderEntry 
           <div className="card" style={cardPad}>
             <h3 className="disp" style={{ fontSize: 24 }}>Best {division.advance === 1 ? 'runners-up' : `${division.advance + 1}-placed`} ({q.extra} go through)</h3>
             <PoolTable title={`Best ${division.advance === 1 ? 'runners-up' : 'next-placed'}`} bare rows={q.runnersUp.map((r, i) => ({ ...r, rank: i + 1 }))} through={(r) => allDone && r.rank <= q.extra} label={(id) => `${name(id)} (${poolLetter(emap.get(id)?.pool)})`} renderLabel={renderEntry?visual:undefined} dupr={pmap ? dupr : undefined} />
-            <p className="mut" style={small}>{RUNNERS_UP_TEXT}</p>
+            {!allDone && <p className="st wait">Provisional · confirmed only after all pool matches finish</p>}
+            <p className="mut" style={small}>{qualificationRules(equalPoolMatches)}</p>
           </div>
         )}
         <p className="mut" style={small}>P played · W won · L lost · Pts won and Pts lost: points scored and conceded (PF, PA) · Diff: points difference (+/−).{pmap ? ' DUPR is shown for players who have one.' : ''}</p>
@@ -644,7 +656,7 @@ export function DivisionBody({ d, divisionId, view, onScore, label, renderEntry 
     <section className="card" aria-label="Knockouts" style={cardPad}>
       {division.advance === 0 && division.shape !== 'ko' && ko.length === 0 && <p className="mut" style={{ margin: 0 }}>This event has no knockouts.</p>}
       {division.advance > 0 && ko.length === 0 && <p className="mut" style={{ margin: 0 }}>Knockouts are drawn once every pool match is finished.</p>}
-      {division.advance > 0 && division.shape !== 'ko' && ko.length === 0 && <KnockoutPlan division={division} pools={[...new Set(entries.map((e) => e.pool ?? 1))].sort((x, y) => x - y)} />}
+      {division.advance > 0 && division.shape !== 'ko' && ko.length === 0 && <KnockoutPlan division={division} pools={poolNumbers} equalMatches={equalPoolMatches} />}
       {division.shape === 'ko' && ko.length === 0 && <p className="mut" style={{ margin: 0 }}>The knockout draw appears here once it is made.</p>}
       {rounds.length > 0 && (
         <div className="scroll">
@@ -687,21 +699,25 @@ export const formatWords = (f: { bestOf?: number; pointsTo: number; golden?: boo
  * The planned knockout bracket, shown before the groups finish so players know the path: which pool places meet in the
  * first round (the same crossover the draw will use), who the winners play next, and each round's game format.
  */
-export function KnockoutPlan({ division, pools }: { division: Division; pools: number[] }) {
+export function KnockoutPlan({ division, pools, equalMatches = true }: { division: Division; pools: number[]; equalMatches?: boolean }) {
   const qualifiers = pools.flatMap((pool) => Array.from({ length: division.advance }, (_, i) => ({ entryId: `${pool}-${i + 1}`, pool, place: i + 1 })));
-  const pairs = crossoverPairs(qualifiers);
-  if (!pairs) return null;
+  const extra = division.extra ?? 0;
+  const total = qualifiers.length + extra;
+  if (!KNOCKOUT_SIZES.includes(total)) return null;
+  const pairs = extra ? null : crossoverPairs(qualifiers, DIFF_FIRST_DIVISIONS.has(division.id));
   const tag = (q: { pool: number; place: number }) => `${poolLetter(q.pool)}${q.place}`;
+  const seedOrder = bracketOrder(total);
+  const games = pairs ? pairs.map(([a, b]) => `${tag(a)} v ${tag(b)}`) : Array.from({ length: total / 2 }, (_, i) => `Seed ${seedOrder[2 * i]} v Seed ${seedOrder[2 * i + 1]}`);
   const rounds: { stage: KnockoutStage; games: string[] }[] = [];
-  let stage: KnockoutStage | null = stageForSize(pairs.length * 2);
+  let stage: KnockoutStage | null = stageForSize(total);
   const short: Record<KnockoutStage, string> = { r32: 'R32', r16: 'R16', qf: 'QF', sf: 'SF', final: 'F' };
   // Bracket positions 0-1 and 2-3 meet next. With four quarter-finals they are numbered like a printed chart:
   // QF1 (pos 0) v QF4 (pos 1) and QF2 (pos 2) v QF3 (pos 3), so the semi-finals read "Winner QF1 v Winner QF4".
-  const chart = pairs.length === 4 ? [1, 4, 2, 3] : pairs.map((_, i) => i + 1);
-  const first = pairs.map(([a, b], i) => ({ n: chart[i], g: `${tag(a)} v ${tag(b)}` })).sort((x, y) => x.n - y.n);
+  const chart = games.length === 4 ? [1, 4, 2, 3] : games.map((_, i) => i + 1);
+  const first = games.map((g, i) => ({ n: chart[i], g })).sort((x, y) => x.n - y.n);
   rounds.push({ stage, games: first.map((x) => x.g) });
   let prev = rounds[0];
-  let feeders = pairs.map((_, i) => chart[i]);
+  let feeders = games.map((_, i) => chart[i]);
   while ((stage = nextStage(stage)) && prev.games.length > 1) {
     const p = prev;
     const games = Array.from({ length: feeders.length / 2 }, (_, i) => `Winner ${short[p.stage]}${feeders[i * 2]} v Winner ${short[p.stage]}${feeders[i * 2 + 1]}`);
@@ -711,7 +727,10 @@ export function KnockoutPlan({ division, pools }: { division: Division; pools: n
   }
   return (
     <section aria-label="Knockout plan" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <p style={{ margin: 0 }}><b>How the knockouts work.</b> Top {division.advance} from each pool go through. Pool matches: {formatWords(division.format).toLowerCase()}.</p>
+      <h3 className="disp" style={{ margin: 0, fontSize: 24 }}>The road to the final</h3>
+      <p style={{ margin: 0 }}><b>How the knockouts work.</b> Top {division.advance} from each pool go through{extra ? `, plus the ${extra} best ${division.advance === 1 ? 'second' : division.advance === 2 ? 'third' : `${division.advance + 1}th`}-place teams` : ''}: {total} qualifying {division.kind === 'doubles' ? 'teams' : 'players'}. Pool matches: {formatWords(division.format).toLowerCase()}.</p>
+      {extra > 0 && <div className="msg" role="note" aria-label="Extra qualification rules"><b>The {extra} extra places</b><p style={{ margin: '6px 0 0' }}>Compare only the team finishing {division.advance === 1 ? 'second' : division.advance === 2 ? 'third' : `${division.advance + 1}th`} in each pool. {qualificationRules(equalMatches)}</p></div>}
+      {!pairs && <p className="mut" style={{ margin: 0 }}>Provisional seeded bracket: pool winners are seeded first, then second-place teams{extra > 0 ? ', then the extra qualifiers' : ''}. Within each place, teams use the cross-pool comparison. First-round opponents from the same pool may be swapped with opponents of the same finishing place to avoid a rematch. The exact pairings and names are confirmed after all pool results are final.</p>}
       <div className="scroll">
         <div className="bracket" style={{ minWidth: rounds.length * 238 - 18, alignItems: 'stretch' }}>
           {rounds.map((r) => {
