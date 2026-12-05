@@ -11,7 +11,7 @@ import { pinProblem, randomPin as randomPinOf } from './pins';
 import { blobToDataUrl } from './poster';
 import type { CourtStream, PublicCourtStream } from './backend';
 import { isYouTubeVideoId } from './live/youtubeLink';
-import { buildTournamentRows, checkDivisionSetup, type NewMatchRow, type NewTournamentInput } from './plan';
+import { buildTournamentRows, checkDivisionSetup, knockoutMatchesToAdd, type NewMatchRow, type NewTournamentInput } from './plan';
 import { cleanEmail, digits, entryProblem, isActive, personKey, type DrawPlan } from './registration';
 import { hasContactDetails, TESTIMONIAL_MAX, type Testimonial, type TestimonialStatus, isAdmin, isApproved, isStaff, NOT_APPROVED, PICK_NEEDS_TRUST, type Approval, type Club, type ClubMatch, type ClubPlayer, type ClubTournament, type Division, type Entry, type EntryPerson, type Listing, type ListingStatus, type Member, type Registration, type Role, type ScorerLink, type ScorerView, type Share, type SharedSummary, type SummaryData } from './types';
 
@@ -151,8 +151,21 @@ export class DemoBackend implements ClubBackend {
     }
     // Same as the server (migration 20261130190000): a finished knockout match whose partner match is finished too makes the next round.
     for (const m of updated) this.nextKnockoutRound(m);
+    // Same as the server (migration 20261205100000): the last pool match finishing makes the first knockout round.
+    for (const m of updated) this.firstKnockoutRound(m);
     this.save();
     updated.forEach(m => this.broadcastScore(m));
+  }
+
+  private firstKnockoutRound(m: ClubMatch) {
+    if (m.stage !== 'pool' || !m.divisionId || (m.status !== 'done' && m.status !== 'void')) return;
+    const div = this.s.divisions.find((d) => d.id === m.divisionId);
+    const t = this.s.tournaments.find((x) => x.id === m.tournamentId);
+    if (!div || !t) return;
+    const matches = this.s.matches.filter((x) => x.tournamentId === t.id);
+    const rows = knockoutMatchesToAdd(t, [div], this.s.entries.filter((e) => e.divisionId === div.id), matches, newId);
+    const at = new Date().toISOString();
+    for (const r of rows) if (r.round === 1) this.s.matches.push({ ...r, updatedAt: at });
   }
 
   private nextKnockoutRound(m: ClubMatch) {
