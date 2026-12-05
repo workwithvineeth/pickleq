@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { parentRoute, parseRoute, routeHash, useRoute } from './navigation';
+import { parentRoute, parseRoute, routeHash, TRANSITION_FALLBACK_MS, useRoute } from './navigation';
 
 describe('overlay navigation', () => {
   it('keeps the full court path and leaves hash options out of the ID', () => {
@@ -33,7 +33,7 @@ describe('Back never leaves RallyQ', () => {
 
   it('uses the browser’s Back only for screens RallyQ itself opened', () => {
     window.history.replaceState(null, '', '#/club-tournament/t1');
-    const { result } = renderHook(() => useRoute());
+    const { result, unmount } = renderHook(() => useRoute());
     const historyBack = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
     act(() => result.current[2]());
     expect(historyBack).not.toHaveBeenCalled();
@@ -42,5 +42,46 @@ describe('Back never leaves RallyQ', () => {
     act(() => result.current[2]());
     expect(historyBack).toHaveBeenCalledTimes(1);
     historyBack.mockRestore();
+    unmount();
+  });
+});
+
+describe('screen changes never wait forever for the cross-fade', () => {
+  it('a link opened right after the page loads still opens when Safari holds the transition', () => {
+    vi.useFakeTimers();
+    const doc = document as unknown as { startViewTransition?: (cb: () => void) => unknown };
+    const held: (() => void)[] = [];
+    doc.startViewTransition = (cb) => { held.push(cb); return {}; }; // never runs the callback, like the stuck iPhone robot
+    try {
+      window.history.replaceState(null, '', '#/events');
+      const { result, unmount } = renderHook(() => useRoute());
+      act(() => { window.history.replaceState(null, '', '#/court/tok1'); window.dispatchEvent(new HashChangeEvent('hashchange')); });
+      expect(held).toHaveLength(1);
+      act(() => { vi.advanceTimersByTime(TRANSITION_FALLBACK_MS); });
+      expect(result.current[0]).toEqual({ name: 'court', id: 'tok1' });
+      // A late callback after the fallback changes nothing.
+      act(() => held[0]());
+      expect(result.current[0]).toEqual({ name: 'court', id: 'tok1' });
+      unmount();
+    } finally { delete doc.startViewTransition; vi.useRealTimers(); }
+  });
+
+  it('when the cross-fade runs, the screen changes inside it and the fallback does nothing', () => {
+    vi.useFakeTimers();
+    const doc = document as unknown as { startViewTransition?: (cb: () => void) => unknown };
+    let calls = 0;
+    doc.startViewTransition = (cb) => { calls++; cb(); return {}; };
+    try {
+      window.history.replaceState(null, '', '#/events');
+      const { result, unmount } = renderHook(() => useRoute());
+      act(() => { window.history.replaceState(null, '', '#/court/tok2'); window.dispatchEvent(new HashChangeEvent('hashchange')); });
+      expect(result.current[0]).toEqual({ name: 'court', id: 'tok2' });
+      const before = calls;
+      expect(before).toBeGreaterThan(0);
+      act(() => { vi.advanceTimersByTime(TRANSITION_FALLBACK_MS * 2); });
+      expect(calls).toBe(before);
+      expect(result.current[0]).toEqual({ name: 'court', id: 'tok2' });
+      unmount();
+    } finally { delete doc.startViewTransition; vi.useRealTimers(); }
   });
 });

@@ -51,8 +51,18 @@ function withTransition(update: () => void, instant = false) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (instant || !doc.startViewTransition || reduced) { update(); return; }
-  doc.startViewTransition(() => flushSync(update));
+  // Safari can hold the transition's callback when it starts right after the page loads (no frame drawn yet), and the
+  // screen never changed: a referee link opened from Referee links stayed on Events (robot, iPhone, 4–5 Dec). If the
+  // cross-fade hasn't started within TRANSITION_FALLBACK_MS, change the screen without it.
+  let done = false;
+  const run = (sync: boolean) => { if (done) return; done = true; if (sync) flushSync(update); else update(); };
+  const fallback = setTimeout(() => run(false), TRANSITION_FALLBACK_MS);
+  try { doc.startViewTransition(() => { clearTimeout(fallback); run(true); }); }
+  catch { clearTimeout(fallback); run(false); }
 }
+
+/** How long a screen change waits for the browser's cross-fade before changing without it. */
+export const TRANSITION_FALLBACK_MS = 300;
 
 /** Hash-based routes so the phone's back button and GitHub Pages both work. */
 export function useRoute(): [Route, Go, () => void] {
